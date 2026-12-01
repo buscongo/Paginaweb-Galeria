@@ -199,9 +199,11 @@ check('el sidebar muestra la obra nueva y hasta tres obras en proceso',
   /slice\(0, 3\)/.test(leer('js/obra-lateral.js')) &&
   /ubicarBloqueProceso/.test(leer('js/obra-lateral.js')));
 
-check('el PDF móvil lleva índice vertical de ocho obras y conserva los colores al imprimir',
+check('el PDF móvil lleva índice de dos columnas de ocho, con nombre y página, y conserva los colores al imprimir',
   /function hojaIndiceMovil/.test(leer('js/exportar.js')) &&
-  /OBRAS_POR_INDICE_MOVIL = 8/.test(leer('js/exportar.js')) &&
+  /OBRAS_POR_INDICE_MOVIL = 16/.test(leer('js/exportar.js')) &&
+  /grid-template-rows: repeat\(8, 1fr\)/.test(leer('js/exportar.js')) &&
+  /indice-m-pagina/.test(leer('js/exportar.js')) &&
   /print-color-adjust: exact/.test(leer('js/exportar.js')) &&
   /background: #404040; color: #ffffff; padding: 60px 56px/.test(leer('js/exportar.js')));
 
