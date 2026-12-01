@@ -65,8 +65,6 @@ async function aplicarIdioma(){
   if(typeof actualizarFiltroAno === 'function'){await actualizarFiltroAno();}
   if(typeof renderizarGaleria === 'function'){await renderizarGaleria();}
   if(typeof actualizarDropdownSeries === 'function'){await actualizarDropdownSeries();}
-  var tb = document.getElementById('lang-toggle');
-  if(tb){tb.textContent = IDIOMA === 'es' ? 'EN' : 'ES';}
 }
 async function cambiarIdioma(){IDIOMA = IDIOMA === 'es' ? 'en' : 'es';await guardarIdiomaAPI(IDIOMA);await aplicarIdioma();}
 /* Orden de series en todo el sitio: Nubes siempre primero, después por cantidad

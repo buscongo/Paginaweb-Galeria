@@ -21,8 +21,6 @@ async function iniciar() {
   document.getElementById('btn-editar').addEventListener('click', alternarPanel);
   document.getElementById('btn-salir').addEventListener('click', cerrarSesionAdmin);
 
-  var lang = document.getElementById('lang-toggle');
-  if (lang) lang.addEventListener('click', cambiarIdioma);
 
   document.getElementById('filtro-serie').addEventListener('change', render);
   document.getElementById('filtro-ano').addEventListener('change', render);
