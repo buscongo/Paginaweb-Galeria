@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitudes — Andrés Ramírez Ortíz</title>
+  <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <nav class="series-tabs" id="series-tabs">
+    <button class="series-toggle" aria-label="Menú" aria-expanded="false">☰</button>
+    <a href="index.html" class="tab">Inicio</a>
+    <a href="admin.html" class="tab">Admin</a>
+    <a href="solicitudes.html" class="tab active">Solicitudes</a>
+  </nav>
+
+  <header class="admin-header">
+    <h1>Solicitudes de precio</h1>
+    <div class="admin-header-acciones">
+      <button type="button" id="btn-salir" class="btn btn-cancelar">Salir</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <p id="aviso-solicitudes" class="aviso-admin" hidden></p>
+    <div id="lista-solicitudes" class="lista-solicitudes"></div>
+  </main>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/filtros-movil.js"></script>
+  <script>
+    (function () {
+      var contenedor = document.getElementById('lista-solicitudes');
+      var aviso = document.getElementById('aviso-solicitudes');
+
+      function decir(texto) {
+        aviso.textContent = texto;
+        aviso.hidden = false;
+      }
+
+      function esc(t) {
+        return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+      }
+
+      function fecha(iso) {
+        try {
+          var d = new Date(iso);
+          return d.toLocaleDateString('es-CR', { day: '2-digit', month: 'short', year: 'numeric' }) +
+            ' · ' + d.toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) { return iso || ''; }
+      }
+
+      function pintar(lista) {
+        if (!lista.length) {
+          contenedor.innerHTML = '<p class="sin-solicitudes">Todavía no hay solicitudes.</p>';
+          return;
+        }
+        contenedor.innerHTML = lista.map(function (s) {
+          return '<article class="solicitud-ficha">' +
+            '<p class="solicitud-fecha">' + esc(fecha(s.fecha)) + '</p>' +
+            '<h2 class="solicitud-obra-nombre">' + esc(s.obra) + '</h2>' +
+            '<p class="solicitud-dato"><span>Nombre</span>' + esc(s.nombre) + '</p>' +
+            '<p class="solicitud-dato"><span>Correo</span><a href="mailto:' + esc(s.correo) + '">' + esc(s.correo) + '</a></p>' +
+            '<p class="solicitud-dato"><span>Galería o cliente</span>' + esc(s.galeria) + '</p>' +
+            '<p class="solicitud-texto">' + esc(s.mensaje) + '</p>' +
+            '</article>';
+        }).join('');
+      }
+
+      fetch('/api/solicitudes', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.ok) { decir('Iniciá sesión en el admin para ver las solicitudes.'); return; }
+          decir(d.total + (d.total === 1 ? ' solicitud guardada.' : ' solicitudes guardadas.'));
+          pintar(d.solicitudes || []);
+        })
+        .catch(function () { decir('No se pudieron cargar las solicitudes.'); });
+
+      document.getElementById('btn-salir').addEventListener('click', function () {
+        if (typeof cerrarSesionAdmin === 'function') cerrarSesionAdmin();
+        else window.location.href = 'admin.html';
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -225,6 +225,11 @@ function cargarSolicitudes() {
   return SOLICITUDES;
 }
 
+app.get('/api/solicitudes', requiereAdmin, function (req, res) {
+  var lista = SOLICITUDES.slice().reverse();
+  res.json({ ok: true, total: lista.length, solicitudes: lista });
+});
+
 app.post('/api/solicitud', function (req, res) {
   var b = req.body || {};
   var nombre = String(b.nombre || '').trim().slice(0, 120);

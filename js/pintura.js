@@ -119,31 +119,42 @@ function renderizarDetalle(o) {
         if (boton) { boton.disabled = true; boton.textContent = 'Enviando…'; }
         decir('Enviando la solicitud…');
 
-        try {
-          var r = await fetch('https://formsubmit.co/ajax/buscongo@gmail.com', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(datos)
-          });
-          if (!r.ok) throw new Error('respuesta ' + r.status);
+        var guardada = false;
+        var avisada = false;
 
-          /* copia en el servidor como respaldo */
-          fetch('/api/solicitud', {
+        /* 1) la solicitud queda guardada en el servidor: es el canal seguro */
+        try {
+          var rs = await fetch('/api/solicitud', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               nombre: nombre, correo: correo, galeria: galeria,
               mensaje: mensaje, obra: o.titulo
             })
-          }).catch(function () {});
+          });
+          var ds = await rs.json();
+          guardada = !!(ds && ds.ok);
+        } catch (err) { guardada = false; }
 
+        /* 2) además se intenta el aviso por correo (si el servicio está activo) */
+        try {
+          var ra = await fetch('https://formsubmit.co/ajax/buscongo@gmail.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(datos)
+          });
+          var da = await ra.json().catch(function () { return {}; });
+          avisada = String(da.success) === 'true';
+        } catch (err) { avisada = false; }
+
+        if (guardada || avisada) {
           decir('Solicitud enviada. Te responderé a ' + correo + '.');
           formSolicitud.reset();
-        } catch (err) {
+        } else {
           decir('No se pudo enviar. Probá de nuevo o escribí a buscongo@gmail.com.', true);
-        } finally {
-          if (boton) { boton.disabled = false; boton.textContent = 'Enviar solicitud'; }
         }
+
+        if (boton) { boton.disabled = false; boton.textContent = 'Enviar solicitud'; }
       });
     }
   }
