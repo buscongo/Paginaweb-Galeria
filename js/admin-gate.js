@@ -1,8 +1,8 @@
 /* admin-gate.js — Puerta de contraseña, navegación común y cierre por inactividad.
    La sesión la valida el servidor (/api/sesion) con una cookie HttpOnly:
-   expira a los 5 minutos sin actividad, igual que el vigilante del navegador. */
+   expira tras una hora sin actividad, igual que el vigilante del navegador. */
 
-var MINUTOS_INACTIVIDAD = 5;
+var MINUTOS_INACTIVIDAD = 60;
 var temporizadorCierre = null;
 var ultimaActividad = Date.now();
 
@@ -68,7 +68,7 @@ function mostrarPuerta(alEntrar, mensaje) {
   });
 }
 
-/* Vigilante: cierra la sesión tras 5 minutos sin actividad del usuario.
+/* Vigilante: cierra la sesión tras una hora sin actividad del usuario.
    Mientras haya actividad, avisa al servidor cada minuto para renovar la cookie. */
 function iniciarVigilanciaSesion(alExpirar) {
   function tocarAlServidor() {

@@ -13,7 +13,7 @@ var PORT = process.env.PORT || 3000;
 /* ---- Sesión de administración (cookie) ---- */
 var ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'andres2026';
 var SESIONES = new Map();                       // token -> última actividad (ms)
-var SESION_TTL = (Number(process.env.SESION_TTL_MIN) || 5) * 60 * 1000;   // 5 min sin actividad
+var SESION_TTL = (Number(process.env.SESION_TTL_MIN) || 60) * 60 * 1000;   // una hora sin actividad
 
 /* Límite de intentos de contraseña: 8 fallos por IP cada 15 minutos */
 var INTENTOS = new Map();                       // ip -> { fallos, hasta }
@@ -37,7 +37,7 @@ function autenticado(req) {
     SESIONES.delete(token);
     return false;
   }
-  SESIONES.set(token, Date.now());   // cada petición renueva los 5 minutos
+  SESIONES.set(token, Date.now());   // cada petición renueva la hora
   return true;
 }
 
@@ -154,6 +154,16 @@ function obraPublica(obra) {
         delete d.hd;
       }
       delete d.full;
+    });
+  }
+  /* fotos de proceso: se sirven en miniatura y medium */
+  if (Array.isArray(copia.fotosProceso)) {
+    copia.fotosProceso.forEach(function (f) {
+      if (!f) return;
+      var m = f.medium || (f.hd ? String(f.hd).replace(/_hd\.(jpe?g|png|webp)$/i, '_medium.$1') : '');
+      f.medium = m && existeImagen(m) ? m : f.thumb;
+      delete f.hd;
+      delete f.full;
     });
   }
   return copia;
