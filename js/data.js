@@ -107,3 +107,13 @@ function materialesDeObra(o) {
 function esObraEnProceso(o) {
   return !!o && o.estado === 'proceso';
 }
+
+/* Los estudios y bocetos no son obras de serie: viven en su propia sección. */
+function esEstudioOBoceto(o) {
+  return !!o && (o.tipo === 'estudio' || o.tipo === 'boceto');
+}
+
+/* Lo que va a las series, a la portada y al PDF */
+function esObraDeGaleria(o) {
+  return !!o && !esEstudioOBoceto(o) && !esObraEnProceso(o);
+}

@@ -181,9 +181,9 @@ check('los filtros de exportación permiten elegir varias series, años y tamañ
   /filtrosExp\.ano\.length && filtrosExp\.ano\.indexOf/.test(leer('js/exportar.js')));
 check('las obras en proceso no salen en las series y tienen su propia página',
   /estado === 'proceso'/.test(leer('js/data.js')) &&
-  /esObraEnProceso/.test(leer('js/home.js')) &&
-  /esObraEnProceso/.test(leer('js/serie.js')) &&
-  /esObraEnProceso/.test(leer('js/exportar.js')) &&
+  /esObraDeGaleria/.test(leer('js/home.js')) &&
+  /esObraDeGaleria/.test(leer('js/serie.js')) &&
+  /esObraDeGaleria/.test(leer('js/exportar.js')) &&
   /id="galeria-proceso"/.test(leer('html/proceso.html')) &&
   /esObraEnProceso/.test(leer('js/proceso.js')));
 
@@ -204,6 +204,23 @@ check('el PDF móvil lleva índice vertical de ocho obras y conserva los colores
   /OBRAS_POR_INDICE_MOVIL = 8/.test(leer('js/exportar.js')) &&
   /print-color-adjust: exact/.test(leer('js/exportar.js')) &&
   /background: #404040; color: #ffffff; padding: 60px 56px/.test(leer('js/exportar.js')));
+
+check('estudios y bocetos tienen sección propia y formulario corto de una imagen',
+  /id="galeria-estudios"/.test(leer('html/estudios.html')) &&
+  /esEstudioOBoceto/.test(leer('js/data.js')) &&
+  /FormEstudio/.test(leer('js/estudio-form.js')) &&
+  /id="input-estudio"/.test(leer('js/estudio-form.js')) &&
+  /tipo === 'obra'/.test(leer('js/subir.js')) &&
+  /subir.html\?tipo=estudio/.test(leer('html/admin.html')) &&
+  /subir.html\?tipo=boceto/.test(leer('html/admin.html')));
+
+check('el sidebar suma el bloque de estudios y bocetos',
+  /id="bloque-estudios"/.test(leer('html/index.html')) &&
+  /function pintarEstudios/.test(leer('js/obra-lateral.js')));
+
+check('la exportación muestra las obras desplegadas en rejilla',
+  /serie-grilla-sel/.test(leer('js/exportar.js')) &&
+  !/fila-carousel/.test(leer('js/exportar.js')));
 
 check('el admin muestra las obras en rejilla y no en carruseles',
   /\.serie-grilla \{/.test(leer('css/styles.css')) &&
