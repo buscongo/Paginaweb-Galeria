@@ -172,6 +172,13 @@ check('en móvil los filtros se abren con un botón «Filtrar»',
   /\.filtros-selects\.abierto/.test(leer('css/styles.css')) &&
   /filtros-toggle/.test(leer('js/filtros-movil.js')) &&
   /filtros-movil\.js/.test(leer('html/index.html')) && /filtros-movil\.js/.test(leer('html/exportar.html')));
+check('los filtros de exportación permiten elegir varias series, años y tamaños',
+  /filtro-multi-panel/.test(leer('html/exportar.html')) &&
+  /#multi-serie/.test(leer('html/exportar.html')) &&
+  /#multi-ano/.test(leer('html/exportar.html')) &&
+  /#multi-tamano/.test(leer('html/exportar.html')) &&
+  /filtrosExp\.serie\.length && filtrosExp\.serie\.indexOf/.test(leer('js/exportar.js')) &&
+  /filtrosExp\.ano\.length && filtrosExp\.ano\.indexOf/.test(leer('js/exportar.js')));
 check('la exportación ofrece dos formatos: PC 1920×1080 y móvil 1080×1920',
   /id="btn-exportar-pc"/.test(leer('html/exportar.html')) &&
   /id="btn-exportar-movil"/.test(leer('html/exportar.html')) &&
