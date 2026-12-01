@@ -851,23 +851,6 @@ header h1 {
 }
 
 /* Language toggle */
-.lang-toggle {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 0;
-  padding: 0.3rem 0.7rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.lang-toggle:hover {
-  background: var(--border-hover);
-  color: var(--text-primary);
-}
-
 /* Dark mode toggle */
 .theme-toggle {
   background: none;
