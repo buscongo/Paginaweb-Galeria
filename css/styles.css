@@ -2834,6 +2834,9 @@ body.con-barra-exportar { padding-bottom: 84px; }
     background: #232323;
     border-bottom: 1px solid var(--border);
     z-index: 5;
+    justify-content: center;
+    gap: 18px;
+    padding: 0;
   }
 
   .series-tabs.en-flujo .tab { display: inline-block; }
