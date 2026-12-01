@@ -3406,3 +3406,85 @@ body.con-barra-exportar { padding-bottom: 84px; }
     color: #ffffff;
   }
 }
+
+/* ==== Solicitudes: plegables, marca de leída y borrar ==== */
+.badge-solicitudes {
+  display: inline-block;
+  min-width: 1.05rem;
+  margin-left: 0.35rem;
+  padding: 0 0.28rem;
+  background: #8c1d12;
+  color: #ffffff;
+  font-size: 0.55rem;
+  line-height: 1.5;
+  text-align: center;
+  border-radius: 999px;
+}
+
+.solicitud-ficha {
+  position: relative;
+  margin-bottom: 0.6rem;
+  background: #1a1a1a;
+  border: 1px solid var(--border);
+}
+
+.solicitud-ficha.sin-leer { border-left: 2px solid #8c1d12; }
+.solicitud-ficha.leida { border-left: 2px solid #2e7d32; }
+
+.solicitud-cabecera {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.solicitud-fecha { font-size: 0.52rem; letter-spacing: 0.1em; color: #9a9a9a; }
+.solicitud-obra-nombre { font-size: 0.72rem; }
+.solicitud-marca { color: #2e7d32; font-size: 0.8rem; }
+.solicitud-flecha { font-size: 0.8rem; color: #9a9a9a; transition: transform 0.2s ease; }
+.solicitud-ficha.abierta .solicitud-flecha { transform: rotate(180deg); }
+
+.solicitud-cuerpo {
+  position: relative;
+  padding: 0.2rem 0.9rem 2.2rem;
+}
+
+.solicitud-dato { margin: 0 0 0.3rem; font-size: 0.62rem; color: #d8d8d8; }
+.solicitud-dato span {
+  display: inline-block;
+  min-width: 7rem;
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9a9a9a;
+}
+
+.solicitud-texto {
+  margin: 0.5rem 0 0;
+  font-size: 0.66rem;
+  line-height: 1.65;
+  color: #eeeeee;
+  white-space: pre-wrap;
+}
+
+.solicitud-borrar {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.2rem 0.4rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #d8d8d8;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.solicitud-borrar:hover { border-color: #8c1d12; color: #ffffff; }

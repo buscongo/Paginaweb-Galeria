@@ -33,11 +33,9 @@
     (function () {
       var contenedor = document.getElementById('lista-solicitudes');
       var aviso = document.getElementById('aviso-solicitudes');
+      var lista = [];
 
-      function decir(texto) {
-        aviso.textContent = texto;
-        aviso.hidden = false;
-      }
+      function decir(texto) { aviso.textContent = texto; aviso.hidden = false; }
 
       function esc(t) {
         return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
@@ -53,29 +51,96 @@
         } catch (e) { return iso || ''; }
       }
 
-      function pintar(lista) {
+      function pendientes() {
+        return lista.filter(function (s) { return !s.leida; }).length;
+      }
+
+      function pintar() {
         if (!lista.length) {
           contenedor.innerHTML = '<p class="sin-solicitudes">Todavía no hay solicitudes.</p>';
           return;
         }
         contenedor.innerHTML = lista.map(function (s) {
-          return '<article class="solicitud-ficha">' +
-            '<p class="solicitud-fecha">' + esc(fecha(s.fecha)) + '</p>' +
-            '<h2 class="solicitud-obra-nombre">' + esc(s.obra) + '</h2>' +
-            '<p class="solicitud-dato"><span>Nombre</span>' + esc(s.nombre) + '</p>' +
-            '<p class="solicitud-dato"><span>Correo</span><a href="mailto:' + esc(s.correo) + '">' + esc(s.correo) + '</a></p>' +
-            '<p class="solicitud-dato"><span>Galería o cliente</span>' + esc(s.galeria) + '</p>' +
-            '<p class="solicitud-texto">' + esc(s.mensaje) + '</p>' +
-            '</article>';
+          return '<article class="solicitud-ficha' + (s.leida ? ' leida' : ' sin-leer') + '" data-id="' + esc(s.id) + '">' +
+            '<button type="button" class="solicitud-cabecera" aria-expanded="false">' +
+              '<span class="solicitud-fecha">' + esc(fecha(s.fecha)) + '</span>' +
+              '<span class="solicitud-obra-nombre">' + esc(s.obra || 'Consulta general') + '</span>' +
+              '<span class="solicitud-marca">' + (s.leida ? '✓' : '') + '</span>' +
+              '<span class="solicitud-flecha">⌄</span>' +
+            '</button>' +
+            '<div class="solicitud-cuerpo" hidden>' +
+              '<p class="solicitud-dato"><span>Nombre</span>' + esc(s.nombre) + '</p>' +
+              '<p class="solicitud-dato"><span>Correo</span><a href="mailto:' + esc(s.correo) + '">' + esc(s.correo) + '</a></p>' +
+              '<p class="solicitud-dato"><span>Galería o cliente</span>' + esc(s.galeria) + '</p>' +
+              '<p class="solicitud-texto">' + esc(s.mensaje) + '</p>' +
+              '<button type="button" class="solicitud-borrar" aria-label="Borrar solicitud" title="Borrar">🗑</button>' +
+            '</div>' +
+          '</article>';
         }).join('');
+
+        contenedor.querySelectorAll('.solicitud-cabecera').forEach(function (b) {
+          b.addEventListener('click', function () { alternar(b.closest('.solicitud-ficha')); });
+        });
+        contenedor.querySelectorAll('.solicitud-borrar').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            borrar(b.closest('.solicitud-ficha'));
+          });
+        });
+      }
+
+      function alternar(ficha) {
+        if (!ficha) return;
+        var cuerpo = ficha.querySelector('.solicitud-cuerpo');
+        var cabecera = ficha.querySelector('.solicitud-cabecera');
+        var abrir = cuerpo.hidden;
+        cuerpo.hidden = !abrir;
+        cabecera.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        ficha.classList.toggle('abierta', abrir);
+
+        if (abrir) marcarLeida(ficha);
+      }
+
+      function marcarLeida(ficha) {
+        var id = ficha.getAttribute('data-id');
+        var s = lista.find(function (x) { return String(x.id) === String(id); });
+        if (!s || s.leida) return;
+        s.leida = true;
+        ficha.classList.remove('sin-leer');
+        ficha.classList.add('leida');
+        var marca = ficha.querySelector('.solicitud-marca');
+        if (marca) marca.textContent = '✓';
+        fetch('/api/solicitudes/' + encodeURIComponent(id) + '/leida', {
+          method: 'POST', credentials: 'same-origin'
+        }).then(actualizarAviso).catch(function () {});
+      }
+
+      function borrar(ficha) {
+        var id = ficha.getAttribute('data-id');
+        if (!window.confirm('¿Borrar esta solicitud?')) return;
+        fetch('/api/solicitudes/' + encodeURIComponent(id), {
+          method: 'DELETE', credentials: 'same-origin'
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d.ok) return;
+          lista = lista.filter(function (x) { return String(x.id) !== String(id); });
+          pintar();
+          actualizarAviso();
+        }).catch(function () {});
+      }
+
+      function actualizarAviso() {
+        var n = pendientes();
+        decir(lista.length + (lista.length === 1 ? ' solicitud guardada' : ' solicitudes guardadas') +
+          (n ? ' · ' + n + (n === 1 ? ' sin revisar' : ' sin revisar') : ' · todas revisadas'));
       }
 
       fetch('/api/solicitudes', { credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (!d.ok) { decir('Iniciá sesión en el admin para ver las solicitudes.'); return; }
-          decir(d.total + (d.total === 1 ? ' solicitud guardada.' : ' solicitudes guardadas.'));
-          pintar(d.solicitudes || []);
+          lista = d.solicitudes || [];
+          pintar();
+          actualizarAviso();
         })
         .catch(function () { decir('No se pudieron cargar las solicitudes.'); });
 
