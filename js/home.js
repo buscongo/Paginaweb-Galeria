@@ -113,6 +113,9 @@ function renderizarSeriesColapsablesConFiltros(obras) {
 
   /* En móvil la galería va corrida, sin divisiones por serie */
   if (window.matchMedia('(max-width: 899px)').matches) {
+    var viejo = document.querySelector('.duo-movil');
+    if (viejo) viejo.remove();
+    duoMovil();
     renderizarGaleriaMovil(obras, contenedor);
     return;
   }
@@ -174,12 +177,75 @@ function renderizarSeriesColapsablesConFiltros(obras) {
 }
 
 
+/* Dos recuadros lado a lado en el teléfono: Nueva Obra y Estudios y bocetos */
+function duoMovil() {
+  var cont = document.getElementById('contenido-obras');
+  if (!cont || !cont.parentNode) return;
+  var idiomaEn = (typeof IDIOMA !== 'undefined' && IDIOMA === 'en');
+
+  var nuevas = (typeof obrasRecientes === 'function')
+    ? obrasRecientes((cacheObras || []).filter(esObraDeGaleria)).slice(0, 2)
+        .map(function (x) { return x.obra || x; })
+        .filter(function (o) { return o && o.imagen; })
+    : [];
+  var estudios = (cacheObras || []).filter(function (o) {
+    return typeof esEstudioOBoceto === 'function' && esEstudioOBoceto(o);
+  }).slice(0, 2);
+
+
+
+  function caja(titulo, obras, href) {
+    var d = document.createElement('section');
+    d.className = 'duo-caja';
+    var h = document.createElement('p');
+    h.className = 'duo-titulo';
+    h.textContent = titulo;
+    d.appendChild(h);
+    var fila = document.createElement('div');
+    fila.className = 'duo-fila';
+    if (!obras.length) {
+      var vacio = document.createElement('p');
+      vacio.className = 'duo-vacio';
+      vacio.textContent = '—';
+      fila.appendChild(vacio);
+    }
+    obras.forEach(function (o) {
+      var a = document.createElement('a');
+      a.className = 'duo-item';
+      a.href = href || '#';
+      a.innerHTML = '<img src="' + escaparHTML(o.imagenMedium || o.imagen || '') +
+        '" alt="' + escaparHTML(o.titulo || '') + '" loading="lazy" decoding="async">';
+      if (!href) {
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          if (typeof mostrarModalObra === 'function') mostrarModalObra(o);
+        });
+      }
+      fila.appendChild(a);
+    });
+    d.appendChild(fila);
+    return d;
+  }
+
+  var envoltorio = document.createElement('div');
+  envoltorio.className = 'duo-movil';
+  envoltorio.appendChild(caja(idiomaEn ? 'New artwork' : 'Nueva Obra', nuevas));
+  envoltorio.appendChild(caja(idiomaEn ? 'Studies and sketches' : 'Estudios y bocetos', estudios, 'estudios.html'));
+
+  cont.parentNode.insertBefore(envoltorio, cont);
+}
+
 /* Galería móvil: todas las obras corridas, doce a la vista y un botón para abrir el resto */
 function renderizarGaleriaMovil(obras, contenedor) {
   var VISIBLES = 12;
 
+  var titulo = document.createElement('h2');
+  titulo.className = 'galeria-movil-titulo';
+  titulo.textContent = (typeof IDIOMA !== 'undefined' && IDIOMA === 'en') ? 'Gallery' : 'Galería';
+
   var seccion = document.createElement('section');
   seccion.className = 'serie-section galeria-movil';
+  seccion.appendChild(titulo);
 
   var grid = document.createElement('div');
   grid.className = 'grid galeria-movil-grid';
