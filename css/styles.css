@@ -2754,3 +2754,66 @@ body.con-barra-exportar { padding-bottom: 84px; }
   font-size: 0.62rem;
   line-height: 1.5;
 }
+
+/* ==== Listado de solicitudes de precio (admin) ==== */
+.lista-solicitudes {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  margin-top: 1rem;
+}
+
+.solicitud-ficha {
+  background: #1c1c1c;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.solicitud-fecha {
+  margin: 0;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9a9a9a;
+}
+
+.solicitud-obra-nombre {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.solicitud-dato {
+  margin: 0;
+  font-size: 0.66rem;
+  line-height: 1.5;
+  color: #e6e6e6;
+}
+
+.solicitud-dato span {
+  display: block;
+  font-size: 0.52rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9a9a9a;
+}
+
+.solicitud-dato a { color: #ffffff; }
+
+.solicitud-texto {
+  margin: 0.35rem 0 0;
+  font-size: 0.64rem;
+  line-height: 1.6;
+  color: #d0d0d0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 0.5rem;
+}
+
+.sin-solicitudes {
+  margin: 0;
+  font-size: 0.7rem;
+  color: #c8c8c8;
+}
