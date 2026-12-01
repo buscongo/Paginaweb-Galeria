@@ -10,7 +10,7 @@
         con un botón fijo «Exportar a PDF» que abre el diálogo de impresión. */
 
 var seleccion = {};        /* id → true */
-var filtrosExp = { serie: '', ano: '', disponible: '', tamano: '', texto: '' };
+var filtrosExp = { serie: [], ano: [], disponible: [], tamano: [], texto: '' };
 var obrasExp = [];
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -29,10 +29,10 @@ async function iniciarExportar() {
   renderExportar();
 
   document.getElementById('btn-salir').addEventListener('click', cerrarSesionAdmin);
-  document.getElementById('filtro-serie').addEventListener('change', leerFiltros);
-  document.getElementById('filtro-ano').addEventListener('change', leerFiltros);
-  document.getElementById('filtro-disponibilidad').addEventListener('change', leerFiltros);
-  document.getElementById('filtro-tamano').addEventListener('change', leerFiltros);
+  cablearFiltroMulti('multi-serie');
+  cablearFiltroMulti('multi-ano');
+  cablearFiltroMulti('multi-disponibilidad');
+  cablearFiltroMulti('multi-tamano');
   document.getElementById('btn-todo').addEventListener('click', seleccionarVisibles);
   document.getElementById('btn-limpiar').addEventListener('click', limpiarSeleccion);
   /* dos formatos: horizontal 1920 × 1080 (PC) y vertical 1080 × 1920 (móvil) */
@@ -67,39 +67,102 @@ async function iniciarExportar() {
 }
 
 function poblarFiltrosExportar() {
-  var selSerie = document.getElementById('filtro-serie');
-  selSerie.innerHTML = '<option value="">Todas las series</option>' +
-    seriesOrdenadas(cacheSeries, obrasExp).map(function (s) {
-      return '<option value="' + escaparHTML(s.id) + '">' + escaparHTML(s.tema) + '</option>';
-    }).join('');
+  var panelSerie = document.querySelector('#multi-serie .filtro-multi-panel');
+  panelSerie.innerHTML = seriesOrdenadas(cacheSeries, obrasExp).map(function (s) {
+    return '<label class="multi-opcion"><input type="checkbox" value="' + escaparHTML(s.id) + '">' +
+      '<span>' + escaparHTML(s.tema) + '</span></label>';
+  }).join('');
 
   var anos = {};
   obrasExp.forEach(function (o) { if (o.anio) anos[o.anio] = true; });
-  document.getElementById('filtro-ano').innerHTML = '<option value="">Todos los años</option>' +
+  document.querySelector('#multi-ano .filtro-multi-panel').innerHTML =
     Object.keys(anos).sort(function (a, b) { return b - a; }).map(function (a) {
-      return '<option value="' + escaparHTML(a) + '">' + escaparHTML(a) + '</option>';
+      return '<label class="multi-opcion"><input type="checkbox" value="' + escaparHTML(a) + '">' +
+        '<span>' + escaparHTML(a) + '</span></label>';
     }).join('');
 
-  document.getElementById('filtro-disponibilidad').innerHTML =
-    '<option value="">Ambos</option><option value="true">Disponible</option><option value="false">Vendido</option>';
+  document.querySelector('#multi-disponibilidad .filtro-multi-panel').innerHTML =
+    '<label class="multi-opcion"><input type="checkbox" value="true"><span>Disponible</span></label>' +
+    '<label class="multi-opcion"><input type="checkbox" value="false"><span>Vendido</span></label>';
 
-  poblarSelectTamano(document.getElementById('filtro-tamano'));
+  document.querySelector('#multi-tamano .filtro-multi-panel').innerHTML =
+    '<label class="multi-opcion"><input type="checkbox" value="pequeño"><span>Pequeño</span></label>' +
+    '<label class="multi-opcion"><input type="checkbox" value="mediano"><span>Mediano</span></label>' +
+    '<label class="multi-opcion"><input type="checkbox" value="grande"><span>Grande</span></label>';
+}
+
+/* Abre y cierra el panel sin cerrarlo al marcar casillas */
+function cablearFiltroMulti(id) {
+  var caja = document.getElementById(id);
+  if (!caja) return;
+  var boton = caja.querySelector('.filtro-multi-btn');
+  var panel = caja.querySelector('.filtro-multi-panel');
+
+  boton.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var abierto = !panel.hidden;
+    cerrarFiltrosMulti();
+    if (!abierto) { panel.hidden = false; boton.setAttribute('aria-expanded', 'true'); caja.classList.add('abierto'); }
+  });
+
+  panel.addEventListener('click', function (e) { e.stopPropagation(); });
+  panel.addEventListener('change', leerFiltros);
+}
+
+function cerrarFiltrosMulti() {
+  document.querySelectorAll('.filtro-multi').forEach(function (caja) {
+    var panel = caja.querySelector('.filtro-multi-panel');
+    var boton = caja.querySelector('.filtro-multi-btn');
+    if (panel) panel.hidden = true;
+    if (boton) boton.setAttribute('aria-expanded', 'false');
+    caja.classList.remove('abierto');
+  });
+}
+
+document.addEventListener('click', cerrarFiltrosMulti);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarFiltrosMulti(); });
+
+function valoresDe(id) {
+  var panel = document.querySelector('#' + id + ' .filtro-multi-panel');
+  if (!panel) return [];
+  return Array.prototype.slice.call(panel.querySelectorAll('input:checked')).map(function (i) { return i.value; });
 }
 
 function leerFiltros() {
-  filtrosExp.serie = document.getElementById('filtro-serie').value;
-  filtrosExp.ano = document.getElementById('filtro-ano').value;
-  filtrosExp.disponible = document.getElementById('filtro-disponibilidad').value;
-  filtrosExp.tamano = document.getElementById('filtro-tamano').value;
+  filtrosExp.serie = valoresDe('multi-serie');
+  filtrosExp.ano = valoresDe('multi-ano');
+  filtrosExp.disponible = valoresDe('multi-disponibilidad');
+  filtrosExp.tamano = valoresDe('multi-tamano');
+  actualizarEtiquetasFiltros();
   renderExportar();
+}
+
+function actualizarEtiquetasFiltros() {
+  function rotulo(id, lista, vacio, singular) {
+    var b = document.querySelector('#' + id + ' .filtro-multi-btn');
+    if (!b) return;
+    if (!lista.length) { b.textContent = vacio; return; }
+    b.textContent = lista.length === 1 ? lista[0] : (lista.length + ' ' + singular);
+  }
+  var nombresSerie = {};
+  seriesOrdenadas(cacheSeries, obrasExp).forEach(function (s) { nombresSerie[s.id] = s.tema; });
+  rotulo('multi-serie', filtrosExp.serie.map(function (v) { return nombresSerie[v] || v; }), 'Todas las series', 'series');
+  rotulo('multi-ano', filtrosExp.ano, 'Todos los años', 'años');
+  rotulo('multi-tamano', filtrosExp.tamano, 'Todos los tamaños', 'tamaños');
+  var disp = document.querySelector('#multi-disponibilidad .filtro-multi-btn');
+  if (disp) {
+    if (!filtrosExp.disponible.length) disp.textContent = 'Ambos';
+    else if (filtrosExp.disponible.length === 1) disp.textContent = filtrosExp.disponible[0] === 'true' ? 'Disponible' : 'Vendido';
+    else disp.textContent = 'Ambos';
+  }
 }
 
 function obrasVisibles() {
   return obrasExp.filter(function (o) {
-    if (filtrosExp.serie && o.serieId !== filtrosExp.serie) return false;
-    if (filtrosExp.ano && String(o.anio) !== String(filtrosExp.ano)) return false;
-    if (filtrosExp.disponible !== '' && String(!!o.disponible) !== filtrosExp.disponible) return false;
-    if (filtrosExp.tamano && tamanoObra(o) !== filtrosExp.tamano) return false;
+    if (filtrosExp.serie.length && filtrosExp.serie.indexOf(o.serieId) === -1) return false;
+    if (filtrosExp.ano.length && filtrosExp.ano.indexOf(String(o.anio)) === -1) return false;
+    if (filtrosExp.disponible.length && filtrosExp.disponible.indexOf(String(!!o.disponible)) === -1) return false;
+    if (filtrosExp.tamano.length && filtrosExp.tamano.indexOf(tamanoObra(o)) === -1) return false;
     if (filtrosExp.texto && normalizarTexto(o.titulo).indexOf(filtrosExp.texto) === -1) return false;
     return true;
   });
@@ -280,7 +343,7 @@ async function generarDocumento() {
       perfil: perfil,
       formato: FORMATO,
       /* si el documento ya está filtrado, ese dato no se repite en cada ficha */
-      omitir: { anio: !!filtrosExp.ano, disponible: filtrosExp.disponible !== '' }
+      omitir: { anio: filtrosExp.ano.length > 0, disponible: filtrosExp.disponible.length > 0 }
     });
     abrirDocumento(html);
     cerrarModalNombre();

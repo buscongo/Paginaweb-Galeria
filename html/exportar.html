@@ -33,22 +33,34 @@
       <button type="button" class="filtros-toggle" id="filtros-toggle"
               aria-expanded="false" aria-controls="filtros-panel">Filtrar</button>
       <div class="filtros-selects" id="filtros-panel">
-        <label class="filtro-campo" for="filtro-serie">
+        <div class="filtro-campo">
           <span class="filtro-etiqueta">Serie</span>
-          <select id="filtro-serie"></select>
-        </label>
-        <label class="filtro-campo" for="filtro-ano">
+          <div class="filtro-multi" id="multi-serie">
+            <button type="button" class="filtro-multi-btn" aria-expanded="false">Todas las series</button>
+            <div class="filtro-multi-panel" hidden></div>
+          </div>
+        </div>
+        <div class="filtro-campo">
           <span class="filtro-etiqueta">Año</span>
-          <select id="filtro-ano"></select>
-        </label>
-        <label class="filtro-campo" for="filtro-disponibilidad">
+          <div class="filtro-multi" id="multi-ano">
+            <button type="button" class="filtro-multi-btn" aria-expanded="false">Todos los años</button>
+            <div class="filtro-multi-panel" hidden></div>
+          </div>
+        </div>
+        <div class="filtro-campo">
           <span class="filtro-etiqueta">Disponibilidad</span>
-          <select id="filtro-disponibilidad"></select>
-        </label>
-        <label class="filtro-campo" for="filtro-tamano">
+          <div class="filtro-multi" id="multi-disponibilidad">
+            <button type="button" class="filtro-multi-btn" aria-expanded="false">Ambos</button>
+            <div class="filtro-multi-panel" hidden></div>
+          </div>
+        </div>
+        <div class="filtro-campo">
           <span class="filtro-etiqueta">Tamaño</span>
-          <select id="filtro-tamano"></select>
-        </label>
+          <div class="filtro-multi" id="multi-tamano">
+            <button type="button" class="filtro-multi-btn" aria-expanded="false">Todos los tamaños</button>
+            <div class="filtro-multi-panel" hidden></div>
+          </div>
+        </div>
         <label class="filtro-campo" for="filtro-buscar">
           <span class="filtro-etiqueta">Buscar</span>
           <input type="search" id="filtro-buscar" class="filtro-buscar" placeholder="Nombre de la obra…"
