@@ -191,8 +191,9 @@ check('antes de exportar se puede elegir el orden de las series',
   /function moverSerie/.test(leer('js/exportar.js')) &&
   /if \(ORDEN_SERIES\.length\)/.test(leer('js/exportar.js')));
 check('la exportación ofrece dos formatos: PC 1920×1080 y móvil 1080×1920',
-  /id="btn-exportar-pc"/.test(leer('html/exportar.html')) &&
-  /id="btn-exportar-movil"/.test(leer('html/exportar.html')) &&
+  /id="gen-pc"/.test(leer('html/exportar.html')) &&
+  /id="gen-movil"/.test(leer('html/exportar.html')) &&
+  /id="gen-ambos"/.test(leer('html/exportar.html')) &&
   /function construirDocumentoMovil/.test(leer('js/exportar.js')) &&
   /size: 1080px 1920px/.test(leer('js/exportar.js')) &&
   /size: 1920px 1080px/.test(leer('js/exportar.js')));
