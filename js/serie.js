@@ -74,7 +74,7 @@ async function initSerie() {
   try { await cargarIdioma(); } catch (e) { /* idioma opcional */ }
 
   await obtenerSeries();
-  var obrasTodas = await obtenerObras();
+  var obrasTodas = (await obtenerObras()).filter(function (o) { return !esObraEnProceso(o); });
   obrasTodasSerie = obrasTodas;
 
   // sello "Nuevo" (obras nuevas post-despliegue)

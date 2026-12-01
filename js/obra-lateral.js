@@ -73,8 +73,7 @@ function pintarLateral(lista) {
 
   if (!lista || !lista.length) {
     cont.innerHTML = '';
-    caja.hidden = true;
-    marcarSinLateral(true);
+    actualizarVisibilidadLateral();
     return;
   }
 
@@ -95,8 +94,20 @@ function pintarLateral(lista) {
     '</a>';
   }).join('');
 
-  caja.hidden = false;
-  marcarSinLateral(false);
+  actualizarVisibilidadLateral();
+}
+
+/* La columna se ve si hay obra nueva o, en escritorio, obras en proceso */
+function actualizarVisibilidadLateral() {
+  var caja = document.getElementById('obra-lateral');
+  if (!caja) return;
+  var cuerpo = caja.closest('.home-cuerpo');
+  var movil = window.matchMedia('(max-width: 899px)').matches;
+  var nuevas = caja.querySelectorAll('#obra-lateral-lista .tarjeta-obra').length;
+  var proceso = document.querySelectorAll('#obra-proceso-lista .tarjeta-obra').length;
+  var visible = nuevas > 0 || (!movil && proceso > 0);
+  caja.hidden = !visible;
+  if (cuerpo) cuerpo.classList.toggle('sin-lateral', !visible);
 }
 
 /* Compatibilidad con llamadas antiguas */
@@ -126,9 +137,58 @@ function vigilarScrollNav() {
   window.addEventListener('touchmove', function () { setTimeout(revisar, 0); }, { passive: true });
 }
 
+/* ---- Obras en proceso: hasta tres, en el sidebar (móvil: al final de la página) ---- */
+
+function pintarProceso(obras) {
+  var bloque = document.getElementById('bloque-proceso');
+  var lista = document.getElementById('obra-proceso-lista');
+  if (!bloque || !lista) return;
+
+  var enProceso = (obras || []).filter(esObraEnProceso).sort(function (a, b) {
+    return String(b.fechaRegistro || '').localeCompare(String(a.fechaRegistro || ''));
+  }).slice(0, 3);
+
+  if (!enProceso.length) { bloque.hidden = true; lista.innerHTML = ''; return; }
+
+  lista.innerHTML = enProceso.map(function (o) {
+    var img = (o.imagenMedium || o.imagen)
+      ? '<img class="tarjeta-imagen" src="' + escaparHTML(o.imagenMedium || o.imagen) + '" alt="' +
+        escaparHTML(o.titulo || 'Obra') + '" loading="lazy" decoding="async">'
+      : '<div class="tarjeta-imagen sin-imagen">' + t('sinImagen') + '</div>';
+    return '<a class="tarjeta-obra lateral-tarjeta" href="pintura.html?id=' + encodeURIComponent(o.id) + '">' +
+      img +
+      '<div class="tarjeta-info"><h3>' + escaparHTML(o.titulo || 'Sin título') + '</h3>' +
+      '<div class="tarjeta-meta"><span class="serie-nombre">En proceso</span></div></div>' +
+    '</a>';
+  }).join('');
+
+  bloque.hidden = false;
+  actualizarVisibilidadLateral();
+}
+
+/* En móvil el bloque viaja al final del contenido, antes del pie */
+function ubicarBloqueProceso() {
+  var bloque = document.getElementById('bloque-proceso');
+  if (!bloque) return;
+  var movil = window.matchMedia('(max-width: 899px)').matches;
+  var pie = document.querySelector('.pie-pagina');
+  var lista = document.getElementById('obra-lateral-lista');
+
+  if (movil) {
+    if (pie && pie.parentNode && bloque.compareDocumentPosition(pie) & Node.DOCUMENT_POSITION_FOLLOWING) return;
+    if (pie && pie.parentNode) pie.parentNode.insertBefore(bloque, pie);
+  } else if (lista && lista.parentNode && bloque.parentNode !== lista.parentNode) {
+    lista.parentNode.appendChild(bloque);
+  }
+  actualizarVisibilidadLateral();
+}
+
 async function iniciarObraLateral() {
   var obras = await obtenerObras();
-  pintarLateral(obrasRecientes(obras));
+  pintarLateral(obrasRecientes(obras.filter(function (o) { return !esObraEnProceso(o); })));
+  pintarProceso(obras);
+  ubicarBloqueProceso();
+  window.addEventListener('resize', ubicarBloqueProceso);
   vigilarScrollNav();
 }
 

@@ -24,7 +24,7 @@ async function iniciarExportar() {
   try { await aplicarIdioma(); } catch (e) { /* silencioso */ }
 
   await obtenerSeries(true);
-  obrasExp = await obtenerObras(true);
+  obrasExp = (await obtenerObras(true)).filter(function (o) { return !esObraEnProceso(o); });
   obrasExp = obrasExp.filter(function (o) { return !o.archivado; });
 
   poblarFiltrosExportar();
@@ -738,6 +738,28 @@ function portadaMovil(nombre, total, fecha, retrato) {
     '</section>';
 }
 
+/* Índice del documento vertical: una sola columna, ocho obras por hoja */
+var OBRAS_POR_INDICE_MOVIL = 8;
+
+function hojaIndiceMovil(obras, chico, paginaDeObra, numero, totalPaginas) {
+  var items = obras.map(function (o) {
+    var img = chico && chico[o.id];
+    return '<li class="indice-m-item">' +
+      '<span class="indice-m-mini">' + (img ? '<img src="' + img + '" alt="' + escaparHTML(o.titulo) + '">' : '') + '</span>' +
+      '<span class="indice-m-texto"><span class="indice-m-nombre">' + escaparHTML(o.titulo) + '</span>' +
+        '<span class="indice-m-pagina">' + (paginaDeObra[o.id] || '') + '</span></span>' +
+    '</li>';
+  }).join('');
+
+  return '<section class="hoja-m indice-m">' +
+    '<div class="indice-m-cabecera">' +
+      '<h2 class="indice-m-titulo">Índice</h2>' +
+      '<span class="indice-m-cuenta">' + numero + ' / ' + totalPaginas + '</span>' +
+    '</div>' +
+    '<ul class="indice-m-lista">' + items + '</ul>' +
+    '</section>';
+}
+
 function construirDocumentoMovil(nombre, obras, imagenes, opciones) {
   var precios = !!(opciones && opciones.precios);
   var omitir = (opciones && opciones.omitir) || {};
@@ -745,11 +767,22 @@ function construirDocumentoMovil(nombre, obras, imagenes, opciones) {
   var fecha = hoy.getDate() + '/' + (hoy.getMonth() + 1) + '/' + hoy.getFullYear();
   obras = ordenarObras(obras);
   var total = obras.length;
-  var totalPaginas = total + 1;
+
+  /* páginas: portada + índice(s) + una por obra; el índice numera a partir de ahí */
+  var paginasIndice = Math.max(1, Math.ceil(total / OBRAS_POR_INDICE_MOVIL));
+  var totalPaginas = 1 + paginasIndice + total;
+
+  var paginaDeObra = {};
+  obras.forEach(function (o, i) { paginaDeObra[o.id] = 1 + paginasIndice + i + 1; });
 
   var hojas = [portadaMovil(nombre, total, fecha, imagenes.retrato)];
+  for (var p = 0; p < paginasIndice; p++) {
+    hojas.push(hojaIndiceMovil(
+      obras.slice(p * OBRAS_POR_INDICE_MOVIL, (p + 1) * OBRAS_POR_INDICE_MOVIL),
+      imagenes.chico, paginaDeObra, p + 2, totalPaginas));
+  }
   obras.forEach(function (o, i) {
-    hojas.push(hojaObraMovil(o, imagenes.grande[o.id], i + 2, totalPaginas, precios, omitir));
+    hojas.push(hojaObraMovil(o, imagenes.grande[o.id], 1 + paginasIndice + i + 1, totalPaginas, precios, omitir));
   });
 
   return '<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n' +
@@ -777,7 +810,24 @@ function estilosDocumentoMovil() {
     '.barra-nota { opacity: .6; font-size: 12px; }',
     '.barra-boton { margin-left: auto; padding: 10px 22px; background: #fff; color: #111; border: 0;',
     '  font-family: inherit; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }',
-    '@media print { .barra { display: none; } body { padding-top: 0; } }',
+    '@media print { .barra { display: none; } body { padding-top: 0; background: #fff;',
+    '  -webkit-print-color-adjust: exact; print-color-adjust: exact; } }',
+    '.hoja-m { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
+
+    /* índice vertical con miniaturas del tamaño del índice de PC */
+    '.indice-m { background: #404040; color: #ffffff; padding: 60px 56px; }',
+    '.indice-m-cabecera { display: flex; align-items: baseline; justify-content: space-between;',
+    '  border-bottom: 1px solid rgba(255, 255, 255, .6); padding-bottom: 12px; }',
+    '.indice-m-titulo { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }',
+    '.indice-m-cuenta { font-size: 12px; opacity: .6; letter-spacing: .14em; }',
+    '.indice-m-lista { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 0; }',
+    '.indice-m-item { display: flex; align-items: center; gap: 20px; padding: 7px 0;',
+    '  border-bottom: 1px solid rgba(255, 255, 255, .35); height: 205px; box-sizing: border-box; }',
+    '.indice-m-mini { flex: 0 0 190px; width: 190px; height: 190px; background: #2b2b2b; overflow: hidden; }',
+    '.indice-m-mini img { width: 190px; height: 190px; object-fit: cover; display: block; }',
+    '.indice-m-texto { display: flex; align-items: baseline; justify-content: space-between; flex: 1; min-width: 0; }',
+    '.indice-m-nombre { font-size: 13px; max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+    '.indice-m-pagina { font-size: 12px; min-width: 22px; text-align: right; }',
 
     '.hoja-m { width: 1080px; height: 1920px; margin: 0 auto; background: #fff; position: relative;',
     '  overflow: hidden; display: flex; flex-direction: column; page-break-after: always; }',
