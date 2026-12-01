@@ -233,6 +233,15 @@ check('la exportación en inglés usa las traducciones guardadas y la portada ti
   /barra-idioma/.test(leer('html/index.html')) &&
   /cablearBarraIdioma/.test(leer('js/home.js')));
 
+check('el cambio ES/EN traduce toda la portada, no solo el año',
+  /window.aplicarSitio/.test(leer('js/traduccion-sitio.js')) &&
+  /\.perfil-bloque p/.test(leer('js/traduccion-sitio.js')) &&
+  /perfil-lista li/.test(leer('js/traduccion-sitio.js')) &&
+  /pie-etiqueta/.test(leer('js/traduccion-sitio.js')) &&
+  /aplicarSitio/.test(leer('js/home.js')) &&
+  /js\/traduccion-sitio\.js/.test(leer('html/index.html')) &&
+  /js\/traducciones\.js/.test(leer('html/index.html')));
+
 check('el admin muestra las obras en rejilla y no en carruseles',
   /\.serie-grilla \{/.test(leer('css/styles.css')) &&
   /class="serie-grilla"/.test(leer('js/admin.js')) &&

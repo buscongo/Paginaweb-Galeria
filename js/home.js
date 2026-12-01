@@ -61,6 +61,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   document.body.classList.add('ver-todo-activo');
   renderizarObras(cacheObras);
   renderizarTabsHome(cacheObras);
+  if (typeof aplicarSitio === 'function') aplicarSitio();
 
   inicializarFiltrosHome();
   inicializarNav();
@@ -467,9 +468,11 @@ function cablearBarraIdioma() {
       IDIOMA = nuevo;
       try { await guardarIdiomaAPI(IDIOMA); } catch (e) {}
       try { await aplicarIdioma(); } catch (e) {}
+      if (typeof aplicarSitio === 'function') aplicarSitio();
       marcarIdiomaActivo();
       if (typeof renderizarObras === 'function' && typeof cacheObras !== 'undefined') {
         renderizarObras(cacheObras);
+        if (typeof aplicarSitio === 'function') aplicarSitio();
       }
     });
   });
