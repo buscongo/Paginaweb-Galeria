@@ -413,6 +413,16 @@ async function generarDocumento(formato) {
 
   try {
     var imagenes = await prepararImagenes(obras);
+    if (imagenes.faltan && imagenes.faltan.length) {
+      var nombres = imagenes.faltan.map(function (o) { return '· ' + (o.titulo || o.id); }).join('\n');
+      alert('Falta la imagen de alta resolución (1920) de ' +
+        (imagenes.faltan.length === 1 ? 'esta obra' : 'estas obras') + ':\n\n' + nombres +
+        '\n\nNo se generó el documento. Subí la HD y volvé a exportar.');
+      estado.hidden = true;
+      botones.forEach(function (b) { b.disabled = false; });
+      if (boton) boton.disabled = false;
+      return;
+    }
     var perfil = await leerPerfil();
     var opciones = {
       precios: mostrarPrecios,
@@ -466,11 +476,22 @@ async function leerPerfil() {
 /* Convierte cada imagen en data URL para que el archivo generado funcione solo.
    Se guardan dos versiones por obra: la grande (hoja) y el thumb (índice),
    más el retrato que va en la hoja de perfil. */
+/* La HD es la misma foto a 1920 px: se arma la ruta a partir de la portada */
+function rutaHD(o) {
+  var src = o.imagenMedium || o.imagen || '';
+  if (!src) return '';
+  if (/_hd\.(jpg|jpeg|png|webp)$/i.test(src)) return src;
+  if (/_medium\.(jpg|jpeg|png|webp)$/i.test(src)) return src.replace(/_medium\./i, '_hd.');
+  return src.replace(/\.(jpg|jpeg|png|webp)$/i, '_hd.$1');
+}
+
 async function prepararImagenes(obras) {
-  var salida = { grande: {}, chico: {}, retrato: '' };
+  var salida = { grande: {}, chico: {}, retrato: '', faltan: [] };
   for (var i = 0; i < obras.length; i++) {
     var o = obras[i];
-    salida.grande[o.id] = await embeber(o.imagenMedium || o.imagen);
+    var hd = await embeber(rutaHD(o));
+    if (!hd) { salida.faltan.push(o); continue; }
+    salida.grande[o.id] = hd;
     salida.chico[o.id] = await embeber(o.imagen || o.imagenMedium);
   }
   /* el retrato del hero, el mismo de la portada del sitio */
@@ -487,7 +508,7 @@ async function embeber(src) {
     var blob = await r.blob();
     return await blobADataURL(blob);
   } catch (e) {
-    return src;     /* si falla, se usa la ruta relativa */
+    return '';      /* sin archivo: el llamador decide qué hacer */
   }
 }
 
@@ -985,7 +1006,7 @@ function estilosDocumento() {
     '.titulo { margin: 0; font-size: 31px; line-height: 1.12; font-weight: 400; }',
     '.ficha { margin: 10px 0 0; display: flex; flex-direction: column; }',
     '.fila { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0;',
-    '  border-top: 1px solid rgba(255, 255, 255, .28); font-size: 12px; }',
+    '  border-top: 1px solid rgba(255, 255, 255, .28); font-size: 24px; line-height: 1.45; }',
     '.fila:first-child { border-top: 1px solid rgba(255, 255, 255, .6); }',
     '.fila dt { margin: 0; opacity: .7; letter-spacing: .1em; text-transform: uppercase; font-size: 8.5px; padding-top: 4px; }',
     '.fila dd { margin: 0; text-align: right; max-width: 62%; }',
