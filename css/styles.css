@@ -3488,3 +3488,35 @@ body.con-barra-exportar { padding-bottom: 84px; }
 }
 
 .solicitud-borrar:hover { border-color: #8c1d12; color: #ffffff; }
+
+/* ==== Flechas para pasar las fotos de la ficha (solo con ratón) ==== */
+.foto-flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.2rem;
+  height: 2.2rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.foto-flecha-izq { left: 0.7rem; }
+.foto-flecha-der { right: 0.7rem; }
+.foto-flecha:hover { background: rgba(0, 0, 0, 0.68); }
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .detail-image-container { position: relative; }
+  .foto-flecha { display: flex; }
+}
+
+/* ==== Selector de thumbnail en subir / editar ==== */
+.campo-portada-elegida { margin-top: 0.8rem; }
+.campo-portada-elegida select { width: 100%; }

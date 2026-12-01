@@ -216,71 +216,35 @@ function renderizarDetalle(o) {
   var indiceActual = 0;
   imgGrande.src = fotos[0].view || fotos[0].thumb;
   imgGrande.alt = o.titulo;
-  imgGrande.style.cursor = 'zoom-in';
+  imgGrande.style.cursor = 'default';
 
-  // --- Zoom overlay ---
-  var zoomOverlay = document.getElementById('zoom-overlay');
-  var zoomImg = document.getElementById('zoom-imagen');
-  if (imgGrande && zoomOverlay && zoomImg) {
-    var zoomScale = 1;
-    var maxZoom = 1;
-
-    // abrir zoom: el HD de la foto que se está viendo
-    imgGrande.addEventListener('click', function () {
-      var actual = fotos[indiceActual] || fotos[0];
-      zoomImg.src = (actual && actual.view) || imgGrande.src;
-      zoomImg.alt = o.titulo;
-      zoomOverlay.classList.add('activo');
-      zoomScale = 1;
-      zoomImg.classList.remove('zoomed');
-      zoomImg.style.transform = 'scale(1)';
-      document.body.style.overflow = 'hidden';
+  /* La foto principal ya no abre un visor aparte: se cambia con las flechas (PC)
+     o deslizando el dedo (teléfono). Solo se usan las versiones publicadas. */
+  (function flechas() {
+    var caja = imgGrande.parentNode;
+    if (!caja || caja.querySelector('.foto-flecha')) return;
+    if (fotos.length < 2) return;
+    var izq = document.createElement('button');
+    izq.type = 'button';
+    izq.className = 'foto-flecha foto-flecha-izq';
+    izq.setAttribute('aria-label', 'Foto anterior');
+    izq.textContent = '‹';
+    izq.addEventListener('click', function (e) {
+      e.stopPropagation();
+      irAFoto(indiceActual - 1);
     });
-
-    // la imagen nativa carga → calcular zoom máximo (= tamaño real)
-    zoomImg.onload = function () {
-      var vw = window.innerWidth;
-      var vh = window.innerHeight;
-      var ratio = Math.min(
-        vw / zoomImg.naturalWidth,
-        vh / zoomImg.naturalHeight
-      );
-      maxZoom = Math.max(ratio, 1 / ratio);  // escala para ocupar full viewport vs 1:1
-      // el zoom máximo = factor para que la imagen ocupe todo el viewport desde object-fit:contain
-    };
-
-    // cerrar
-    var cerrarZoom = function () {
-      zoomOverlay.classList.remove('activo');
-      document.body.style.overflow = '';
-      zoomImg.src = '';
-      zoomScale = 1;
-    };
-    var zoomClose = document.getElementById('zoom-close');
-    if (zoomClose) zoomClose.addEventListener('click', cerrarZoom);
-    zoomOverlay.addEventListener('click', function (e) {
-      if (e.target === zoomOverlay) cerrarZoom();
+    var der = document.createElement('button');
+    der.type = 'button';
+    der.className = 'foto-flecha foto-flecha-der';
+    der.setAttribute('aria-label', 'Foto siguiente');
+    der.textContent = '›';
+    der.addEventListener('click', function (e) {
+      e.stopPropagation();
+      irAFoto(indiceActual + 1);
     });
-
-    // zoom con rueda: de 1 (object-fit:contain) hasta tamaño real nativo
-    zoomImg.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      var delta = e.deltaY < 0 ? 0.1 : -0.1;
-      zoomScale = Math.max(1, Math.min(zoomScale + delta, maxZoom));
-      if (zoomScale > 1.01) {
-        zoomImg.classList.add('zoomed');
-      } else {
-        zoomImg.classList.remove('zoomed');
-        zoomScale = 1;
-      }
-      zoomImg.style.transform = 'scale(' + zoomScale + ')';
-    });
-
-    // cerrar con ESC
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && zoomOverlay.classList.contains('activo')) cerrarZoom();
-    });
-  }
+    caja.appendChild(izq);
+    caja.appendChild(der);
+  })();
 
   // Fotos del proceso: se ven en la ficha pública (no van al PDF)
   (function pintarProceso() {

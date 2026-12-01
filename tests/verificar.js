@@ -115,7 +115,7 @@ check('existe generarDosTamanos para los detalles', /function generarDosTamanos/
 
 var pintura = leer('js/pintura.js');
 check('la ficha usa fotos[0].view (medium)', /imgGrande\.src = fotos\[0\]\.view/.test(pintura));
-check('el zoom usa el medium, nunca el HD', /zoomImg\.src = \(actual && actual\.view\)/.test(pintura));
+check('la ficha pública nunca pide la HD', !/_hd\./.test(pintura) && /versionMedium\(d\.hd\)/.test(pintura));
 check('los detalles entran al carrusel con su medium', /versionMedium\(d\.hd\)/.test(pintura));
 
 var galeria = leer('js/gallery.js');
@@ -266,6 +266,17 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /font-size: 28px; line-height: 1\.4/.test(leer('js/exportar.js')) &&
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
+
+check('la ficha no abre el visor HD: se pasan las fotos con flechas o deslizando',
+  !/zoom-overlay/.test(leer('html/pintura.html')) &&
+  !/zoomOverlay/.test(leer('js/pintura.js')) &&
+  /foto-flecha/.test(leer('js/pintura.js')) &&
+  /\.foto-flecha/.test(leer('css/styles.css')));
+
+check('se puede elegir el thumbnail entre las fotos subidas',
+  /id="sel-portada"/.test(leer('js/obra-form.js')) &&
+  /pintarSelectorPortada/.test(leer('js/obra-form.js')) &&
+  /fotos\.splice\(elegida, 1\)/.test(leer('js/obra-form.js')));
 
 check('las solicitudes se marcan leídas al abrirlas y se pueden borrar',
   /api\/solicitudes\/:id\/leida/.test(leer('server.js')) &&

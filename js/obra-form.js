@@ -58,6 +58,11 @@ var FormObra = (function () {
     '    <h3 class="form-subtitulo">Fotos de detalle</h3>',
     '    <input type="file" accept="image/*" id="input-detalles" multiple>',
     '    <div id="lista-detalles" class="detalles-lista"></div>',
+    '    <div class="campo-portada-elegida" id="elegir-portada" hidden>',
+    '      <label class="campo-etiqueta" for="sel-portada">Foto para el thumbnail de la galería</label>',
+    '      <select id="sel-portada"></select>',
+    '      <p class="form-ayuda">Esa foto es la que se ve en la galería; se encuadra desde el centro para llenar el recuadro.</p>',
+    '    </div>',
     '    <h3 class="form-subtitulo">Fotos de proceso</h3>',
     '    <p class="form-ayuda">Opcional. Se ven en la ficha de la obra y en la sección Proceso; no entran al PDF.</p>',
     '    <input type="file" accept="image/*" id="input-proceso" multiple>',
@@ -72,6 +77,26 @@ var FormObra = (function () {
   ].join('\n');
 
   function $(sel) { return document.querySelector(sel); }
+
+  /* Selector: cuál de las fotos hace de thumbnail en la galería */
+  function pintarSelectorPortada() {
+    var caja = document.getElementById('elegir-portada');
+    var sel = document.getElementById('sel-portada');
+    if (!caja || !sel) return;
+    var total = (estado.portada ? 1 : 0) + estado.detalles.length;
+    if (total < 2) { caja.hidden = true; sel.innerHTML = ''; return; }
+
+    var previo = sel.value;
+    var opciones = [];
+    opciones.push('<option value="0">Foto principal</option>');
+    estado.detalles.forEach(function (d, i) {
+      opciones.push('<option value="' + (i + 1) + '">Detalle ' + (i + 1) + '</option>');
+    });
+    sel.innerHTML = opciones.join('');
+    var valor = parseInt(previo, 10);
+    if (!isNaN(valor) && valor < total) sel.value = String(valor);
+    caja.hidden = false;
+  }
   function campo(nombre) { return document.querySelector('#form-obra [name="' + nombre + '"]'); }
 
   function setEstado(txt) {
@@ -126,6 +151,7 @@ var FormObra = (function () {
 
     pintarPortada();
     pintarDetalles();
+    pintarSelectorPortada();
     pintarProceso();
     actualizarPrecio();
 
@@ -134,6 +160,7 @@ var FormObra = (function () {
       if (!file) return;
       estado.portada = { tipo: 'archivo', file: file };
       pintarPortada();
+      pintarSelectorPortada();
     });
 
     document.getElementById('input-detalles').addEventListener('change', function (e) {
@@ -141,6 +168,7 @@ var FormObra = (function () {
       files.forEach(function (f) { estado.detalles.push({ tipo: 'archivo', file: f }); });
       e.target.value = '';
       pintarDetalles();
+      pintarSelectorPortada();
     });
 
     var inputProc = document.getElementById('input-proceso');
@@ -325,31 +353,26 @@ var FormObra = (function () {
         estado: datos.estado
       };
 
+      /* Todas las fotos en un solo arreglo, para poder elegir cuál es el thumbnail.
+         El índice 0 es la foto principal; después vienen los detalles. */
+      var fotos = [];
+
       // --- Portada: 3 tamaños (thumb 200 / medium 1200 / HD) ---
-      if (!estado.portada) {
-        obra.imagen = obra.imagen || '';
-        obra.imagenMedium = obra.imagenMedium || '';
-        obra.imagenHD = obra.imagenHD || '';
-      } else if (estado.portada.tipo === 'archivo') {
+      if (estado.portada && estado.portada.tipo === 'archivo') {
         setEstado('Subiendo foto principal (3 tamaños)…');
         var subida = await subirFotoAPI(base, '', await generarTresTamanos(estado.portada.file));
         if (subida.error) throw new Error('Foto principal: ' + subida.error);
-        obra.imagen = subida.thumb;
-        obra.imagenMedium = subida.medium;
-        obra.imagenHD = subida.hd;
-      } else {
-        obra.imagen = estado.portada.thumb;
-        obra.imagenMedium = estado.portada.medium;
-        obra.imagenHD = estado.portada.hd;
+        fotos.push({ thumb: subida.thumb, medium: subida.medium, hd: subida.hd });
+      } else if (estado.portada) {
+        fotos.push({ thumb: estado.portada.thumb, medium: estado.portada.medium, hd: estado.portada.hd });
       }
 
       // --- Detalles: 3 tamaños (thumb 400 / medium 1200 / HD privado) ---
-      var detalles = [];
       var nuevas = 0;
       for (var i = 0; i < estado.detalles.length; i++) {
         var d = estado.detalles[i];
         if (d.tipo === 'existente') {
-          detalles.push({ thumb: d.thumb, hd: d.hd });
+          fotos.push({ thumb: d.thumb, medium: d.medium || '', hd: d.hd });
           continue;
         }
         nuevas++;
@@ -357,9 +380,30 @@ var FormObra = (function () {
         var marca = 'det' + (i + 1) + '-' + Math.random().toString(36).slice(2, 5);
         var r = await subirFotoAPI(base, marca, await generarDosTamanos(d.file));
         if (r.error) throw new Error('Detalle ' + (i + 1) + ': ' + r.error);
-        detalles.push({ thumb: r.thumb, medium: r.medium, hd: r.hd });
+        fotos.push({ thumb: r.thumb, medium: r.medium, hd: r.hd });
       }
-      obra.detalles = detalles;
+
+      /* La foto elegida para el thumbnail pasa al primer lugar y el resto la sigue */
+      var elegida = parseInt((document.getElementById('sel-portada') || {}).value, 10);
+      if (isNaN(elegida) || elegida < 0 || elegida >= fotos.length) elegida = 0;
+      if (elegida > 0) {
+        var primera = fotos.splice(elegida, 1)[0];
+        fotos.unshift(primera);
+      }
+
+      if (fotos.length) {
+        obra.imagen = fotos[0].thumb || '';
+        obra.imagenMedium = fotos[0].medium || '';
+        obra.imagenHD = fotos[0].hd || '';
+        obra.detalles = fotos.slice(1).map(function (f) {
+          return { thumb: f.thumb, medium: f.medium || '', hd: f.hd || '' };
+        });
+      } else {
+        obra.imagen = obra.imagen || '';
+        obra.imagenMedium = obra.imagenMedium || '';
+        obra.imagenHD = obra.imagenHD || '';
+        obra.detalles = [];
+      }
 
       // --- Fotos de proceso: miniatura y medium ---
       var proceso = [];
