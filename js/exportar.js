@@ -785,18 +785,24 @@ function estilosDocumentoMovil() {
     '.portada-m-obra { margin: 0; font-size: 44px; opacity: .92; }',
     '.portada-m-pie { margin: 0; font-size: 22px; opacity: .6; letter-spacing: .16em; text-transform: uppercase; }',
 
-    /* hoja de obra: imagen arriba a todo el ancho, datos debajo */
+    /* hoja de obra: imagen arriba a todo el ancho, datos debajo,
+       con la misma tipografía y los mismos grises que la hoja de PC */
     '.obra-m { background: #fff; }',
-    '.imagen-m { height: 1260px; background: #f2f2f2; display: flex; align-items: center; justify-content: center; padding: 40px; }',
-    '.imagen-m img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }',
-    '.sin-imagen-m { font-size: 24px; color: #666; }',
-    '.info-m { flex: 1; padding: 56px 76px 64px; display: flex; flex-direction: column; gap: 18px; }',
-    '.serie-m { margin: 0; font-size: 22px; letter-spacing: .18em; text-transform: uppercase; color: #6a6a6a; }',
-    '.titulo-m { margin: 0; font-size: 58px; font-weight: 400; line-height: 1.15; }',
-    '.ficha-m { margin: 8px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 40px; }',
-    '.fila-m dt { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #7a7a7a; margin-bottom: 6px; }',
-    '.fila-m dd { margin: 0; font-size: 26px; line-height: 1.35; }',
-    '.numero-m { margin: auto 0 0; text-align: right; font-size: 20px; letter-spacing: .16em; color: #7a7a7a; }'
+    '.imagen-m { height: 1240px; background: #ececec; display: flex; align-items: center;',
+    '  justify-content: center; padding: 50px; box-sizing: border-box; }',
+    '.imagen-m img { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; }',
+    '.sin-imagen-m { font-size: 13px; opacity: .5; }',
+    '.info-m { flex: 1; background: #404040; color: #ffffff; padding: 96px 56px;',
+    '  display: flex; flex-direction: column; box-sizing: border-box; }',
+    '.serie-m { margin: 0; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }',
+    '.titulo-m { margin: 0; font-size: 31px; line-height: 1.12; font-weight: 400; }',
+    '.ficha-m { margin: 10px 0 0; display: flex; flex-direction: column; }',
+    '.fila-m { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0;',
+    '  border-top: 1px solid rgba(255, 255, 255, .35); }',
+    '.fila-m:first-child { border-top: 1px solid rgba(255, 255, 255, .6); }',
+    '.fila-m dt { margin: 0; opacity: .7; letter-spacing: .1em; text-transform: uppercase; font-size: 8.5px; padding-top: 4px; }',
+    '.fila-m dd { margin: 0; text-align: right; max-width: 62%; }',
+    '.numero-m { margin: 18px 0 0; font-size: 9px; opacity: .55; letter-spacing: .14em; }'
   ].join('\n');
 }
 
