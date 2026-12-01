@@ -3133,11 +3133,19 @@ body.con-barra-exportar { padding-bottom: 84px; }
 .galeria-movil .galeria-movil-grid,
 .galeria-movil .galeria-movil-resto {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.45rem;
+  width: 100%;
 }
 
-.galeria-movil .galeria-movil-resto { margin: 0; }
+/* las tarjetas no empujan la columna: mismo tamaño para todas */
+.galeria-movil .tarjeta-obra { min-width: 0; max-width: 100%; }
+.galeria-movil .tarjeta-info h3 { overflow-wrap: anywhere; }
+
+.galeria-movil .galeria-movil-resto { margin: 0.45rem 0 0; }
+
+/* el resto permanece oculto hasta pulsar «Ver galería completa» */
+.galeria-movil-resto[hidden] { display: none !important; }
 
 .ver-galeria-completa {
   display: flex;

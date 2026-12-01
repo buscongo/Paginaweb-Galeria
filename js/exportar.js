@@ -56,8 +56,17 @@ async function iniciarExportar() {
   document.getElementById('gen-ambos').addEventListener('click', function () { generarDocumento('ambos'); });
   var genEn = document.getElementById('gen-en');
   if (genEn) genEn.addEventListener('click', function () { generarDocumento('en'); });
+
+  /* Desde el teléfono solo tiene sentido el documento vertical y el inglés:
+     la hoja de PC (1920 × 1080) no se ofrece. Se detecta por el navegador, no por el ancho. */
+  if (esTelefono()) {
+    ['gen-pc', 'gen-ambos'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.style.display = 'none';
+    });
+  }
   document.getElementById('campo-nombre').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') generarDocumento('pc');
+    if (e.key === 'Enter') generarDocumento(esTelefono() ? 'movil' : 'pc');
   });
   document.getElementById('campo-nombre').addEventListener('input', function () {
     revisarNombre(this.value);
@@ -566,6 +575,18 @@ function planificarSecciones(obras) {
   grupos.forEach(function (g) { g.obras.forEach(function (o) { ordenObras.push(o); }); });
 
   return { secciones: secciones, paginaDeObra: paginaDeObra, ordenObras: ordenObras, grupos: grupos };
+}
+
+/* ¿Es un teléfono de verdad? Se mira el navegador, no el ancho de la ventana */
+function esTelefono() {
+  try {
+    var ua = navigator.userAgent || '';
+    if (/iPad|Tablet/i.test(ua)) return false;
+    return /Android|iPhone|iPod|Windows Phone|Mobile|Opera Mini/i.test(ua) &&
+      !/Macintosh/i.test(ua);
+  } catch (e) {
+    return false;
+  }
 }
 
 /* ==== Idioma del documento: español o inglés ==== */
@@ -1292,3 +1313,15 @@ function revisarNombre(valor) {
     });
   }
 }
+
+/* Desde el teléfono el formulario solo ofrece la hoja vertical y el inglés.
+   Va aquí, fuera del arranque con sesión, para que no dependa de nada más. */
+document.addEventListener('DOMContentLoaded', function () {
+  if (!esTelefono()) return;
+  ['gen-pc', 'gen-ambos'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.style.display = 'none';
+  });
+  var ayuda = document.querySelector('.exportar-nota-movil');
+  if (ayuda) ayuda.hidden = false;
+});
