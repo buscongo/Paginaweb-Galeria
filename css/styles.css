@@ -531,6 +531,20 @@ h3 { font-size: 1.25rem; }
   min-width: 0;
 }
 .filtros-selects::-webkit-scrollbar { display: none; }
+
+/* En la página de exportación los filtros se envuelven y dejan ver sus paneles */
+.filtros-exportar .filtros-selects {
+  overflow: visible;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.filtros-exportar .filtro-campo { min-width: 9.5rem; }
+
+@media (max-width: 599px) {
+  .filtros-exportar .filtros-selects { overflow: visible; }
+  .filtros-exportar .filtro-campo { min-width: 100%; }
+}
 .filtros-selects select { flex: 0 0 auto; }   /* no se comprimen: la fila se desplaza */
 
 /* Cada filtro lleva su título encima */
@@ -2961,3 +2975,20 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 .orden-boton:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
 .orden-boton:disabled { opacity: 0.3; cursor: default; }
+
+/* ==== Admin: obras desplegadas en rejilla, sin carruseles horizontales ==== */
+.serie-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.7rem;
+  padding: 0.2rem 0 1rem;
+}
+
+.serie-grilla .tarjeta-admin {
+  width: auto;
+  max-width: none;
+}
+
+@media (max-width: 599px) {
+  .serie-grilla { grid-template-columns: repeat(2, 1fr); }
+}

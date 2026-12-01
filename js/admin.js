@@ -134,7 +134,7 @@ function render() {
         '<span class="chk-serie-texto">Serie: ' + escaparHTML(capitalizar(tema)) + '</span>' +
       '</label>' +
       ' <span class="serie-cuenta">(' + lista.length + ')</span></h3>';
-    html += '<div class="fila-wrap"><div class="fila-carousel">';
+    html += '<div class="serie-grilla">';
 
     lista.forEach(function (o) {
       var img = o.imagen
@@ -149,35 +149,10 @@ function render() {
         '</article>';
     });
 
-    html += '</div>';
-    html += '<button type="button" class="fila-nav fila-nav-izq" aria-label="Desplazar a la izquierda">‹</button>';
-    html += '<button type="button" class="fila-nav fila-nav-der" aria-label="Desplazar a la derecha">›</button>';
     html += '</div></div>';
   });
 
   cont.innerHTML = html;
-
-  // Flechas de cada fila
-  cont.querySelectorAll('.fila-wrap').forEach(function (wrap) {
-    var car = wrap.querySelector('.fila-carousel');
-    var izq = wrap.querySelector('.fila-nav-izq');
-    var der = wrap.querySelector('.fila-nav-der');
-    if (!car || !izq || !der) return;
-
-    function sinc() {
-      var max = car.scrollWidth - car.clientWidth;
-      izq.classList.toggle('oculta', car.scrollLeft <= 2);
-      der.classList.toggle('oculta', car.scrollLeft >= max - 2);
-    }
-    izq.addEventListener('click', function () {
-      car.scrollBy({ left: -Math.max(200, car.clientWidth * 0.8), behavior: 'smooth' });
-    });
-    der.addEventListener('click', function () {
-      car.scrollBy({ left: Math.max(200, car.clientWidth * 0.8), behavior: 'smooth' });
-    });
-    car.addEventListener('scroll', sinc);
-    setTimeout(sinc, 0);
-  });
 
   // Casilla de la cabecera: selecciona o deselecciona toda la serie
   cont.querySelectorAll('.chk-serie-sel').forEach(function (chkSerie) {

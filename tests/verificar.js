@@ -179,6 +179,12 @@ check('los filtros de exportación permiten elegir varias series, años y tamañ
   /id="multi-tamano"/.test(leer('html/exportar.html')) &&
   /filtrosExp\.serie\.length && filtrosExp\.serie\.indexOf/.test(leer('js/exportar.js')) &&
   /filtrosExp\.ano\.length && filtrosExp\.ano\.indexOf/.test(leer('js/exportar.js')));
+check('el admin muestra las obras en rejilla y no en carruseles',
+  /\.serie-grilla \{/.test(leer('css/styles.css')) &&
+  /class="serie-grilla"/.test(leer('js/admin.js')) &&
+  !/fila-carousel/.test(leer('js/admin.js')));
+check('los paneles de filtros de exportación no quedan recortados',
+  /\.filtros-exportar \.filtros-selects \{[\s\S]{0,120}?overflow: visible/.test(leer('css/styles.css')));
 check('antes de exportar se puede elegir el orden de las series',
   /id="orden-series-lista"/.test(leer('html/exportar.html')) &&
   /function prepararOrdenSeries/.test(leer('js/exportar.js')) &&
