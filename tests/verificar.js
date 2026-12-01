@@ -172,6 +172,12 @@ check('en móvil los filtros se abren con un botón «Filtrar»',
   /\.filtros-selects\.abierto/.test(leer('css/styles.css')) &&
   /filtros-toggle/.test(leer('js/filtros-movil.js')) &&
   /filtros-movil\.js/.test(leer('html/index.html')) && /filtros-movil\.js/.test(leer('html/exportar.html')));
+check('la exportación ofrece dos formatos: PC 1920×1080 y móvil 1080×1920',
+  /id="btn-exportar-pc"/.test(leer('html/exportar.html')) &&
+  /id="btn-exportar-movil"/.test(leer('html/exportar.html')) &&
+  /function construirDocumentoMovil/.test(leer('js/exportar.js')) &&
+  /size: 1080px 1920px/.test(leer('js/exportar.js')) &&
+  /size: 1920px 1080px/.test(leer('js/exportar.js')));
 check('el precio no sale en la respuesta pública',
   /delete copia\.precio/.test(leer('server.js')) &&
   /autenticado\(req\) \? obras : obras\.map\(obraPublica\)/.test(leer('server.js')));

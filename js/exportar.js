@@ -35,7 +35,13 @@ async function iniciarExportar() {
   document.getElementById('filtro-tamano').addEventListener('change', leerFiltros);
   document.getElementById('btn-todo').addEventListener('click', seleccionarVisibles);
   document.getElementById('btn-limpiar').addEventListener('click', limpiarSeleccion);
-  document.getElementById('btn-exportar').addEventListener('click', abrirModalNombre);
+  /* dos formatos: horizontal 1920 × 1080 (PC) y vertical 1080 × 1920 (móvil) */
+  document.getElementById('btn-exportar-pc').addEventListener('click', function () {
+    FORMATO = 'pc'; abrirModalNombre();
+  });
+  document.getElementById('btn-exportar-movil').addEventListener('click', function () {
+    FORMATO = 'movil'; abrirModalNombre();
+  });
 
   var buscar = document.getElementById('filtro-buscar');
   var espera = null;
@@ -234,6 +240,8 @@ function actualizarBarra() {
 
 /* ---------- Modal del nombre ---------- */
 
+var FORMATO = 'pc';
+
 function abrirModalNombre() {
   if (!idsSeleccionados().length) { alert('Seleccioná al menos una obra.'); return; }
   var ov = document.getElementById('modal-nombre');
@@ -270,6 +278,7 @@ async function generarDocumento() {
     var html = construirDocumento(nombre, obras, imagenes, {
       precios: mostrarPrecios,
       perfil: perfil,
+      formato: FORMATO,
       /* si el documento ya está filtrado, ese dato no se repite en cada ficha */
       omitir: { anio: !!filtrosExp.ano, disponible: filtrosExp.disponible !== '' }
     });
@@ -401,6 +410,9 @@ function ordenarObras(obras) {
 }
 
 function construirDocumento(nombre, obras, imagenes, opciones) {
+  if (opciones && opciones.formato === 'movil') {
+    return construirDocumentoMovil(nombre, obras, imagenes, opciones);
+  }
   var precios = !!(opciones && opciones.precios);
   var omitir = (opciones && opciones.omitir) || {};
   var hoy = new Date();
@@ -538,6 +550,122 @@ function hojaObra(o, imagen, numero, totalPaginas, mostrarPrecios, omitir) {
       '<p class="numero">' + numero + ' / ' + totalPaginas + '</p>' +
     '</div>' +
     '</section>';
+}
+
+/* ==== Documento vertical 1080 × 1920 para leer en el teléfono ==== */
+function hojaObraMovil(o, imagen, numero, totalPaginas, mostrarPrecios, omitir) {
+  var serie = buscarSerie(o.serieId);
+  var omit = omitir || {};
+  var filas = [];
+  if (o.anio && !omit.anio) filas.push(['Año', String(o.anio)]);
+  if (o.tecnica) filas.push(['Técnica', o.tecnica]);
+  var matExtra = materialesDeObra(o);
+  if (matExtra) filas.push(['Materiales', matExtra]);
+  var tam = textoTamanoObra(o);
+  if (tam) filas.push(['Medidas', tam]);
+  if (!omit.disponible) filas.push(['Disponibilidad', o.disponible ? 'Disponible' : 'No disponible']);
+  if (mostrarPrecios) {
+    filas.push(['Precio', o.disponible && o.precio ? formatoMoneda(o.precio) : 'Consultar']);
+  }
+
+  var ficha = filas.map(function (f) {
+    return '<div class="fila-m"><dt>' + escaparHTML(f[0]) + '</dt><dd>' + escaparHTML(f[1]) + '</dd></div>';
+  }).join('');
+
+  var foto = imagen
+    ? '<img src="' + imagen + '" alt="' + escaparHTML(o.titulo) + '">'
+    : '<span class="sin-imagen-m">Sin imagen</span>';
+
+  return '<section class="hoja-m obra-m">' +
+    '<div class="imagen-m">' + foto + '</div>' +
+    '<div class="info-m">' +
+      (serie ? '<p class="serie-m">Serie: ' + escaparHTML(capitalizar(serie.tema)) + '</p>' : '') +
+      '<h1 class="titulo-m">' + escaparHTML(o.titulo) + '</h1>' +
+      '<dl class="ficha-m">' + ficha + '</dl>' +
+      '<p class="numero-m">' + numero + ' / ' + totalPaginas + '</p>' +
+    '</div>' +
+    '</section>';
+}
+
+function portadaMovil(nombre, total, fecha, retrato) {
+  var foto = retrato ? '<img src="' + retrato + '" alt="Andrés Ramírez Ortiz">' : '';
+  return '<section class="hoja-m portada-m">' +
+    '<div class="portada-m-foto">' + foto + '</div>' +
+    '<div class="portada-m-texto">' +
+      '<h1 class="portada-m-nombre">Andrés Ramírez Ortiz</h1>' +
+      '<p class="portada-m-obra">' + escaparHTML(nombre) + '</p>' +
+      '<p class="portada-m-pie">' + total + (total === 1 ? ' obra' : ' obras') + ' · ' + fecha + '</p>' +
+    '</div>' +
+    '</section>';
+}
+
+function construirDocumentoMovil(nombre, obras, imagenes, opciones) {
+  var precios = !!(opciones && opciones.precios);
+  var omitir = (opciones && opciones.omitir) || {};
+  var hoy = new Date();
+  var fecha = hoy.getDate() + '/' + (hoy.getMonth() + 1) + '/' + hoy.getFullYear();
+  obras = ordenarObras(obras);
+  var total = obras.length;
+  var totalPaginas = total + 1;
+
+  var hojas = [portadaMovil(nombre, total, fecha, imagenes.retrato)];
+  obras.forEach(function (o, i) {
+    hojas.push(hojaObraMovil(o, imagenes.grande[o.id], i + 2, totalPaginas, precios, omitir));
+  });
+
+  return '<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n' +
+    '<title>' + escaparHTML(nombre) + ' — Andrés Ramírez Ortiz</title>\n' +
+    '<link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">\n' +
+    '<style>' + estilosDocumentoMovil() + '</style>\n</head>\n<body>\n' +
+    '<div class="barra">' +
+      '<span class="barra-titulo">' + escaparHTML(nombre) + ' · ' + total + (total === 1 ? ' obra' : ' obras') +
+        ' · ' + totalPaginas + ' páginas</span>' +
+      '<span class="barra-nota">Página 1080 × 1920 px · ' + fecha + (precios ? ' · con precios' : '') + '</span>' +
+      '<button type="button" class="barra-boton" onclick="window.print()">Exportar a PDF</button>' +
+    '</div>\n' +
+    hojas.join('\n') + '\n</body>\n</html>';
+}
+
+function estilosDocumentoMovil() {
+  return [
+    '@page { size: 1080px 1920px; margin: 0; }',
+    '* { box-sizing: border-box; }',
+    'html, body { margin: 0; padding: 0; background: #bfbfbf; }',
+    'body { font-family: "GFS Didot", Georgia, "Times New Roman", serif; color: #111; padding-top: 56px; }',
+    '.barra { position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 10; display: flex;',
+    '  align-items: center; gap: 24px; padding: 0 24px; background: #111; color: #fff; font-size: 14px; }',
+    '.barra-titulo { letter-spacing: .08em; text-transform: uppercase; }',
+    '.barra-nota { opacity: .6; font-size: 12px; }',
+    '.barra-boton { margin-left: auto; padding: 10px 22px; background: #fff; color: #111; border: 0;',
+    '  font-family: inherit; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }',
+    '@media print { .barra { display: none; } body { padding-top: 0; } }',
+
+    '.hoja-m { width: 1080px; height: 1920px; margin: 0 auto; background: #fff; position: relative;',
+    '  overflow: hidden; display: flex; flex-direction: column; page-break-after: always; }',
+    '.hoja-m:last-child { page-break-after: auto; }',
+
+    /* portada */
+    '.portada-m { background: #232323; color: #fff; }',
+    '.portada-m-foto { height: 1180px; overflow: hidden; background: #1a1a1a; }',
+    '.portada-m-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 35% 45%; display: block; }',
+    '.portada-m-texto { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 76px; gap: 26px; }',
+    '.portada-m-nombre { margin: 0; font-size: 66px; font-weight: 400; line-height: 1.1; letter-spacing: .05em; text-transform: uppercase; }',
+    '.portada-m-obra { margin: 0; font-size: 44px; opacity: .92; }',
+    '.portada-m-pie { margin: 0; font-size: 22px; opacity: .6; letter-spacing: .16em; text-transform: uppercase; }',
+
+    /* hoja de obra: imagen arriba a todo el ancho, datos debajo */
+    '.obra-m { background: #fff; }',
+    '.imagen-m { height: 1260px; background: #f2f2f2; display: flex; align-items: center; justify-content: center; padding: 40px; }',
+    '.imagen-m img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }',
+    '.sin-imagen-m { font-size: 24px; color: #666; }',
+    '.info-m { flex: 1; padding: 56px 76px 64px; display: flex; flex-direction: column; gap: 18px; }',
+    '.serie-m { margin: 0; font-size: 22px; letter-spacing: .18em; text-transform: uppercase; color: #6a6a6a; }',
+    '.titulo-m { margin: 0; font-size: 58px; font-weight: 400; line-height: 1.15; }',
+    '.ficha-m { margin: 8px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 40px; }',
+    '.fila-m dt { font-size: 18px; letter-spacing: .16em; text-transform: uppercase; color: #7a7a7a; margin-bottom: 6px; }',
+    '.fila-m dd { margin: 0; font-size: 26px; line-height: 1.35; }',
+    '.numero-m { margin: auto 0 0; text-align: right; font-size: 20px; letter-spacing: .16em; color: #7a7a7a; }'
+  ].join('\n');
 }
 
 function estilosDocumento() {
