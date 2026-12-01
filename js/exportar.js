@@ -51,32 +51,15 @@ async function iniciarExportar() {
 
   document.getElementById('modal-nombre-cerrar').addEventListener('click', cerrarModalNombre);
   document.getElementById('modal-nombre-cancelar').addEventListener('click', cerrarModalNombre);
-  document.getElementById('gen-pc').addEventListener('click', function () { generarDocumento('pc'); });
-  document.getElementById('gen-movil').addEventListener('click', function () { generarDocumento('movil'); });
-  document.getElementById('gen-ambos').addEventListener('click', function () { generarDocumento('ambos'); });
-  var genEn = document.getElementById('gen-en');
-  if (genEn) genEn.addEventListener('click', function () {
-    var campo = document.getElementById('campo-nombre');
-    if (campo) {
-      var actual = campo.value.trim();
-      if (!actual || actual === nombreSugerido('es')) {
-        campo.value = nombreSugerido('en');
-        revisarNombre(campo.value);
-      }
-    }
-    generarDocumento('en');
+  document.querySelectorAll('.opcion-formato').forEach(function (b) {
+    b.addEventListener('click', function () { elegirFormato(b.getAttribute('data-formato')); });
   });
+  elegirFormato(esTelefono() ? 'movil' : 'pc');
 
-  /* Desde el teléfono solo tiene sentido el documento vertical y el inglés:
-     la hoja de PC (1920 × 1080) no se ofrece. Se detecta por el navegador, no por el ancho. */
-  if (esTelefono()) {
-    ['gen-pc', 'gen-ambos'].forEach(function (id) {
-      var b = document.getElementById(id);
-      if (b) b.style.display = 'none';
-    });
-  }
+  var gen = document.getElementById('btn-generar');
+  if (gen) gen.addEventListener('click', function () { generarDocumento(); });
   document.getElementById('campo-nombre').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') generarDocumento(esTelefono() ? 'movil' : 'pc');
+    if (e.key === 'Enter') generarDocumento();
   });
   document.getElementById('campo-nombre').addEventListener('input', function () {
     revisarNombre(this.value);
@@ -304,6 +287,23 @@ function nombreSugerido(lang) {
   var en = (lang === 'en');
   var partes = [];
 
+  /* primero lo que es texto: búsqueda, serie y disponibilidad */
+  if (filtrosExp.texto) {
+    var buscado = document.getElementById('filtro-buscar');
+    var tal = buscado ? buscado.value.trim() : '';
+    if (tal) partes.push(tal.charAt(0).toUpperCase() + tal.slice(1));
+  }
+
+  if (filtrosExp.serie.length === 1) {
+    var s = buscarSerie(filtrosExp.serie[0]);
+    if (s) {
+      var tema = (en && (TRADUC.series || {})[s.id]) ? TRADUC.series[s.id] : s.tema;
+      partes.push(capitalizar(tema));
+    }
+  } else if (filtrosExp.serie.length > 1) {
+    partes.push(filtrosExp.serie.length + (en ? ' series' : ' series'));
+  }
+
   if (filtrosExp.disponible.length === 1) {
     var dispo = filtrosExp.disponible[0] === 'true';
     partes.push(en ? (dispo ? 'Available' : 'Sold') : (dispo ? 'Disponible' : 'Vendido'));
@@ -311,6 +311,7 @@ function nombreSugerido(lang) {
     partes.push(en ? 'Available and sold' : 'Disponible y vendido');
   }
 
+  /* después el año y por último el tamaño */
   if (filtrosExp.ano.length) {
     var anios = filtrosExp.ano.slice().sort(function (a, b) { return a - b; });
     var unir = en ? ' to ' : ' a ';
@@ -323,13 +324,6 @@ function nombreSugerido(lang) {
       if (en) return TAM_EN[v] || v;
       return v.charAt(0).toUpperCase() + v.slice(1);
     }).join(en ? ' and ' : ' y '));
-  }
-
-  if (filtrosExp.serie.length === 1) {
-    var s = buscarSerie(filtrosExp.serie[0]);
-    if (s) partes.push(capitalizar(s.tema));
-  } else if (filtrosExp.serie.length > 1) {
-    partes.push(filtrosExp.serie.length + ' series');
   }
 
   if (!partes.length && en) return 'Available Artworks';
@@ -345,7 +339,7 @@ function abrirModalNombre() {
 
   /* nombre sugerido según los filtros, solo si el campo está vacío */
   var campo = document.getElementById('campo-nombre');
-  if (campo && !campo.value.trim()) {
+  if (campo) {
     campo.value = nombreSugerido('es');
     revisarNombre(campo.value);
   }
@@ -415,13 +409,38 @@ function cerrarModalNombre() {
   document.getElementById('modal-nombre').classList.remove('activo');
 }
 
-async function generarDocumento(formato) {
-  formato = formato || 'pc';
-  var nombre = document.getElementById('campo-nombre').value.trim();
-  var estado = document.getElementById('modal-nombre-estado');
-  var boton = document.getElementById('gen-' + formato);
+/* Formato elegido en el diálogo: todavía no genera nada */
+var formatoElegido = 'pc';
 
-  if (!nombre) { alert('Escribí un nombre para la portada.'); return; }
+function elegirFormato(f) {
+  formatoElegido = f;
+  document.querySelectorAll('.opcion-formato').forEach(function (b) {
+    var activo = b.getAttribute('data-formato') === f;
+    b.classList.toggle('activo', activo);
+    b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+  });
+}
+
+function idiomasElegidos() {
+  var lista = [];
+  var en = document.getElementById('chk-ingles');
+  var es = document.getElementById('chk-espanol');
+  if (en && en.checked) lista.push('en');
+  if (es && es.checked) lista.push('es');
+  return lista;
+}
+
+async function generarDocumento() {
+  var formato = formatoElegido;
+  var campo = document.getElementById('campo-nombre');
+  var nombreEs = (campo.value || '').trim() || nombreSugerido('es');
+  var nombreEn = nombreSugerido('en');
+  var estado = document.getElementById('modal-nombre-estado');
+  var boton = document.getElementById('btn-generar');
+  var idiomas = idiomasElegidos();
+
+  if (!nombreEs) { alert('Escribí un nombre para la portada.'); return; }
+  if (!idiomas.length) { alert('Marcá al menos un idioma: inglés o español.'); return; }
 
   var ids = idsSeleccionados();
   var obras = ids.map(function (id) {
@@ -430,11 +449,8 @@ async function generarDocumento(formato) {
 
   var mostrarPrecios = !!document.getElementById('chk-precios').checked;
 
-  var botones = ['gen-pc', 'gen-movil', 'gen-ambos', 'gen-en'].map(function (id) {
-    return document.getElementById(id);
-  }).filter(Boolean);
-  botones.forEach(function (b) { b.disabled = true; });
   if (boton) boton.disabled = true;
+  document.querySelectorAll('.opcion-formato').forEach(function (b) { b.disabled = true; });
   estado.hidden = false;
   estado.textContent = 'Preparando imágenes…';
 
@@ -446,37 +462,37 @@ async function generarDocumento(formato) {
         (imagenes.faltan.length === 1 ? 'esta obra' : 'estas obras') + ':\n\n' + nombres +
         '\n\nNo se generó el documento. Subí la HD y volvé a exportar.');
       estado.hidden = true;
-      botones.forEach(function (b) { b.disabled = false; });
-      if (boton) boton.disabled = false;
       return;
     }
-    var perfil = await leerPerfil();
-    IDIOMA_PDF = (formato === 'en') ? 'en' : 'es';
-    perfil = perfilEnIngles(perfil);
-    var opciones = {
-      precios: mostrarPrecios,
-      perfil: perfil,
-      /* si el documento ya está filtrado, ese dato no se repite en cada ficha */
-      omitir: { anio: filtrosExp.ano.length > 0, disponible: filtrosExp.disponible.length > 0 }
-    };
 
-    if (formato === 'ambos') {
-      estado.textContent = 'Generando los dos documentos…';
-      var docPc = construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: 'pc' }));
-      var docMovil = construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: 'movil' }));
-      abrirDocumento(docPc);
-      abrirDocumento(docMovil);
-    } else if (formato === 'en') {
-      abrirDocumento(construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: 'pc' })));
-    } else {
-      abrirDocumento(construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: formato })));
-    }
+    var perfilBase = await leerPerfil();
+    var docs = [];
+
+    idiomas.forEach(function (idioma) {
+      IDIOMA_PDF = idioma;
+      var opciones = {
+        precios: mostrarPrecios,
+        perfil: perfilEnIngles(perfilBase),
+        omitir: { anio: filtrosExp.ano.length > 0, disponible: filtrosExp.disponible.length > 0 }
+      };
+      var nombre = (idioma === 'en') ? (nombreEn || nombreEs) : nombreEs;
+      var formatos = (formato === 'ambos') ? ['pc', 'movil'] : [formato];
+      formatos.forEach(function (f) {
+        docs.push(construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: f })));
+      });
+      estado.textContent = 'Generando (' + (idioma === 'en' ? 'inglés' : 'español') + ')…';
+    });
+
     IDIOMA_PDF = 'es';
+    estado.textContent = 'Abriendo ' + docs.length + (docs.length === 1 ? ' documento…' : ' documentos…');
+    docs.forEach(abrirDocumento);
     cerrarModalNombre();
   } catch (e) {
     estado.textContent = 'No se pudo generar: ' + (e && e.message ? e.message : e);
   } finally {
-    botones.forEach(function (b) { b.disabled = false; });
+    IDIOMA_PDF = 'es';
+    if (boton) boton.disabled = false;
+    document.querySelectorAll('.opcion-formato').forEach(function (b) { b.disabled = false; });
   }
 }
 
@@ -1334,10 +1350,8 @@ function revisarNombre(valor) {
    Va aquí, fuera del arranque con sesión, para que no dependa de nada más. */
 document.addEventListener('DOMContentLoaded', function () {
   if (!esTelefono()) return;
-  ['gen-pc', 'gen-ambos'].forEach(function (id) {
-    var b = document.getElementById(id);
-    if (b) b.style.display = 'none';
+  document.querySelectorAll('.opcion-formato').forEach(function (b) {
+    if (b.getAttribute('data-formato') === 'pc') b.style.display = 'none';
   });
-  var ayuda = document.querySelector('.exportar-nota-movil');
-  if (ayuda) ayuda.hidden = false;
+  elegirFormato('movil');
 });

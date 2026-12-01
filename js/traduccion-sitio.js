@@ -151,22 +151,42 @@
       else restaurar(a);
     });
 
-    var inverso = {};
-    Object.keys(SERIES).forEach(function (id) { inverso[SERIES[id].toLowerCase()] = id; });
+    /* español → id, usando el tema real de cada serie */
+    var themeAId = {};
+    (window.cacheSeries || []).forEach(function (sr) {
+      if (sr && sr.id && sr.tema) themeAId[sr.tema.trim().toLowerCase()] = sr.id;
+    });
 
     document.querySelectorAll('.series-title, .serie-nombre').forEach(function (n) {
       guardar(n);
       var txt = n.textContent.trim();
       if (lang === 'es') { restaurar(n); return; }
-      var clave = inverso[txt.toLowerCase()];
-      n.textContent = clave ? (SERIES[clave].charAt(0).toUpperCase() + SERIES[clave].slice(1)) : txt;
+      var id = themeAId[txt.toLowerCase()];
+      if (!id) {
+        /* si ya está en inglés, se busca por el nombre inglés */
+        Object.keys(SERIES).forEach(function (k) {
+          if (SERIES[k].toLowerCase() === txt.toLowerCase()) id = k;
+        });
+      }
+      var en = id ? SERIES[id] : '';
+      n.textContent = en ? (en.charAt(0).toUpperCase() + en.slice(1)) : txt;
     });
+
+    /* --- textos de los desplegables y «Limpiar filtros» --- */
+    var limpiar = document.getElementById('limpiar-filtros');
+    if (limpiar) ponerSimple(limpiar, F.limpiar);
+
+    try {
+      if (typeof poblarAnios === 'function') poblarAnios(document.getElementById('filtro-ano'));
+      if (typeof poblarDisponibilidad === 'function') poblarDisponibilidad(document.getElementById('filtro-disponibilidad'));
+      if (typeof poblarSelectTamano === 'function') poblarSelectTamano(document.getElementById('filtro-tamano'));
+    } catch (e) {}
 
     /* --- barra de búsqueda --- */
     var buscador = document.getElementById('filtro-buscar');
     if (buscador) {
       if (!buscador.dataset.placeholderEs) buscador.dataset.placeholderEs = buscador.placeholder;
-      buscador.placeholder = (lang === 'en') ? 'Work title…' : buscador.dataset.placeholderEs;
+      buscador.placeholder = (lang === 'en') ? 'Artwork title…' : buscador.dataset.placeholderEs;
     }
 
     /* --- títulos de las obras (tarjetas, modal y ficha) --- */

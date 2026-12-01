@@ -413,6 +413,17 @@ function renderizarTabsHome(obras) {
     a.textContent = capitalizar(s.tema);
     nav.appendChild(a);
   });
+
+  /* Proceso y Estudios también viven en el menú */
+  var idiomaEn = (typeof IDIOMA !== 'undefined' && IDIOMA === 'en');
+  [['proceso.html', idiomaEn ? 'In progress' : 'Proceso'],
+   ['estudios.html', idiomaEn ? 'Studies' : 'Estudios']].forEach(function (par) {
+    var a = document.createElement('a');
+    a.href = par[0];
+    a.className = 'tab';
+    a.textContent = par[1];
+    nav.appendChild(a);
+  });
 }
 
 function inicializarNav() {
