@@ -2903,3 +2903,58 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 .multi-opcion:hover { background: rgba(255, 255, 255, 0.08); }
 .multi-opcion input { accent-color: #8a8a8a; flex: 0 0 auto; }
+
+/* ==== Orden de las series antes de exportar ==== */
+.orden-series {
+  margin: 0.9rem 0 0.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 0.7rem;
+}
+
+.orden-series-titulo {
+  margin: 0 0 0.45rem;
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b9b9b9;
+}
+
+.orden-series-lista { display: grid; gap: 0.25rem; }
+
+.orden-fila {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr 1.6rem 1.6rem;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.4rem;
+  background: #1d1d1d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.orden-numero {
+  font-size: 0.6rem;
+  color: #9a9a9a;
+  text-align: center;
+}
+
+.orden-nombre {
+  font-size: 0.66rem;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orden-boton {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.62rem;
+  line-height: 1;
+  padding: 0.18rem 0;
+  cursor: pointer;
+}
+
+.orden-boton:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+.orden-boton:disabled { opacity: 0.3; cursor: default; }
