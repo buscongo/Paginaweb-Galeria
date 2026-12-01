@@ -3245,3 +3245,16 @@ body.con-barra-exportar { padding-bottom: 84px; }
   }
   .idioma-btn { font-size: 0.5rem; padding: 0.12rem 0.4rem; }
 }
+
+/* Divisorias finas entre los filtros */
+.filtros-selects .filtro-campo + .filtro-campo {
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 899px) {
+  .filtros-selects .filtro-campo + .filtro-campo {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 0.5rem;
+  }
+}

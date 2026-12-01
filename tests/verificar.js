@@ -242,6 +242,17 @@ check('el cambio ES/EN traduce toda la portada, no solo el año',
   /js\/traduccion-sitio\.js/.test(leer('html/index.html')) &&
   /js\/traducciones\.js/.test(leer('html/index.html')));
 
+check('la ficha de PC usa 10 px de etiqueta y 14 px de valor, y el número de página va abajo a la derecha',
+  /font-size: 10px; padding-top: 3px/.test(leer('js/exportar.js')) &&
+  /border-top: 1px solid rgba\(255, 255, 255, \.28\); font-size: 14px/.test(leer('js/exportar.js')) &&
+  /position: absolute; right: 42px; bottom: 26px; margin: 0; font-size: 10px/.test(leer('js/exportar.js')));
+
+check('la portada sugiere nombre en inglés y el sitio arranca siempre en español',
+  /function nombreSugerido\(lang\)/.test(leer('js/exportar.js')) &&
+  /'Available Artworks'/.test(leer('js/exportar.js')) &&
+  /sessionStorage\.getItem\('idiomaSitio'\)/.test(leer('js/data.js')) &&
+  /filtro-campo \+ \.filtro-campo/.test(leer('css/styles.css')));
+
 check('el admin muestra las obras en rejilla y no en carruseles',
   /\.serie-grilla \{/.test(leer('css/styles.css')) &&
   /class="serie-grilla"/.test(leer('js/admin.js')) &&

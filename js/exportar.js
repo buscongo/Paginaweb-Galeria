@@ -55,7 +55,17 @@ async function iniciarExportar() {
   document.getElementById('gen-movil').addEventListener('click', function () { generarDocumento('movil'); });
   document.getElementById('gen-ambos').addEventListener('click', function () { generarDocumento('ambos'); });
   var genEn = document.getElementById('gen-en');
-  if (genEn) genEn.addEventListener('click', function () { generarDocumento('en'); });
+  if (genEn) genEn.addEventListener('click', function () {
+    var campo = document.getElementById('campo-nombre');
+    if (campo) {
+      var actual = campo.value.trim();
+      if (!actual || actual === nombreSugerido('es')) {
+        campo.value = nombreSugerido('en');
+        revisarNombre(campo.value);
+      }
+    }
+    generarDocumento('en');
+  });
 
   /* Desde el teléfono solo tiene sentido el documento vertical y el inglés:
      la hoja de PC (1920 × 1080) no se ofrece. Se detecta por el navegador, no por el ancho. */
@@ -290,24 +300,29 @@ function actualizarBarra() {
 /* ---------- Modal del nombre ---------- */
 
 /* Nombre sugerido a partir de los filtros: «Disponible, 2023 a 2026» */
-function nombreSugerido() {
+function nombreSugerido(lang) {
+  var en = (lang === 'en');
   var partes = [];
 
   if (filtrosExp.disponible.length === 1) {
-    partes.push(filtrosExp.disponible[0] === 'true' ? 'Disponible' : 'Vendido');
+    var dispo = filtrosExp.disponible[0] === 'true';
+    partes.push(en ? (dispo ? 'Available' : 'Sold') : (dispo ? 'Disponible' : 'Vendido'));
   } else if (filtrosExp.disponible.length === 2) {
-    partes.push('Disponible y vendido');
+    partes.push(en ? 'Available and sold' : 'Disponible y vendido');
   }
 
   if (filtrosExp.ano.length) {
     var anios = filtrosExp.ano.slice().sort(function (a, b) { return a - b; });
-    partes.push(anios.length === 1 ? anios[0] : anios[0] + ' a ' + anios[anios.length - 1]);
+    var unir = en ? ' to ' : ' a ';
+    partes.push(anios.length === 1 ? anios[0] : anios[0] + unir + anios[anios.length - 1]);
   }
 
   if (filtrosExp.tamano.length) {
+    var TAM_EN = { 'pequeño': 'Small', 'mediano': 'Medium', 'grande': 'Large' };
     partes.push(filtrosExp.tamano.map(function (v) {
+      if (en) return TAM_EN[v] || v;
       return v.charAt(0).toUpperCase() + v.slice(1);
-    }).join(' y '));
+    }).join(en ? ' and ' : ' y '));
   }
 
   if (filtrosExp.serie.length === 1) {
@@ -317,6 +332,7 @@ function nombreSugerido() {
     partes.push(filtrosExp.serie.length + ' series');
   }
 
+  if (!partes.length && en) return 'Available Artworks';
   return partes.join(', ');
 }
 
@@ -330,7 +346,7 @@ function abrirModalNombre() {
   /* nombre sugerido según los filtros, solo si el campo está vacío */
   var campo = document.getElementById('campo-nombre');
   if (campo && !campo.value.trim()) {
-    campo.value = nombreSugerido();
+    campo.value = nombreSugerido('es');
     revisarNombre(campo.value);
   }
   setTimeout(function () { document.getElementById('campo-nombre').focus(); }, 50);
@@ -726,7 +742,7 @@ function portada(nombre, total, fecha, retrato) {
     '</div>' +
     '<div class="portada-texto">' +
       '<h1 class="portada-nombre">Andrés Ramírez Ortiz</h1>' +
-      '<p class="portada-obra">Obra ' + escaparHTML(nombre) + '</p>' +
+      '<p class="portada-obra">' + (enIngles() ? '' : 'Obra ') + escaparHTML(nombre) + '</p>' +
       '<p class="portada-pie">' + total + (total === 1 ? ' ' + L('obra', 'obra') : ' ' + L('obras', 'obras')) + ' · ' + fecha + '</p>' +
     '</div>' +
     '</section>';
@@ -1067,11 +1083,11 @@ function estilosDocumento() {
     '.titulo { margin: 0; font-size: 31px; line-height: 1.12; font-weight: 400; }',
     '.ficha { margin: 10px 0 0; display: flex; flex-direction: column; }',
     '.fila { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0;',
-    '  border-top: 1px solid rgba(255, 255, 255, .28); font-size: 24px; line-height: 1.45; }',
+    '  border-top: 1px solid rgba(255, 255, 255, .28); font-size: 14px; line-height: 1.5; }',
     '.fila:first-child { border-top: 1px solid rgba(255, 255, 255, .6); }',
-    '.fila dt { margin: 0; opacity: .7; letter-spacing: .1em; text-transform: uppercase; font-size: 8.5px; padding-top: 4px; }',
+    '.fila dt { margin: 0; opacity: .7; letter-spacing: .1em; text-transform: uppercase; font-size: 10px; padding-top: 3px; }',
     '.fila dd { margin: 0; text-align: right; max-width: 62%; }',
-    '.numero { margin: 18px 0 0; font-size: 9px; opacity: .55; letter-spacing: .14em; }',
+    '.numero { position: absolute; right: 42px; bottom: 26px; margin: 0; font-size: 10px; opacity: .6; letter-spacing: .14em; }',
     '.indice { flex-direction: column; padding: 84px 140px 70px; background: #404040; color: #ffffff; }',
     '.indice-cabecera { display: flex; align-items: baseline; justify-content: space-between;',
     '  border-bottom: 1px solid rgba(255, 255, 255, .6); padding-bottom: 12px; }',
