@@ -213,8 +213,7 @@ check('estudios y bocetos tienen sección propia y formulario corto de una image
   /FormEstudio/.test(leer('js/estudio-form.js')) &&
   /id="input-estudio"/.test(leer('js/estudio-form.js')) &&
   /tipo === 'obra'/.test(leer('js/subir.js')) &&
-  /subir.html\?tipo=estudio/.test(leer('html/admin.html')) &&
-  /subir.html\?tipo=boceto/.test(leer('html/admin.html')));
+  /subir.html\?tipo=estudio/.test(leer('html/admin.html')));
 
 check('el sidebar suma el bloque de estudios y bocetos',
   /id="bloque-estudios"/.test(leer('html/index.html')) &&
@@ -255,6 +254,18 @@ check('la portada sugiere nombre en inglés y el sitio arranca siempre en españ
   /'Available Artworks'/.test(leer('js/exportar.js')) &&
   /sessionStorage\.getItem\('idiomaSitio'\)/.test(leer('js/data.js')) &&
   /filtro-campo \+ \.filtro-campo/.test(leer('css/styles.css')));
+
+check('los estudios y bocetos no entran en Nueva Obra y el admin tiene un solo botón para subirlos',
+  /o\.tipo === 'estudio' \|\| o\.tipo === 'boceto'\) return/.test(leer('js/obra-lateral.js')) &&
+  /Subir estudio \/ boceto/.test(leer('html/admin.html')) &&
+  !/Subir boceto<\/a>/.test(leer('html/admin.html')) &&
+  /name="tipo"/.test(leer('js/estudio-form.js')));
+
+check('el PDF móvil usa el mismo gris, el doble de tipografía y el número abajo a la derecha',
+  /'\.hoja-m \{ width: 1080px; height: 1920px; margin: 0 auto; background: #404040/.test(leer('js/exportar.js')) &&
+  /font-size: 28px; line-height: 1\.4/.test(leer('js/exportar.js')) &&
+  /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
+  /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
 check('el admin muestra las obras en rejilla y no en carruseles',
   /\.serie-grilla \{/.test(leer('css/styles.css')) &&

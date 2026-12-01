@@ -28,6 +28,8 @@ function obrasRecientes(obras, ahora) {
 
   (obras || []).forEach(function (o) {
     if (!o || o.archivado) return;
+    /* los estudios y bocetos tienen su propia sección, no son obra nueva */
+    if (o.tipo === 'estudio' || o.tipo === 'boceto') return;
     var subida = fechaMilisegundos(o.fechaRegistro);
     if (isNaN(subida) || subida < limite) return;
     lista.push({ obra: o, fecha: subida });

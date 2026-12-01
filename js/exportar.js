@@ -1011,7 +1011,7 @@ function estilosDocumentoMovil() {
     '  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }',
     '.indice-m-pagina { font-size: 13px; flex: 0 0 auto; opacity: .75; }',
 
-    '.hoja-m { width: 1080px; height: 1920px; margin: 0 auto; background: #fff; position: relative;',
+    '.hoja-m { width: 1080px; height: 1920px; margin: 0 auto; background: #404040; position: relative;',
     '  overflow: hidden; display: flex; flex-direction: column; page-break-after: always; }',
     '.hoja-m:last-child { page-break-after: auto; }',
 
@@ -1026,7 +1026,7 @@ function estilosDocumentoMovil() {
 
     /* hoja de obra: imagen arriba a todo el ancho, datos debajo,
        con la misma tipografía y los mismos grises que la hoja de PC */
-    '.obra-m { background: #fff; }',
+    '.obra-m { position: relative; background: #404040; }',
     '.imagen-m { height: 1240px; background: #ececec; display: flex; align-items: center;',
     '  justify-content: center; padding: 50px; box-sizing: border-box; }',
     '.imagen-m img { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; }',
@@ -1036,12 +1036,12 @@ function estilosDocumentoMovil() {
     '.serie-m { margin: 0; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }',
     '.titulo-m { margin: 0; font-size: 31px; line-height: 1.12; font-weight: 400; }',
     '.ficha-m { margin: 10px 0 0; display: flex; flex-direction: column; }',
-    '.fila-m { display: flex; justify-content: space-between; gap: 18px; padding: 11px 0;',
-    '  border-top: 1px solid rgba(255, 255, 255, .35); }',
+    '.fila-m { display: flex; justify-content: space-between; gap: 18px; padding: 16px 0;',
+    '  border-top: 1px solid rgba(255, 255, 255, .35); font-size: 28px; line-height: 1.4; }',
     '.fila-m:first-child { border-top: 1px solid rgba(255, 255, 255, .6); }',
-    '.fila-m dt { margin: 0; opacity: .7; letter-spacing: .1em; text-transform: uppercase; font-size: 8.5px; padding-top: 4px; }',
+    '.fila-m dt { margin: 0; opacity: .7; letter-spacing: .1em; text-transform: uppercase; font-size: 20px; padding-top: 6px; }',
     '.fila-m dd { margin: 0; text-align: right; max-width: 62%; }',
-    '.numero-m { margin: 18px 0 0; font-size: 9px; opacity: .55; letter-spacing: .14em; }'
+    '.numero-m { position: absolute; right: 56px; bottom: 40px; margin: 0; font-size: 10px; opacity: .6; letter-spacing: .14em; }'
   ].join('\n');
 }
 

@@ -23,7 +23,7 @@
       trayectoria: 'Trajectory, 2021 to present.',
       contacto: 'Contact', correo: 'Email', consultas: 'Inquiries and commissions',
       anio: 'Year', disponibilidad: 'Availability', tamano: 'Size', buscar: 'Search',
-      nuevaObra: 'New work', obrasEnProceso: 'Works in progress', estudiosBocetos: 'Studies and sketches',
+      nuevaObra: 'New artwork', obrasEnProceso: 'Works in progress', estudiosBocetos: 'Studies and sketches',
       verGaleria: 'View full gallery', verEstudios: 'View studies and sketches',
       filtrar: 'Filter', limpiar: 'Clear filters',
       sinEstudios: 'No studies or sketches yet.',
@@ -186,7 +186,7 @@
     var buscador = document.getElementById('filtro-buscar');
     if (buscador) {
       if (!buscador.dataset.placeholderEs) buscador.dataset.placeholderEs = buscador.placeholder;
-      buscador.placeholder = (lang === 'en') ? 'Artwork title…' : buscador.dataset.placeholderEs;
+      buscador.placeholder = (lang === 'en') ? 'Title…' : buscador.dataset.placeholderEs;
     }
 
     /* --- títulos de las obras (tarjetas, modal y ficha) --- */

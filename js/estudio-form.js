@@ -13,6 +13,12 @@
   function html() {
     return '<form id="form-estudio" class="form-obra form-estudio" novalidate>' +
       '<div class="form-col">' +
+        '<label class="campo">Tipo' +
+          '<select name="tipo">' +
+            '<option value="estudio">Estudio</option>' +
+            '<option value="boceto">Boceto</option>' +
+          '</select>' +
+        '</label>' +
         '<label class="campo">Título' +
           '<input type="text" name="titulo" placeholder="Ej.: Estudio de nubes" required>' +
         '</label>' +
@@ -99,10 +105,11 @@
       var subida = await subirFotoAPI(base, '', await generarTresTamanos(estado.imagen));
       if (subida.error) throw new Error(subida.error);
 
+      var tipoElegido = ((document.querySelector('#form-estudio [name="tipo"]') || {}).value || estado.tipo);
       var item = {
         id: id,
         titulo: titulo,
-        tipo: estado.tipo,
+        tipo: (tipoElegido === 'boceto') ? 'boceto' : 'estudio',
         tecnica: ((document.querySelector('#form-estudio [name="tecnica"]') || {}).value || '').trim(),
         materiales: '',
         descripcion: ((document.querySelector('#form-estudio [name="descripcion"]') || {}).value || '').trim(),
