@@ -224,6 +224,15 @@ check('la exportación muestra las obras desplegadas en rejilla',
   /serie-grilla-sel/.test(leer('js/exportar.js')) &&
   !/fila-carousel/.test(leer('js/exportar.js')));
 
+check('la exportación en inglés usa las traducciones guardadas y la portada tiene la barra ES/EN',
+  /window.TRADUCCIONES/.test(leer('js/traducciones.js')) &&
+  /obra_exploradores_ruptura_natal/.test(leer('js/traducciones.js')) &&
+  /id="gen-en"/.test(leer('html/exportar.html')) &&
+  /generarDocumento\('en'\)/.test(leer('js/exportar.js')) &&
+  /function tituloDe/.test(leer('js/exportar.js')) &&
+  /barra-idioma/.test(leer('html/index.html')) &&
+  /cablearBarraIdioma/.test(leer('js/home.js')));
+
 check('el admin muestra las obras en rejilla y no en carruseles',
   /\.serie-grilla \{/.test(leer('css/styles.css')) &&
   /class="serie-grilla"/.test(leer('js/admin.js')) &&

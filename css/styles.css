@@ -3193,3 +3193,47 @@ body.con-barra-exportar { padding-bottom: 84px; }
   line-height: 1.35;
   color: #d8d8d8;
 }
+
+/* ==== Barra de idioma de la portada ==== */
+.barra-idioma {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.28rem 0 0.1rem;
+  background: #232323;
+}
+
+.idioma-btn {
+  min-width: 2.1rem;
+  padding: 0.16rem 0.42rem;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  color: #8f8f8f;
+  font-family: inherit;
+  font-size: 0.52rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.idioma-btn:hover { color: #e7e7e7; }
+
+.idioma-btn.activo {
+  color: #ffffff;
+  background: #3a3a3a;
+}
+
+@media (max-width: 899px) {
+  .barra-idioma {
+    position: sticky;
+    top: 44px;
+    z-index: 55;
+    padding: 0.22rem 0;
+    background: #232323;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .idioma-btn { font-size: 0.5rem; padding: 0.12rem 0.4rem; }
+}
