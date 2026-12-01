@@ -11,6 +11,8 @@
 
 var seleccion = {};        /* id → true */
 var filtrosExp = { serie: [], ano: [], disponible: [], tamano: [], texto: '' };
+/* orden elegido para las series dentro del documento exportado */
+var ORDEN_SERIES = [];
 var obrasExp = [];
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -307,11 +309,71 @@ var FORMATO = 'pc';
 
 function abrirModalNombre() {
   if (!idsSeleccionados().length) { alert('Seleccioná al menos una obra.'); return; }
+  prepararOrdenSeries();
   var ov = document.getElementById('modal-nombre');
   ov.classList.add('activo');
   document.getElementById('modal-nombre-estado').hidden = true;
   setTimeout(function () { document.getElementById('campo-nombre').focus(); }, 50);
 }
+
+/* Arma la lista de series de la selección para elegir el orden del documento */
+function prepararOrdenSeries() {
+  var ids = idsSeleccionados();
+  var obras = ids.map(function (id) {
+    return obrasExp.find(function (o) { return o.id === id; });
+  }).filter(Boolean);
+
+  var presentes = {};
+  ordenarObras(obras).forEach(function (o) { if (o.serieId) presentes[o.serieId] = true; });
+
+  /* conserva el orden anterior de las series que siguen en la selección */
+  var previas = ORDEN_SERIES.filter(function (id) { return presentes[id]; });
+  var resto = Object.keys(presentes).filter(function (id) { return previas.indexOf(id) === -1; });
+  ORDEN_SERIES = previas.concat(resto);
+
+  pintarOrdenSeries();
+}
+
+function pintarOrdenSeries() {
+  var caja = document.getElementById('orden-series');
+  var lista = document.getElementById('orden-series-lista');
+  if (!caja || !lista) return;
+
+  if (ORDEN_SERIES.length < 2) { caja.hidden = true; lista.innerHTML = ''; return; }
+  caja.hidden = false;
+
+  var nombres = {};
+  cacheSeries.forEach(function (s) { nombres[s.id] = s.tema; });
+
+  lista.innerHTML = ORDEN_SERIES.map(function (id, i) {
+    return '<div class="orden-fila">' +
+      '<span class="orden-numero">' + (i + 1) + '</span>' +
+      '<span class="orden-nombre">' + escaparHTML(capitalizar(nombres[id] || id)) + '</span>' +
+      '<button type="button" class="orden-boton" data-mover="subir" data-id="' + escaparHTML(id) + '"' +
+        (i === 0 ? ' disabled' : '') + ' aria-label="Subir">&uarr;</button>' +
+      '<button type="button" class="orden-boton" data-mover="bajar" data-id="' + escaparHTML(id) + '"' +
+        (i === ORDEN_SERIES.length - 1 ? ' disabled' : '') + ' aria-label="Bajar">&darr;</button>' +
+      '</div>';
+  }).join('');
+}
+
+function moverSerie(id, direccion) {
+  var i = ORDEN_SERIES.indexOf(id);
+  if (i === -1) return;
+  var j = direccion === 'subir' ? i - 1 : i + 1;
+  if (j < 0 || j >= ORDEN_SERIES.length) return;
+  var tmp = ORDEN_SERIES[i];
+  ORDEN_SERIES[i] = ORDEN_SERIES[j];
+  ORDEN_SERIES[j] = tmp;
+  pintarOrdenSeries();
+}
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.orden-boton');
+  if (!b) return;
+  e.preventDefault();
+  moverSerie(b.getAttribute('data-id'), b.getAttribute('data-mover'));
+});
 
 function cerrarModalNombre() {
   document.getElementById('modal-nombre').classList.remove('activo');
@@ -461,7 +523,14 @@ var OBRAS_POR_INDICE = 8;
 /* Ordena por serie (según el orden del sitio) y dentro de cada serie por fecha */
 function ordenarObras(obras) {
   var posicion = {};
-  seriesOrdenadas(cacheSeries, obrasExp).forEach(function (s, i) { posicion[s.id] = i; });
+  if (ORDEN_SERIES.length) {
+    ORDEN_SERIES.forEach(function (id, i) { posicion[id] = i; });
+    seriesOrdenadas(cacheSeries, obrasExp).forEach(function (s, i) {
+      if (posicion[s.id] === undefined) posicion[s.id] = ORDEN_SERIES.length + i;
+    });
+  } else {
+    seriesOrdenadas(cacheSeries, obrasExp).forEach(function (s, i) { posicion[s.id] = i; });
+  }
   return obras.slice().sort(function (a, b) {
     var pa = posicion[a.serieId];
     var pb = posicion[b.serieId];
