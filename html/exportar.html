@@ -74,8 +74,7 @@
   <!-- Barra inferior con el contador y el botón de exportar -->
   <div class="exportar-barra" id="exportar-barra" hidden>
     <span id="exportar-cuenta">0 obras seleccionadas</span>
-    <button type="button" id="btn-exportar-pc" class="btn-admin-mini">Exportar para PC</button>
-    <button type="button" id="btn-exportar-movil" class="btn-admin-mini">Exportar para móvil</button>
+    <button type="button" id="btn-exportar" class="btn-admin-mini">Exportar a PDF</button>
   </div>
 
   <!-- Modal: nombre de la portada -->
@@ -92,8 +91,10 @@
       </div>
       <label class="campo-check campo-check-export"><input type="checkbox" id="chk-precios"> Mostrar precios en las obras</label>
       <div class="modal-nombre-botones">
+        <button type="button" class="btn btn-primario" id="gen-pc">Exportar para PC</button>
+        <button type="button" class="btn btn-primario" id="gen-movil">Exportar para móvil</button>
+        <button type="button" class="btn btn-primario" id="gen-ambos">Exportar para ambos</button>
         <button type="button" class="btn btn-cancelar" id="modal-nombre-cancelar">Cancelar</button>
-        <button type="button" class="btn btn-primario" id="modal-nombre-generar">Generar documento</button>
       </div>
       <p class="modal-nombre-estado" id="modal-nombre-estado" hidden></p>
     </div>

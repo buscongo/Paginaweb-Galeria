@@ -37,13 +37,7 @@ async function iniciarExportar() {
   cablearFiltroMulti('multi-tamano');
   document.getElementById('btn-todo').addEventListener('click', seleccionarVisibles);
   document.getElementById('btn-limpiar').addEventListener('click', limpiarSeleccion);
-  /* dos formatos: horizontal 1920 × 1080 (PC) y vertical 1080 × 1920 (móvil) */
-  document.getElementById('btn-exportar-pc').addEventListener('click', function () {
-    FORMATO = 'pc'; abrirModalNombre();
-  });
-  document.getElementById('btn-exportar-movil').addEventListener('click', function () {
-    FORMATO = 'movil'; abrirModalNombre();
-  });
+  document.getElementById('btn-exportar').addEventListener('click', abrirModalNombre);
 
   var buscar = document.getElementById('filtro-buscar');
   var espera = null;
@@ -57,9 +51,11 @@ async function iniciarExportar() {
 
   document.getElementById('modal-nombre-cerrar').addEventListener('click', cerrarModalNombre);
   document.getElementById('modal-nombre-cancelar').addEventListener('click', cerrarModalNombre);
-  document.getElementById('modal-nombre-generar').addEventListener('click', generarDocumento);
+  document.getElementById('gen-pc').addEventListener('click', function () { generarDocumento('pc'); });
+  document.getElementById('gen-movil').addEventListener('click', function () { generarDocumento('movil'); });
+  document.getElementById('gen-ambos').addEventListener('click', function () { generarDocumento('ambos'); });
   document.getElementById('campo-nombre').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') generarDocumento();
+    if (e.key === 'Enter') generarDocumento('pc');
   });
   document.getElementById('campo-nombre').addEventListener('input', function () {
     revisarNombre(this.value);
@@ -305,8 +301,6 @@ function actualizarBarra() {
 
 /* ---------- Modal del nombre ---------- */
 
-var FORMATO = 'pc';
-
 function abrirModalNombre() {
   if (!idsSeleccionados().length) { alert('Seleccioná al menos una obra.'); return; }
   prepararOrdenSeries();
@@ -379,10 +373,11 @@ function cerrarModalNombre() {
   document.getElementById('modal-nombre').classList.remove('activo');
 }
 
-async function generarDocumento() {
+async function generarDocumento(formato) {
+  formato = formato || 'pc';
   var nombre = document.getElementById('campo-nombre').value.trim();
   var estado = document.getElementById('modal-nombre-estado');
-  var boton = document.getElementById('modal-nombre-generar');
+  var boton = document.getElementById('gen-' + formato);
 
   if (!nombre) { alert('Escribí un nombre para la portada.'); return; }
 
@@ -393,26 +388,38 @@ async function generarDocumento() {
 
   var mostrarPrecios = !!document.getElementById('chk-precios').checked;
 
-  boton.disabled = true;
+  var botones = ['gen-pc', 'gen-movil', 'gen-ambos'].map(function (id) {
+    return document.getElementById(id);
+  }).filter(Boolean);
+  botones.forEach(function (b) { b.disabled = true; });
+  if (boton) boton.disabled = true;
   estado.hidden = false;
   estado.textContent = 'Preparando imágenes…';
 
   try {
     var imagenes = await prepararImagenes(obras);
     var perfil = await leerPerfil();
-    var html = construirDocumento(nombre, obras, imagenes, {
+    var opciones = {
       precios: mostrarPrecios,
       perfil: perfil,
-      formato: FORMATO,
       /* si el documento ya está filtrado, ese dato no se repite en cada ficha */
       omitir: { anio: filtrosExp.ano.length > 0, disponible: filtrosExp.disponible.length > 0 }
-    });
-    abrirDocumento(html);
+    };
+
+    if (formato === 'ambos') {
+      estado.textContent = 'Generando los dos documentos…';
+      var docPc = construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: 'pc' }));
+      var docMovil = construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: 'movil' }));
+      abrirDocumento(docPc);
+      abrirDocumento(docMovil);
+    } else {
+      abrirDocumento(construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: formato })));
+    }
     cerrarModalNombre();
   } catch (e) {
     estado.textContent = 'No se pudo generar: ' + (e && e.message ? e.message : e);
   } finally {
-    boton.disabled = false;
+    botones.forEach(function (b) { b.disabled = false; });
   }
 }
 
