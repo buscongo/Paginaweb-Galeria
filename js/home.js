@@ -52,6 +52,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   await cargarIdioma();
   aplicarTextosI18n();
+  cablearBarraIdioma();
 
   await obtenerSeries();
   cacheObras = (await obtenerObras()).filter(esObraDeGaleria);
@@ -446,4 +447,31 @@ function inicializarNav() {
   });
 
   estado(false);
+}
+
+/* Barra de idioma: ES / EN, pequeña y centrada */
+function marcarIdiomaActivo() {
+  var actual = (typeof IDIOMA !== 'undefined') ? IDIOMA : 'es';
+  document.querySelectorAll('.idioma-btn').forEach(function (b) {
+    b.classList.toggle('activo', b.getAttribute('data-idioma') === actual);
+  });
+}
+
+function cablearBarraIdioma() {
+  var botones = document.querySelectorAll('.idioma-btn');
+  if (!botones.length) return;
+  botones.forEach(function (b) {
+    b.addEventListener('click', async function () {
+      var nuevo = b.getAttribute('data-idioma');
+      if (nuevo === IDIOMA) return;
+      IDIOMA = nuevo;
+      try { await guardarIdiomaAPI(IDIOMA); } catch (e) {}
+      try { await aplicarIdioma(); } catch (e) {}
+      marcarIdiomaActivo();
+      if (typeof renderizarObras === 'function' && typeof cacheObras !== 'undefined') {
+        renderizarObras(cacheObras);
+      }
+    });
+  });
+  marcarIdiomaActivo();
 }

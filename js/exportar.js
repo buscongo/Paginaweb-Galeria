@@ -54,6 +54,8 @@ async function iniciarExportar() {
   document.getElementById('gen-pc').addEventListener('click', function () { generarDocumento('pc'); });
   document.getElementById('gen-movil').addEventListener('click', function () { generarDocumento('movil'); });
   document.getElementById('gen-ambos').addEventListener('click', function () { generarDocumento('ambos'); });
+  var genEn = document.getElementById('gen-en');
+  if (genEn) genEn.addEventListener('click', function () { generarDocumento('en'); });
   document.getElementById('campo-nombre').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') generarDocumento('pc');
   });
@@ -403,7 +405,7 @@ async function generarDocumento(formato) {
 
   var mostrarPrecios = !!document.getElementById('chk-precios').checked;
 
-  var botones = ['gen-pc', 'gen-movil', 'gen-ambos'].map(function (id) {
+  var botones = ['gen-pc', 'gen-movil', 'gen-ambos', 'gen-en'].map(function (id) {
     return document.getElementById(id);
   }).filter(Boolean);
   botones.forEach(function (b) { b.disabled = true; });
@@ -424,6 +426,8 @@ async function generarDocumento(formato) {
       return;
     }
     var perfil = await leerPerfil();
+    IDIOMA_PDF = (formato === 'en') ? 'en' : 'es';
+    perfil = perfilEnIngles(perfil);
     var opciones = {
       precios: mostrarPrecios,
       perfil: perfil,
@@ -437,9 +441,12 @@ async function generarDocumento(formato) {
       var docMovil = construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: 'movil' }));
       abrirDocumento(docPc);
       abrirDocumento(docMovil);
+    } else if (formato === 'en') {
+      abrirDocumento(construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: 'pc' })));
     } else {
       abrirDocumento(construirDocumento(nombre, obras, imagenes, Object.assign({}, opciones, { formato: formato })));
     }
+    IDIOMA_PDF = 'es';
     cerrarModalNombre();
   } catch (e) {
     estado.textContent = 'No se pudo generar: ' + (e && e.message ? e.message : e);
@@ -561,6 +568,39 @@ function planificarSecciones(obras) {
   return { secciones: secciones, paginaDeObra: paginaDeObra, ordenObras: ordenObras, grupos: grupos };
 }
 
+/* ==== Idioma del documento: español o inglés ==== */
+var IDIOMA_PDF = 'es';
+var TRADUC = (typeof window !== 'undefined' && window.TRADUCCIONES) ? window.TRADUCCIONES : {};
+
+function enIngles() { return IDIOMA_PDF === 'en'; }
+
+function L(clave, espanol) {
+  if (!enIngles()) return espanol;
+  var e = TRADUC.etiquetas || {};
+  return e[clave] || espanol;
+}
+
+function tituloDe(o) {
+  if (!o) return '';
+  if (enIngles() && TRADUC.obras && TRADUC.obras[o.id]) return TRADUC.obras[o.id];
+  return o.titulo || '';
+}
+
+function serieDe(serie) {
+  if (!serie) return '';
+  if (enIngles() && TRADUC.series && TRADUC.series[serie.id]) return TRADUC.series[serie.id];
+  return serie.tema;
+}
+
+function perfilEnIngles(perfil) {
+  if (!enIngles() || !TRADUC.perfil) return perfil;
+  return {
+    nombre: perfil.nombre,
+    statement: (TRADUC.perfil.statement || []).join('\n'),
+    curriculum: (TRADUC.perfil.curriculum || []).slice()
+  };
+}
+
 var OBRAS_POR_INDICE = 8;
 
 /* Ordena por serie (según el orden del sitio) y dentro de cada serie por fecha */
@@ -612,7 +652,7 @@ function construirDocumento(nombre, obras, imagenes, opciones) {
     '<link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">\n' +
     '<style>' + estilosDocumento() + '</style>\n</head>\n<body>\n' +
     '<div class="barra">' +
-      '<span class="barra-titulo">' + escaparHTML(nombre) + ' · ' + total + (total === 1 ? ' obra' : ' obras') +
+      '<span class="barra-titulo">' + escaparHTML(nombre) + ' · ' + total + (total === 1 ? ' ' + L('obra', 'obra') : ' ' + L('obras', 'obras')) +
         ' · ' + totalPaginas + ' páginas</span>' +
       '<span class="barra-nota">Página 1920 × 1080 px · ' + fecha + (precios ? ' · con precios' : '') + '</span>' +
       '<button type="button" class="barra-boton" onclick="window.print()">Exportar a PDF</button>' +
@@ -651,8 +691,8 @@ function hojaPerfil(perfil) {
   return '<section class="hoja perfil-hoja">' +
     '<div class="perfil-texto">' +
       '<div class="perfil-columnas">' +
-        '<div class="perfil-col perfil-col-obra"><h2>Sobre mi obra.</h2>' + parrafos + '</div>' +
-        '<div class="perfil-col perfil-col-trayectoria"><h2>Trayectoria, 2021 al presente.</h2><ul>' + lis + '</ul></div>' +
+        '<div class="perfil-col perfil-col-obra"><h2>' + L('sobreMiObra', 'Sobre mi obra.') + '</h2>' + parrafos + '</div>' +
+        '<div class="perfil-col perfil-col-trayectoria"><h2>' + L('trayectoria', 'Trayectoria') + (enIngles() ? '' : ', 2021 al presente') + '.</h2><ul>' + lis + '</ul></div>' +
       '</div>' +
     '</div>' +
   '</section>';
@@ -666,7 +706,7 @@ function portada(nombre, total, fecha, retrato) {
     '<div class="portada-texto">' +
       '<h1 class="portada-nombre">Andrés Ramírez Ortiz</h1>' +
       '<p class="portada-obra">Obra ' + escaparHTML(nombre) + '</p>' +
-      '<p class="portada-pie">' + total + (total === 1 ? ' obra' : ' obras') + ' · ' + fecha + '</p>' +
+      '<p class="portada-pie">' + total + (total === 1 ? ' ' + L('obra', 'obra') : ' ' + L('obras', 'obras')) + ' · ' + fecha + '</p>' +
     '</div>' +
     '</section>';
 }
@@ -675,18 +715,18 @@ function portada(nombre, total, fecha, retrato) {
 function hojaIndice(obras, chico, paginaDeObra, numero, totalPaginas) {
   var filas = obras.map(function (o) {
     var img = chico[o.id]
-      ? '<img src="' + chico[o.id] + '" alt="' + escaparHTML(o.titulo) + '">'
+      ? '<img src="' + chico[o.id] + '" alt="' + escaparHTML(tituloDe(o)) + '">'
       : '<span class="indice-sin">—</span>';
     return '<li class="indice-item">' +
       '<span class="indice-mini">' + img + '</span>' +
-      '<span class="indice-texto"><span class="indice-nombre">' + escaparHTML(o.titulo) + '</span>' +
+      '<span class="indice-texto"><span class="indice-nombre">' + escaparHTML(tituloDe(o)) + '</span>' +
       '<span class="indice-puntos"></span>' +
       '<span class="indice-pagina">' + (paginaDeObra[o.id] || '') + '</span></span>' +
       '</li>';
   }).join('');
 
   return '<section class="hoja indice">' +
-    '<div class="indice-cabecera"><h2>Índice</h2>' +
+    '<div class="indice-cabecera"><h2>' + L('indice', 'Índice') + '</h2>' +
       '<span class="indice-numero">' + numero + ' / ' + totalPaginas + '</span></div>' +
     '<ul class="indice-lista">' + filas + '</ul>' +
     '</section>';
@@ -697,15 +737,15 @@ function hojaObra(o, imagen, numero, totalPaginas, mostrarPrecios, omitir) {
   var serie = buscarSerie(o.serieId);
   var omit = omitir || {};
   var filas = [];
-  if (o.anio && !omit.anio) filas.push(['Año', String(o.anio)]);
-  if (o.tecnica) filas.push(['Técnica', o.tecnica]);
+  if (o.anio && !omit.anio) filas.push([L('anio', 'Año'), String(o.anio)]);
+  if (o.tecnica) filas.push([L('tecnica', 'Técnica'), o.tecnica]);
   var matExtra = materialesDeObra(o);
-  if (matExtra) filas.push(['Materiales', matExtra]);
+  if (matExtra) filas.push([L('materiales', 'Materiales'), matExtra]);
   var tam = textoTamanoObra(o);
-  if (tam) filas.push(['Medidas', tam]);
-  if (!omit.disponible) filas.push(['Disponibilidad', o.disponible ? 'Disponible' : 'No disponible']);
+  if (tam) filas.push([L('medidas', 'Medidas'), tam]);
+  if (!omit.disponible) filas.push([L('disponibilidad', 'Disponibilidad'), o.disponible ? L('disponible', 'Disponible') : L('noDisponible', 'No disponible')]);
   if (mostrarPrecios) {
-    filas.push(['Precio', o.disponible && o.precio ? formatoMoneda(o.precio) : 'Consultar']);
+    filas.push([L('precio', 'Precio'), o.disponible && o.precio ? formatoMoneda(o.precio) : L('consultar', 'Consultar')]);
   }
 
   var ficha = filas.map(function (f) {
@@ -713,14 +753,14 @@ function hojaObra(o, imagen, numero, totalPaginas, mostrarPrecios, omitir) {
   }).join('');
 
   var foto = imagen
-    ? '<img src="' + imagen + '" alt="' + escaparHTML(o.titulo) + '">'
-    : '<span class="sin-imagen">Sin imagen</span>';
+    ? '<img src="' + imagen + '" alt="' + escaparHTML(tituloDe(o)) + '">'
+    : '<span class="sin-imagen">' + L('sinImagen', 'Sin imagen') + '</span>';
 
   return '<section class="hoja obra">' +
     '<div class="obra-imagen">' + foto + '</div>' +
     '<div class="obra-info">' +
-      (serie ? '<p class="serie">Serie: ' + escaparHTML(capitalizar(serie.tema)) + '</p>' : '') +
-      '<h1 class="titulo">' + escaparHTML(o.titulo) + '</h1>' +
+      (serie ? '<p class="serie">' + L('serie', 'Serie') + ': ' + escaparHTML(capitalizar(serieDe(serie))) + '</p>' : '') +
+      '<h1 class="titulo">' + escaparHTML(tituloDe(o)) + '</h1>' +
       '<dl class="ficha">' + ficha + '</dl>' +
       '<p class="numero">' + numero + ' / ' + totalPaginas + '</p>' +
     '</div>' +
@@ -732,15 +772,15 @@ function hojaObraMovil(o, imagen, numero, totalPaginas, mostrarPrecios, omitir) 
   var serie = buscarSerie(o.serieId);
   var omit = omitir || {};
   var filas = [];
-  if (o.anio && !omit.anio) filas.push(['Año', String(o.anio)]);
-  if (o.tecnica) filas.push(['Técnica', o.tecnica]);
+  if (o.anio && !omit.anio) filas.push([L('anio', 'Año'), String(o.anio)]);
+  if (o.tecnica) filas.push([L('tecnica', 'Técnica'), o.tecnica]);
   var matExtra = materialesDeObra(o);
-  if (matExtra) filas.push(['Materiales', matExtra]);
+  if (matExtra) filas.push([L('materiales', 'Materiales'), matExtra]);
   var tam = textoTamanoObra(o);
-  if (tam) filas.push(['Medidas', tam]);
-  if (!omit.disponible) filas.push(['Disponibilidad', o.disponible ? 'Disponible' : 'No disponible']);
+  if (tam) filas.push([L('medidas', 'Medidas'), tam]);
+  if (!omit.disponible) filas.push([L('disponibilidad', 'Disponibilidad'), o.disponible ? L('disponible', 'Disponible') : L('noDisponible', 'No disponible')]);
   if (mostrarPrecios) {
-    filas.push(['Precio', o.disponible && o.precio ? formatoMoneda(o.precio) : 'Consultar']);
+    filas.push([L('precio', 'Precio'), o.disponible && o.precio ? formatoMoneda(o.precio) : L('consultar', 'Consultar')]);
   }
 
   var ficha = filas.map(function (f) {
@@ -748,14 +788,14 @@ function hojaObraMovil(o, imagen, numero, totalPaginas, mostrarPrecios, omitir) 
   }).join('');
 
   var foto = imagen
-    ? '<img src="' + imagen + '" alt="' + escaparHTML(o.titulo) + '">'
-    : '<span class="sin-imagen-m">Sin imagen</span>';
+    ? '<img src="' + imagen + '" alt="' + escaparHTML(tituloDe(o)) + '">'
+    : '<span class="sin-imagen-m">' + L('sinImagen', 'Sin imagen') + '</span>';
 
   return '<section class="hoja-m obra-m">' +
     '<div class="imagen-m">' + foto + '</div>' +
     '<div class="info-m">' +
-      (serie ? '<p class="serie-m">Serie: ' + escaparHTML(capitalizar(serie.tema)) + '</p>' : '') +
-      '<h1 class="titulo-m">' + escaparHTML(o.titulo) + '</h1>' +
+      (serie ? '<p class="serie-m">' + L('serie', 'Serie') + ': ' + escaparHTML(capitalizar(serieDe(serie))) + '</p>' : '') +
+      '<h1 class="titulo-m">' + escaparHTML(tituloDe(o)) + '</h1>' +
       '<dl class="ficha-m">' + ficha + '</dl>' +
       '<p class="numero-m">' + numero + ' / ' + totalPaginas + '</p>' +
     '</div>' +
@@ -769,7 +809,7 @@ function portadaMovil(nombre, total, fecha, retrato) {
     '<div class="portada-m-texto">' +
       '<h1 class="portada-m-nombre">Andrés Ramírez Ortiz</h1>' +
       '<p class="portada-m-obra">' + escaparHTML(nombre) + '</p>' +
-      '<p class="portada-m-pie">' + total + (total === 1 ? ' obra' : ' obras') + ' · ' + fecha + '</p>' +
+      '<p class="portada-m-pie">' + total + (total === 1 ? ' ' + L('obra', 'obra') : ' ' + L('obras', 'obras')) + ' · ' + fecha + '</p>' +
     '</div>' +
     '</section>';
 }
@@ -781,9 +821,9 @@ function hojaIndiceMovil(obras, chico, paginaDeObra, numero, totalPaginas) {
   var items = obras.map(function (o) {
     var img = chico && chico[o.id];
     return '<li class="indice-m-item">' +
-      '<span class="indice-m-mini">' + (img ? '<img src="' + img + '" alt="' + escaparHTML(o.titulo) + '">' : '') + '</span>' +
+      '<span class="indice-m-mini">' + (img ? '<img src="' + img + '" alt="' + escaparHTML(tituloDe(o)) + '">' : '') + '</span>' +
       '<span class="indice-m-texto">' +
-        '<span class="indice-m-nombre">' + escaparHTML(o.titulo || 'Sin título') + '</span>' +
+        '<span class="indice-m-nombre">' + escaparHTML(tituloDe(o) || L('sinTitulo', 'Sin título')) + '</span>' +
         '<span class="indice-m-pagina">' + (paginaDeObra[o.id] || '') + '</span>' +
       '</span>' +
     '</li>';
@@ -791,7 +831,7 @@ function hojaIndiceMovil(obras, chico, paginaDeObra, numero, totalPaginas) {
 
   return '<section class="hoja-m indice-m">' +
     '<div class="indice-m-cabecera">' +
-      '<h2 class="indice-m-titulo">Índice</h2>' +
+      '<h2 class="indice-m-titulo">' + L('indice', 'Índice') + '</h2>' +
       '<span class="indice-m-cuenta">' + numero + ' / ' + totalPaginas + '</span>' +
     '</div>' +
     '<ul class="indice-m-lista">' + items + '</ul>' +
@@ -819,12 +859,12 @@ function hojaPerfilMovil(perfil, numero, totalPaginas) {
   }).join('');
 
   return '<section class="hoja-m perfil-m">' +
-      '<div class="perfil-m-cabecera"><h2 class="perfil-m-titulo">Sobre mi obra.</h2>' +
+      '<div class="perfil-m-cabecera"><h2 class="perfil-m-titulo">' + L('sobreMiObra', 'Sobre mi obra.') + '</h2>' +
         '<span class="perfil-m-cuenta">' + numero + ' / ' + totalPaginas + '</span></div>' +
       '<div class="perfil-m-obra">' + parrafos + '</div>' +
     '</section>' +
     '<section class="hoja-m perfil-m">' +
-      '<div class="perfil-m-cabecera"><h2 class="perfil-m-titulo">Trayectoria.</h2>' +
+      '<div class="perfil-m-cabecera"><h2 class="perfil-m-titulo">' + L('trayectoria', 'Trayectoria') + '</h2>' +
         '<span class="perfil-m-cuenta">' + (numero + 1) + ' / ' + totalPaginas + '</span></div>' +
       '<ul class="perfil-m-trayectoria">' + lis + '</ul>' +
     '</section>';
@@ -863,7 +903,7 @@ function construirDocumentoMovil(nombre, obras, imagenes, opciones) {
     '<link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">\n' +
     '<style>' + estilosDocumentoMovil() + '</style>\n</head>\n<body>\n' +
     '<div class="barra">' +
-      '<span class="barra-titulo">' + escaparHTML(nombre) + ' · ' + total + (total === 1 ? ' obra' : ' obras') +
+      '<span class="barra-titulo">' + escaparHTML(nombre) + ' · ' + total + (total === 1 ? ' ' + L('obra', 'obra') : ' ' + L('obras', 'obras')) +
         ' · ' + totalPaginas + ' páginas</span>' +
       '<span class="barra-nota">Página 1080 × 1920 px · ' + fecha + (precios ? ' · con precios' : '') + '</span>' +
       '<button type="button" class="barra-boton" onclick="window.print()">Exportar a PDF</button>' +
