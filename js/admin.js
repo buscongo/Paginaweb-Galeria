@@ -299,3 +299,19 @@ function sincronizarChecksSerie() {
     cabecera.indeterminate = marcadas > 0 && marcadas < chks.length;
   });
 }
+
+/* Cuántas solicitudes quedan sin revisar: el número sobre el botón */
+async function cargarPendientesSolicitudes() {
+  try {
+    var r = await fetch('/api/solicitudes/pendientes', { credentials: 'same-origin' });
+    if (!r.ok) return;
+    var d = await r.json();
+    var b = document.getElementById('badge-solicitudes');
+    if (!b) return;
+    var n = d.pendientes || 0;
+    b.textContent = n;
+    b.hidden = n === 0;
+  } catch (e) {}
+}
+
+document.addEventListener('DOMContentLoaded', cargarPendientesSolicitudes);

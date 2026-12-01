@@ -267,6 +267,16 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('las solicitudes se marcan leídas al abrirlas y se pueden borrar',
+  /api\/solicitudes\/:id\/leida/.test(leer('server.js')) &&
+  /app\.delete\('\/api\/solicitudes\/:id'/.test(leer('server.js')) &&
+  /solicitudes\/pendientes/.test(leer('js/admin.js')) &&
+  /badge-solicitudes/.test(leer('html/admin.html')) &&
+  /solicitud-borrar/.test(leer('html/solicitudes.html')));
+
+check('las imágenes se cachean un mes para ahorrar ancho de banda',
+  /maxAge: '30d', immutable: true/.test(leer('server.js')));
+
 check('el admin muestra las obras en rejilla y no en carruseles',
   /\.serie-grilla \{/.test(leer('css/styles.css')) &&
   /class="serie-grilla"/.test(leer('js/admin.js')) &&

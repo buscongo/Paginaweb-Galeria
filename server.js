@@ -131,8 +131,8 @@ app.use(express.json({ limit: '200mb' }));
 
 // Archivos estáticos: html/, css/, js/
 app.use(express.static('html'));
-app.use('/css', express.static('css'));
-app.use('/js', express.static('js'));
+app.use('/css', express.static('css', { maxAge: '7d', immutable: false }));
+app.use('/js', express.static('js', { maxAge: '1h', immutable: false }));
 /* ---- Versión pública de una obra ----
    El archivo HD (1920 px) es el que se usa para vender: no se publica.
    El visitante recibe el medium (1200 px) también en las fotos de detalle. */
@@ -177,8 +177,12 @@ app.use('/img', function (req, res, next) {
   next();
 });
 
-app.use('/img', express.static(IMG_DIR));
-app.use('/img', express.static(path.join(__dirname, 'img')));
+/* Las imágenes no cambian de nombre: se pueden cachear un mes entero.
+   Así el navegador no las vuelve a pedir y baja mucho el ancho de banda. */
+var cacheImagenes = { maxAge: '30d', immutable: true, etag: true };
+
+app.use('/img', express.static(IMG_DIR, cacheImagenes));
+app.use('/img', express.static(path.join(__dirname, 'img'), cacheImagenes));
 
 /* ==== API: SESIÓN DE ADMIN ==== */
 
@@ -232,12 +236,47 @@ function cargarSolicitudes() {
       SOLICITUDES = JSON.parse(fs.readFileSync(ARCHIVO_SOLICITUDES, 'utf8')) || [];
     }
   } catch (e) { SOLICITUDES = []; }
+  /* compatibilidad con las solicitudes viejas, sin id ni estado */
+  SOLICITUDES.forEach(function (x, i) {
+    if (!x.id) x.id = 'sol_vieja_' + i;
+    if (typeof x.leida !== 'boolean') x.leida = false;
+  });
   return SOLICITUDES;
+}
+
+function guardarSolicitudes() {
+  try { fs.writeFileSync(ARCHIVO_SOLICITUDES, JSON.stringify(SOLICITUDES, null, 2)); }
+  catch (e) { console.error('No se pudieron guardar las solicitudes:', e.message); }
 }
 
 app.get('/api/solicitudes', requiereAdmin, function (req, res) {
   var lista = SOLICITUDES.slice().reverse();
-  res.json({ ok: true, total: lista.length, solicitudes: lista });
+  var pendientes = SOLICITUDES.filter(function (x) { return !x.leida; }).length;
+  res.json({ ok: true, total: lista.length, pendientes: pendientes, solicitudes: lista });
+});
+
+/* Cuántas quedan sin revisar (para el número del botón) */
+app.get('/api/solicitudes/pendientes', requiereAdmin, function (req, res) {
+  res.json({ ok: true, pendientes: SOLICITUDES.filter(function (x) { return !x.leida; }).length });
+});
+
+/* Al abrir una solicitud queda revisada */
+app.post('/api/solicitudes/:id/leida', requiereAdmin, function (req, res) {
+  var x = SOLICITUDES.find(function (y) { return String(y.id) === String(req.params.id); });
+  if (!x) return res.status(404).json({ ok: false, error: 'No existe' });
+  x.leida = true;
+  x.leidaEn = new Date().toISOString();
+  guardarSolicitudes();
+  res.json({ ok: true, pendientes: SOLICITUDES.filter(function (y) { return !y.leida; }).length });
+});
+
+/* Borrar una solicitud */
+app.delete('/api/solicitudes/:id', requiereAdmin, function (req, res) {
+  var antes = SOLICITUDES.length;
+  SOLICITUDES = SOLICITUDES.filter(function (y) { return String(y.id) !== String(req.params.id); });
+  if (SOLICITUDES.length === antes) return res.status(404).json({ ok: false, error: 'No existe' });
+  guardarSolicitudes();
+  res.json({ ok: true, total: SOLICITUDES.length, pendientes: SOLICITUDES.filter(function (y) { return !y.leida; }).length });
 });
 
 app.post('/api/solicitud', function (req, res) {
@@ -264,6 +303,8 @@ app.post('/api/solicitud', function (req, res) {
   }
 
   var registro = {
+    id: 'sol_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    leida: false,
     fecha: new Date().toISOString(),
     nombre: nombre, correo: correo, galeria: galeria,
     mensaje: mensaje, obra: obra,
