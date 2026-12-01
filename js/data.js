@@ -101,3 +101,9 @@ function materialesDeObra(o) {
   if (!tec) return mat;
   return normalizar(mat) === normalizar(tec) ? '' : mat;
 }
+
+/* Una obra en proceso no se muestra en las series ni en la portada:
+   solo en la sección Proceso y en el bloque del sidebar. */
+function esObraEnProceso(o) {
+  return !!o && o.estado === 'proceso';
+}

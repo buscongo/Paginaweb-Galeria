@@ -282,6 +282,22 @@ function renderizarDetalle(o) {
     });
   }
 
+  // Fotos del proceso: se ven en la ficha pública (no van al PDF)
+  (function pintarProceso() {
+    var sec = document.getElementById('seccion-proceso');
+    var cont = document.getElementById('proceso-galeria');
+    if (!sec || !cont) return;
+    var fotos = (o.fotosProceso || []).filter(Boolean);
+    if (!fotos.length) { sec.hidden = true; return; }
+    cont.innerHTML = fotos.map(function (f, i) {
+      var src = f.medium || f.thumb || '';
+      return '<a class="proceso-foto" href="' + escaparHTML(src) + '" target="_blank" rel="noopener">' +
+        '<img src="' + escaparHTML(f.thumb || src) + '" alt="Proceso ' + (i + 1) + '" loading="lazy" decoding="async">' +
+      '</a>';
+    }).join('');
+    sec.hidden = false;
+  })();
+
   // Carousel "Detalles": thumbnails; click → 2k en la imagen grande
   car.innerHTML = '';
   fotos.forEach(function (f, i) {

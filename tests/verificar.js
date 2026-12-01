@@ -179,6 +179,32 @@ check('los filtros de exportación permiten elegir varias series, años y tamañ
   /id="multi-tamano"/.test(leer('html/exportar.html')) &&
   /filtrosExp\.serie\.length && filtrosExp\.serie\.indexOf/.test(leer('js/exportar.js')) &&
   /filtrosExp\.ano\.length && filtrosExp\.ano\.indexOf/.test(leer('js/exportar.js')));
+check('las obras en proceso no salen en las series y tienen su propia página',
+  /estado === 'proceso'/.test(leer('js/data.js')) &&
+  /esObraEnProceso/.test(leer('js/home.js')) &&
+  /esObraEnProceso/.test(leer('js/serie.js')) &&
+  /esObraEnProceso/.test(leer('js/exportar.js')) &&
+  /id="galeria-proceso"/.test(leer('html/proceso.html')) &&
+  /esObraEnProceso/.test(leer('js/proceso.js')));
+
+check('el formulario permite marcar la obra como terminada o en proceso y subir fotos de proceso',
+  /name="estadoObra" value="proceso"/.test(leer('js/obra-form.js')) &&
+  /id="input-proceso"/.test(leer('js/obra-form.js')) &&
+  /fotosProceso/.test(leer('js/obra-form.js')) &&
+  /fotosProceso/.test(leer('server.js')));
+
+check('el sidebar muestra la obra nueva y hasta tres obras en proceso',
+  /id="bloque-proceso"/.test(leer('html/index.html')) &&
+  /function pintarProceso/.test(leer('js/obra-lateral.js')) &&
+  /slice\(0, 3\)/.test(leer('js/obra-lateral.js')) &&
+  /ubicarBloqueProceso/.test(leer('js/obra-lateral.js')));
+
+check('el PDF móvil lleva índice vertical de ocho obras y conserva los colores al imprimir',
+  /function hojaIndiceMovil/.test(leer('js/exportar.js')) &&
+  /OBRAS_POR_INDICE_MOVIL = 8/.test(leer('js/exportar.js')) &&
+  /print-color-adjust: exact/.test(leer('js/exportar.js')) &&
+  /background: #404040; color: #ffffff; padding: 60px 56px/.test(leer('js/exportar.js')));
+
 check('el admin muestra las obras en rejilla y no en carruseles',
   /\.serie-grilla \{/.test(leer('css/styles.css')) &&
   /class="serie-grilla"/.test(leer('js/admin.js')) &&

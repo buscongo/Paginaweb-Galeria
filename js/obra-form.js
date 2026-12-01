@@ -9,6 +9,7 @@ var FormObra = (function () {
     obra: null,
     portada: null,     // {tipo:'existente', thumb, medium, hd} | {tipo:'archivo', file}
     detalles: [],      // [{tipo:'existente', thumb, medium, full} | {tipo:'archivo', file}]
+    fotosProceso: [],  // fotos del proceso de pintado
     guardando: false
   };
 
@@ -40,6 +41,12 @@ var FormObra = (function () {
     '    <label class="campo">Materiales y técnica',
     '      <textarea name="materiales" rows="2" required></textarea>',
     '    </label>',
+    '    <div class="campo">',
+    '      <span class="campo-etiqueta">Estado de la obra</span>',
+    '      <label class="campo-radio"><input type="radio" name="estadoObra" value="terminada" checked> Terminada</label>',
+    '      <label class="campo-radio"><input type="radio" name="estadoObra" value="proceso"> En proceso</label>',
+    '      <p class="form-ayuda">Las obras en proceso no aparecen en las series: se ven en la sección Proceso.</p>',
+    '    </div>',
     '    <label class="campo-check"><input type="checkbox" name="disponible"> Disponible</label>',
     '    <p class="precio-calc" id="precio-calc"></p>',
     '  </div>',
@@ -51,6 +58,10 @@ var FormObra = (function () {
     '    <h3 class="form-subtitulo">Fotos de detalle</h3>',
     '    <input type="file" accept="image/*" id="input-detalles" multiple>',
     '    <div id="lista-detalles" class="detalles-lista"></div>',
+    '    <h3 class="form-subtitulo">Fotos de proceso</h3>',
+    '    <p class="form-ayuda">Opcional. Se ven en la ficha de la obra y en la sección Proceso; no entran al PDF.</p>',
+    '    <input type="file" accept="image/*" id="input-proceso" multiple>',
+    '    <div id="lista-proceso" class="detalles-lista"></div>',
     '  </div>',
     '  <div class="form-acciones">',
     '    <button type="submit" class="btn btn-primario" id="btn-guardar">Guardar obra</button>',
@@ -103,6 +114,11 @@ var FormObra = (function () {
       estado.detalles = (o.detalles || []).map(function (d) {
         return { tipo: 'existente', thumb: d.thumb, hd: d.hd || d.full || d.thumb };
       });
+      estado.fotosProceso = (o.fotosProceso || []).map(function (d) {
+        return { tipo: 'existente', thumb: d.thumb, medium: d.medium, hd: d.hd };
+      });
+      var radio = document.querySelector('#form-obra [name="estadoObra"][value="' + (o.estado === 'proceso' ? 'proceso' : 'terminada') + '"]');
+      if (radio) radio.checked = true;
     } else {
       campo('anio').value = añoActual();
       campo('disponible').checked = true;
@@ -110,6 +126,7 @@ var FormObra = (function () {
 
     pintarPortada();
     pintarDetalles();
+    pintarProceso();
     actualizarPrecio();
 
     document.getElementById('input-portada').addEventListener('change', function (e) {
@@ -125,6 +142,16 @@ var FormObra = (function () {
       e.target.value = '';
       pintarDetalles();
     });
+
+    var inputProc = document.getElementById('input-proceso');
+    if (inputProc) {
+      inputProc.addEventListener('change', function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []);
+        files.forEach(function (f) { estado.fotosProceso.push({ tipo: 'archivo', file: f }); });
+        e.target.value = '';
+        pintarProceso();
+      });
+    }
 
     ['ancho', 'alto'].forEach(function (n) {
       campo(n).addEventListener('input', actualizarPrecio);
@@ -214,8 +241,40 @@ var FormObra = (function () {
     });
   }
 
+  function pintarProceso() {
+    var cont = document.getElementById('lista-proceso');
+    if (!cont) return;
+    if (!estado.fotosProceso.length) {
+      cont.innerHTML = '<p class="form-ayuda">Sin fotos de proceso.</p>';
+      return;
+    }
+    cont.innerHTML = estado.fotosProceso.map(function (d, i) {
+      var src = d.tipo === 'existente' ? (d.thumb || d.medium) : '';
+      return '<div class="detalle-item"><img alt="Proceso ' + (i + 1) + '" src="' + escaparHTML(src) + '">' +
+        '<button type="button" class="btn-mini" data-quitar-proc="' + i + '">Quitar</button></div>';
+    }).join('');
+    cont.querySelectorAll('[data-quitar-proc]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        estado.fotosProceso.splice(parseInt(b.getAttribute('data-quitar-proc'), 10), 1);
+        pintarProceso();
+      });
+    });
+    estado.fotosProceso.forEach(function (d, i) {
+      if (d.tipo !== 'archivo') return;
+      var img = cont.querySelectorAll('.detalle-item img')[i];
+      if (img) img.src = URL.createObjectURL(d.file);
+    });
+  }
+
+  function esProceso() {
+    var r = document.querySelector('#form-obra [name="estadoObra"]:checked');
+    return !!(r && r.value === 'proceso');
+  }
+
   function validar(datos) {
     if (!datos.titulo) return 'Ingresá el título.';
+    /* una obra en proceso solo necesita el título: el resto llega al terminarla */
+    if (datos.estado === 'proceso') return null;
     if (isNaN(datos.ancho) || datos.ancho <= 0) return 'Ingresá un ancho válido.';
     if (isNaN(datos.alto) || datos.alto <= 0) return 'Ingresá un alto válido.';
     if (!datos.materiales) return 'Ingresá materiales y técnica.';
@@ -235,14 +294,15 @@ var FormObra = (function () {
       alto: parseFloat(campo('alto').value),
       materiales: campo('materiales').value.trim(),
       serieId: campo('serieId').value,
-      disponible: campo('disponible').checked
+      disponible: campo('disponible').checked,
+      estado: (document.querySelector('#form-obra [name="estadoObra"]:checked') || {}).value || 'terminada'
     };
 
     var problema = validar(datos);
     if (problema) { alert(problema); return; }
 
     var serie = buscarSerie(datos.serieId);
-    if (!serie) { alert('Serie no encontrada.'); return; }
+    if (!serie && datos.estado !== 'proceso') { alert('Serie no encontrada.'); return; }
 
     estado.guardando = true;
     var btn = document.getElementById('btn-guardar');
@@ -256,16 +316,21 @@ var FormObra = (function () {
         titulo: datos.titulo,
         ancho: datos.ancho,
         alto: datos.alto,
-        precio: calcularPrecio(datos.ancho, datos.alto, serie.factorPrecio),
+        precio: serie && datos.ancho && datos.alto ? calcularPrecio(datos.ancho, datos.alto, serie.factorPrecio) : 0,
         materiales: datos.materiales,
         tecnica: datos.materiales,
         anio: datos.anio,
-        serieId: datos.serieId,
-        disponible: datos.disponible
+        serieId: datos.serieId || '',
+        disponible: datos.disponible,
+        estado: datos.estado
       };
 
       // --- Portada: 3 tamaños (thumb 200 / medium 1200 / HD) ---
-      if (estado.portada.tipo === 'archivo') {
+      if (!estado.portada) {
+        obra.imagen = obra.imagen || '';
+        obra.imagenMedium = obra.imagenMedium || '';
+        obra.imagenHD = obra.imagenHD || '';
+      } else if (estado.portada.tipo === 'archivo') {
         setEstado('Subiendo foto principal (3 tamaños)…');
         var subida = await subirFotoAPI(base, '', await generarTresTamanos(estado.portada.file));
         if (subida.error) throw new Error('Foto principal: ' + subida.error);
@@ -295,6 +360,24 @@ var FormObra = (function () {
         detalles.push({ thumb: r.thumb, medium: r.medium, hd: r.hd });
       }
       obra.detalles = detalles;
+
+      // --- Fotos de proceso: miniatura y medium ---
+      var proceso = [];
+      var nuevasProc = 0;
+      for (var k = 0; k < estado.fotosProceso.length; k++) {
+        var fp = estado.fotosProceso[k];
+        if (fp.tipo === 'existente') {
+          proceso.push({ thumb: fp.thumb, medium: fp.medium, hd: fp.hd });
+          continue;
+        }
+        nuevasProc++;
+        setEstado('Subiendo foto de proceso ' + nuevasProc + '…');
+        var marcaP = 'proc' + nuevasProc + '-' + Math.random().toString(36).slice(2, 5);
+        var rp = await subirFotoAPI(base, marcaP, await generarDosTamanos(fp.file));
+        if (rp.error) throw new Error('Foto de proceso ' + nuevasProc + ': ' + rp.error);
+        proceso.push({ thumb: rp.thumb, medium: rp.medium, hd: rp.hd });
+      }
+      obra.fotosProceso = proceso;
 
       if (estado.obra) {
         obra.fechaRegistro = estado.obra.fechaRegistro || fechaHoyStr();
