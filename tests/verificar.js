@@ -227,8 +227,10 @@ check('la exportación muestra las obras desplegadas en rejilla',
 check('la exportación en inglés usa las traducciones guardadas y la portada tiene la barra ES/EN',
   /window.TRADUCCIONES/.test(leer('js/traducciones.js')) &&
   /obra_exploradores_ruptura_natal/.test(leer('js/traducciones.js')) &&
-  /id="gen-en"/.test(leer('html/exportar.html')) &&
-  /generarDocumento\('en'\)/.test(leer('js/exportar.js')) &&
+  /id="chk-ingles"/.test(leer('html/exportar.html')) &&
+  /function idiomasElegidos/.test(leer('js/exportar.js')) &&
+  /id="btn-generar"/.test(leer('html/exportar.html')) &&
+  /class="opcion-formato" data-formato="movil"/.test(leer('html/exportar.html')) &&
   /function tituloDe/.test(leer('js/exportar.js')) &&
   /barra-idioma/.test(leer('html/index.html')) &&
   /cablearBarraIdioma/.test(leer('js/home.js')));
@@ -249,6 +251,7 @@ check('la ficha de PC usa 10 px de etiqueta y 14 px de valor, y el número de p�
 
 check('la portada sugiere nombre en inglés y el sitio arranca siempre en español',
   /function nombreSugerido\(lang\)/.test(leer('js/exportar.js')) &&
+  /campo.value = nombreSugerido\('es'\)/.test(leer('js/exportar.js')) &&
   /'Available Artworks'/.test(leer('js/exportar.js')) &&
   /sessionStorage\.getItem\('idiomaSitio'\)/.test(leer('js/data.js')) &&
   /filtro-campo \+ \.filtro-campo/.test(leer('css/styles.css')));
@@ -265,9 +268,9 @@ check('antes de exportar se puede elegir el orden de las series',
   /function moverSerie/.test(leer('js/exportar.js')) &&
   /if \(ORDEN_SERIES\.length\)/.test(leer('js/exportar.js')));
 check('la exportación ofrece dos formatos: PC 1920×1080 y móvil 1080×1920',
-  /id="gen-pc"/.test(leer('html/exportar.html')) &&
-  /id="gen-movil"/.test(leer('html/exportar.html')) &&
-  /id="gen-ambos"/.test(leer('html/exportar.html')) &&
+  /data-formato="pc"/.test(leer('html/exportar.html')) &&
+  /data-formato="movil"/.test(leer('html/exportar.html')) &&
+  /data-formato="ambos"/.test(leer('html/exportar.html')) &&
   /function construirDocumentoMovil/.test(leer('js/exportar.js')) &&
   /size: 1080px 1920px/.test(leer('js/exportar.js')) &&
   /size: 1920px 1080px/.test(leer('js/exportar.js')));

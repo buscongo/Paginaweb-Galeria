@@ -90,11 +90,21 @@
         <div id="orden-series-lista" class="orden-series-lista"></div>
       </div>
       <label class="campo-check campo-check-export"><input type="checkbox" id="chk-precios"> Mostrar precios en las obras</label>
+      <div class="opciones-formato" role="group" aria-label="Formato del documento">
+        <button type="button" class="opcion-formato" data-formato="movil" aria-pressed="false">Exportar para móvil</button>
+        <button type="button" class="opcion-formato" data-formato="pc" aria-pressed="false">Exportar para PC</button>
+        <button type="button" class="opcion-formato" data-formato="ambos" aria-pressed="false">Exportar para ambos</button>
+      </div>
+
+      <div class="modal-nombre-divisor"></div>
+
+      <div class="opciones-idioma">
+        <label class="campo-check campo-check-export"><input type="checkbox" id="chk-ingles"> Inglés</label>
+        <label class="campo-check campo-check-export"><input type="checkbox" id="chk-espanol" checked> Español</label>
+      </div>
+
       <div class="modal-nombre-botones">
-        <button type="button" class="btn btn-primario" id="gen-pc">Exportar para PC</button>
-        <button type="button" class="btn btn-primario" id="gen-movil">Exportar para móvil</button>
-        <button type="button" class="btn btn-primario" id="gen-ambos">Exportar para ambos</button>
-        <button type="button" class="btn btn-primario" id="gen-en">Exportar en inglés</button>
+        <button type="button" class="btn btn-primario btn-exportar-final" id="btn-generar">Exportar</button>
         <button type="button" class="btn btn-cancelar" id="modal-nombre-cancelar">Cancelar</button>
       </div>
       <p class="modal-nombre-estado" id="modal-nombre-estado" hidden></p>
