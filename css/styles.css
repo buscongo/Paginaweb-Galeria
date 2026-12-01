@@ -3114,3 +3114,82 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 /* la rejilla de selección de la exportación, sin carrusel */
 .serie-grilla-sel .tarjeta-sel { width: auto; max-width: none; }
+
+/* Contador de la foto principal (portada + detalles) */
+.detail-image-container { position: relative; }
+
+.foto-indice {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.18rem 0.5rem;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+}
+
+/* ==== Galería móvil: corrida, doce a la vista y botón para el resto ==== */
+.galeria-movil .galeria-movil-grid,
+.galeria-movil .galeria-movil-resto {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.galeria-movil .galeria-movil-resto { margin: 0; }
+
+.ver-galeria-completa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin: 0.9rem 0 0;
+  padding: 0.75rem 0;
+  background: #1d1d1d;
+  border: 0;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ver-galeria-completa:hover { background: #262626; }
+
+.ver-galeria-flecha { font-size: 0.8rem; line-height: 1; }
+
+/* Estudios y bocetos en la home móvil */
+.estudios-home { margin-top: 2rem; }
+
+.estudios-home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.estudio-mini {
+  display: block;
+  background: #1d1d1d;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.estudio-mini img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+.estudio-mini span {
+  display: block;
+  padding: 0.3rem 0.35rem 0.4rem;
+  font-size: 0.5rem;
+  line-height: 1.35;
+  color: #d8d8d8;
+}

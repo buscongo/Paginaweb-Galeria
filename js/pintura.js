@@ -305,15 +305,54 @@ function renderizarDetalle(o) {
     th.src = f.thumb;
     th.alt = o.titulo + ' — ' + (i + 1);
     th.className = 'carousel-thumb' + (i === 0 ? ' activa' : '');
-    th.addEventListener('click', function () {
-      imgGrande.src = f.view || f.thumb;
-      indiceActual = i;
-      var all = car.querySelectorAll('.carousel-thumb');
-      for (var k = 0; k < all.length; k++) all[k].classList.remove('activa');
-      th.classList.add('activa');
-    });
+    th.addEventListener('click', function () { irAFoto(i); });
     car.appendChild(th);
   });
+
+  function irAFoto(i) {
+    if (i < 0) i = fotos.length - 1;
+    if (i >= fotos.length) i = 0;
+    imgGrande.src = fotos[i].view || fotos[i].thumb;
+    indiceActual = i;
+    var all = car.querySelectorAll('.carousel-thumb');
+    for (var k = 0; k < all.length; k++) all[k].classList.remove('activa');
+    if (all[i]) {
+      all[i].classList.add('activa');
+      if (all[i].scrollIntoView) {
+        try { all[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {}
+      }
+    }
+    pintarContador();
+  }
+
+  /* Deslizar sobre la imagen grande pasa a los detalles (y vuelve a la portada) */
+  var inicioX = 0, inicioY = 0, deslizando = false;
+  imgGrande.addEventListener('touchstart', function (e) {
+    if (!e.touches || !e.touches.length) return;
+    inicioX = e.touches[0].clientX;
+    inicioY = e.touches[0].clientY;
+    deslizando = true;
+  }, { passive: true });
+
+  imgGrande.addEventListener('touchend', function (e) {
+    if (!deslizando || !e.changedTouches || !e.changedTouches.length) return;
+    deslizando = false;
+    var dx = e.changedTouches[0].clientX - inicioX;
+    var dy = e.changedTouches[0].clientY - inicioY;
+    if (Math.abs(dx) < 40) return;
+    if (Math.abs(dy) > Math.abs(dx)) return;
+    if (dx < 0) irAFoto(indiceActual + 1);
+    else irAFoto(indiceActual - 1);
+  }, { passive: true });
+
+  function pintarContador() {
+    var c = document.getElementById('zoom-indice');
+    if (!c) return;
+    c.textContent = (indiceActual + 1) + ' / ' + fotos.length;
+    c.hidden = false;
+  }
+
+  pintarContador();
 }
 
 // ===== Navegación de series: menú hamburguesa (mobile-first) =====

@@ -278,12 +278,50 @@ function actualizarBarra() {
 
 /* ---------- Modal del nombre ---------- */
 
+/* Nombre sugerido a partir de los filtros: «Disponible, 2023 a 2026» */
+function nombreSugerido() {
+  var partes = [];
+
+  if (filtrosExp.disponible.length === 1) {
+    partes.push(filtrosExp.disponible[0] === 'true' ? 'Disponible' : 'Vendido');
+  } else if (filtrosExp.disponible.length === 2) {
+    partes.push('Disponible y vendido');
+  }
+
+  if (filtrosExp.ano.length) {
+    var anios = filtrosExp.ano.slice().sort(function (a, b) { return a - b; });
+    partes.push(anios.length === 1 ? anios[0] : anios[0] + ' a ' + anios[anios.length - 1]);
+  }
+
+  if (filtrosExp.tamano.length) {
+    partes.push(filtrosExp.tamano.map(function (v) {
+      return v.charAt(0).toUpperCase() + v.slice(1);
+    }).join(' y '));
+  }
+
+  if (filtrosExp.serie.length === 1) {
+    var s = buscarSerie(filtrosExp.serie[0]);
+    if (s) partes.push(capitalizar(s.tema));
+  } else if (filtrosExp.serie.length > 1) {
+    partes.push(filtrosExp.serie.length + ' series');
+  }
+
+  return partes.join(', ');
+}
+
 function abrirModalNombre() {
   if (!idsSeleccionados().length) { alert('Seleccioná al menos una obra.'); return; }
   prepararOrdenSeries();
   var ov = document.getElementById('modal-nombre');
   ov.classList.add('activo');
   document.getElementById('modal-nombre-estado').hidden = true;
+
+  /* nombre sugerido según los filtros, solo si el campo está vacío */
+  var campo = document.getElementById('campo-nombre');
+  if (campo && !campo.value.trim()) {
+    campo.value = nombreSugerido();
+    revisarNombre(campo.value);
+  }
   setTimeout(function () { document.getElementById('campo-nombre').focus(); }, 50);
 }
 
@@ -716,15 +754,17 @@ function portadaMovil(nombre, total, fecha, retrato) {
 }
 
 /* Índice del documento vertical: una sola columna, ocho obras por hoja */
-var OBRAS_POR_INDICE_MOVIL = 8;
+var OBRAS_POR_INDICE_MOVIL = 16;
 
 function hojaIndiceMovil(obras, chico, paginaDeObra, numero, totalPaginas) {
   var items = obras.map(function (o) {
     var img = chico && chico[o.id];
     return '<li class="indice-m-item">' +
       '<span class="indice-m-mini">' + (img ? '<img src="' + img + '" alt="' + escaparHTML(o.titulo) + '">' : '') + '</span>' +
-      '<span class="indice-m-texto"><span class="indice-m-nombre">' + escaparHTML(o.titulo) + '</span>' +
-        '<span class="indice-m-pagina">' + (paginaDeObra[o.id] || '') + '</span></span>' +
+      '<span class="indice-m-texto">' +
+        '<span class="indice-m-nombre">' + escaparHTML(o.titulo || 'Sin título') + '</span>' +
+        '<span class="indice-m-pagina">' + (paginaDeObra[o.id] || '') + '</span>' +
+      '</span>' +
     '</li>';
   }).join('');
 
@@ -737,6 +777,38 @@ function hojaIndiceMovil(obras, chico, paginaDeObra, numero, totalPaginas) {
     '</section>';
 }
 
+/* Perfil vertical: «Sobre mi obra» y «Trayectoria», en el mismo gris oscuro del índice */
+function hojaPerfilMovil(perfil, numero, totalPaginas) {
+  var p = perfil || {};
+  var statement = p.statement || '';
+  var curriculum = p.curriculum || [];
+
+  var puntos = /\n/.test(String(statement))
+    ? String(statement).split(/\n+/)
+    : (String(statement).match(/[^.]+\.[^.]*|.+$/g) || []);
+  var parrafos = puntos.map(function (x) { return x.trim(); }).filter(Boolean)
+    .map(function (x) { return '<p>' + escaparHTML(x) + '</p>'; }).join('');
+
+  var lis = curriculum.map(function (x) {
+    var m = String(x).match(/^\s*(\d{4}(?:\s*[-–]\s*\d{4})?)\s*[-–:.]?\s*([\s\S]*)$/);
+    var anio = m ? m[1].replace(/\s+/g, '') : '';
+    var texto = m ? m[2] : x;
+    return '<li><span class="tray-anio-m">' + escaparHTML(anio) + '</span>' +
+      '<span class="tray-texto-m">' + escaparHTML(texto) + '</span></li>';
+  }).join('');
+
+  return '<section class="hoja-m perfil-m">' +
+      '<div class="perfil-m-cabecera"><h2 class="perfil-m-titulo">Sobre mi obra.</h2>' +
+        '<span class="perfil-m-cuenta">' + numero + ' / ' + totalPaginas + '</span></div>' +
+      '<div class="perfil-m-obra">' + parrafos + '</div>' +
+    '</section>' +
+    '<section class="hoja-m perfil-m">' +
+      '<div class="perfil-m-cabecera"><h2 class="perfil-m-titulo">Trayectoria.</h2>' +
+        '<span class="perfil-m-cuenta">' + (numero + 1) + ' / ' + totalPaginas + '</span></div>' +
+      '<ul class="perfil-m-trayectoria">' + lis + '</ul>' +
+    '</section>';
+}
+
 function construirDocumentoMovil(nombre, obras, imagenes, opciones) {
   var precios = !!(opciones && opciones.precios);
   var omitir = (opciones && opciones.omitir) || {};
@@ -746,20 +818,23 @@ function construirDocumentoMovil(nombre, obras, imagenes, opciones) {
   var total = obras.length;
 
   /* páginas: portada + índice(s) + una por obra; el índice numera a partir de ahí */
+  var PAGINAS_PERFIL = 2;
   var paginasIndice = Math.max(1, Math.ceil(total / OBRAS_POR_INDICE_MOVIL));
-  var totalPaginas = 1 + paginasIndice + total;
+  var totalPaginas = 1 + PAGINAS_PERFIL + paginasIndice + total;
+  var inicioObras = 1 + PAGINAS_PERFIL + paginasIndice;
 
   var paginaDeObra = {};
-  obras.forEach(function (o, i) { paginaDeObra[o.id] = 1 + paginasIndice + i + 1; });
+  obras.forEach(function (o, i) { paginaDeObra[o.id] = inicioObras + i + 1; });
 
   var hojas = [portadaMovil(nombre, total, fecha, imagenes.retrato)];
+  hojas.push(hojaPerfilMovil(opciones && opciones.perfil, 2, totalPaginas));
   for (var p = 0; p < paginasIndice; p++) {
     hojas.push(hojaIndiceMovil(
       obras.slice(p * OBRAS_POR_INDICE_MOVIL, (p + 1) * OBRAS_POR_INDICE_MOVIL),
-      imagenes.chico, paginaDeObra, p + 2, totalPaginas));
+      imagenes.chico, paginaDeObra, 2 + PAGINAS_PERFIL + p, totalPaginas));
   }
   obras.forEach(function (o, i) {
-    hojas.push(hojaObraMovil(o, imagenes.grande[o.id], 1 + paginasIndice + i + 1, totalPaginas, precios, omitir));
+    hojas.push(hojaObraMovil(o, imagenes.grande[o.id], inicioObras + i + 1, totalPaginas, precios, omitir));
   });
 
   return '<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n' +
@@ -791,20 +866,36 @@ function estilosDocumentoMovil() {
     '  -webkit-print-color-adjust: exact; print-color-adjust: exact; } }',
     '.hoja-m { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
 
+    '.perfil-m { background: #404040; color: #ffffff; padding: 72px 56px; display: flex; flex-direction: column; }',
+    '.perfil-m-cabecera { display: flex; align-items: baseline; justify-content: space-between;',
+    '  border-bottom: 1px solid rgba(255, 255, 255, .6); padding-bottom: 12px; margin-bottom: 34px; }',
+    '.perfil-m-titulo { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }',
+    '.perfil-m-cuenta { font-size: 12px; opacity: .6; letter-spacing: .14em; }',
+    '.perfil-m-obra p { margin: 0 0 22px; font-size: 25px; line-height: 1.72; }',
+    '.perfil-m-trayectoria { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }',
+    '.perfil-m-trayectoria li { display: grid; grid-template-columns: 96px 1fr; gap: 18px;',
+    '  font-size: 17px; line-height: 1.5; }',
+    '.tray-anio-m { font-size: 12px; letter-spacing: .12em; color: #ffffff; padding-top: 4px; }',
+    '.tray-texto-m { color: #e8e8e8; }',
+
     /* índice vertical con miniaturas del tamaño del índice de PC */
     '.indice-m { background: #404040; color: #ffffff; padding: 60px 56px; }',
     '.indice-m-cabecera { display: flex; align-items: baseline; justify-content: space-between;',
     '  border-bottom: 1px solid rgba(255, 255, 255, .6); padding-bottom: 12px; }',
     '.indice-m-titulo { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }',
     '.indice-m-cuenta { font-size: 12px; opacity: .6; letter-spacing: .14em; }',
-    '.indice-m-lista { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 0; }',
-    '.indice-m-item { display: flex; align-items: center; gap: 20px; padding: 7px 0;',
-    '  border-bottom: 1px solid rgba(255, 255, 255, .35); height: 205px; box-sizing: border-box; }',
-    '.indice-m-mini { flex: 0 0 190px; width: 190px; height: 190px; background: #2b2b2b; overflow: hidden; }',
-    '.indice-m-mini img { width: 190px; height: 190px; object-fit: cover; display: block; }',
-    '.indice-m-texto { display: flex; align-items: baseline; justify-content: space-between; flex: 1; min-width: 0; }',
-    '.indice-m-nombre { font-size: 13px; max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-    '.indice-m-pagina { font-size: 12px; min-width: 22px; text-align: right; }',
+    '.indice-m-lista { list-style: none; margin: 26px 0 0; padding: 0; display: grid;',
+    '  grid-template-columns: 1fr 1fr; grid-template-rows: repeat(8, 1fr); grid-auto-flow: column;',
+    '  gap: 0 30px; }',
+    '.indice-m-item { display: flex; align-items: center; gap: 16px; padding: 6px 0;',
+    '  border-bottom: 1px solid rgba(255, 255, 255, .35); height: 200px; box-sizing: border-box; }',
+    '.indice-m-mini { flex: 0 0 150px; width: 150px; height: 150px; background: #2b2b2b; overflow: hidden; }',
+    '.indice-m-mini img { width: 150px; height: 150px; object-fit: cover; display: block; }',
+    '.indice-m-texto { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;',
+    '  flex: 1; min-width: 0; }',
+    '.indice-m-nombre { font-size: 14px; line-height: 1.35; flex: 1; min-width: 0; overflow: hidden;',
+    '  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }',
+    '.indice-m-pagina { font-size: 13px; flex: 0 0 auto; opacity: .75; }',
 
     '.hoja-m { width: 1080px; height: 1920px; margin: 0 auto; background: #fff; position: relative;',
     '  overflow: hidden; display: flex; flex-direction: column; page-break-after: always; }',

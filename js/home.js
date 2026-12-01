@@ -109,6 +109,12 @@ function renderizarSeriesColapsablesConFiltros(obras) {
 
   contenedor.innerHTML = '';
 
+  /* En móvil la galería va corrida, sin divisiones por serie */
+  if (window.matchMedia('(max-width: 899px)').matches) {
+    renderizarGaleriaMovil(obras, contenedor);
+    return;
+  }
+
   var series = obras.length > 0 ? seriesOrdenadas(cacheSeries, obras) : [];
 
   series.forEach(function (serie) {
@@ -163,6 +169,92 @@ function renderizarSeriesColapsablesConFiltros(obras) {
     seccionSin.appendChild(gridSin);
     contenedor.appendChild(seccionSin);
   }
+}
+
+
+/* Galería móvil: todas las obras corridas, doce a la vista y un botón para abrir el resto */
+function renderizarGaleriaMovil(obras, contenedor) {
+  var VISIBLES = 12;
+
+  var seccion = document.createElement('section');
+  seccion.className = 'serie-section galeria-movil';
+
+  var grid = document.createElement('div');
+  grid.className = 'grid galeria-movil-grid';
+
+  var restantes = document.createElement('div');
+  restantes.className = 'galeria-movil-resto';
+  restantes.hidden = true;
+
+  obras.forEach(function (o, i) {
+    o._nuevo = (cacheNuevasIds.indexOf(o.id) !== -1);
+    var t = crearTarjetaObra(o, false, false);
+    (i < VISIBLES ? grid : restantes).appendChild(t);
+  });
+
+  seccion.appendChild(grid);
+
+  if (restantes.children.length) {
+    seccion.appendChild(restantes);
+
+    var barra = document.createElement('button');
+    barra.type = 'button';
+    barra.className = 'ver-galeria-completa';
+    barra.innerHTML = '<span>Ver galería completa</span><span class="ver-galeria-flecha">⌄</span>';
+    barra.addEventListener('click', function () {
+      restantes.hidden = false;
+      barra.remove();
+    });
+    seccion.appendChild(barra);
+  }
+
+  contenedor.appendChild(seccion);
+  contenedor.appendChild(seccionEstudiosMovil());
+}
+
+/* Debajo de la galería, en móvil: estudios y bocetos */
+function seccionEstudiosMovil() {
+  var sec = document.createElement('section');
+  sec.className = 'serie-section estudios-home';
+
+  var estudios = (cacheObras || []).filter(function (o) {
+    return typeof esEstudioOBoceto === 'function' && esEstudioOBoceto(o);
+  }).slice(0, 6);
+
+  var header = document.createElement('div');
+  header.className = 'series-header';
+  header.innerHTML = '<h2 class="series-title">Estudios y bocetos</h2>';
+  sec.appendChild(header);
+
+  if (!estudios.length) {
+    var vacio = document.createElement('p');
+    vacio.className = 'mensaje-vacio';
+    vacio.textContent = 'Todavía no hay estudios ni bocetos.';
+    sec.appendChild(vacio);
+    sec.hidden = true;
+    return sec;
+  }
+
+  var grid = document.createElement('div');
+  grid.className = 'grid estudios-home-grid';
+  estudios.forEach(function (o) {
+    var a = document.createElement('a');
+    a.className = 'estudio-mini';
+    a.href = 'estudios.html';
+    a.innerHTML = '<img src="' + escaparHTML(o.imagenMedium || o.imagen || '') + '" alt="' +
+      escaparHTML(o.titulo || '') + '" loading="lazy" decoding="async">' +
+      '<span>' + escaparHTML(o.titulo || 'Sin título') + '</span>';
+    grid.appendChild(a);
+  });
+  sec.appendChild(grid);
+
+  var mas = document.createElement('a');
+  mas.className = 'ver-galeria-completa';
+  mas.href = 'estudios.html';
+  mas.innerHTML = '<span>Ver estudios y bocetos</span><span class="ver-galeria-flecha">›</span>';
+  sec.appendChild(mas);
+
+  return sec;
 }
 
 function renderizarSeriesColapsables(obras) {
