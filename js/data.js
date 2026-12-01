@@ -5,8 +5,9 @@ var IDIOMA='es';
 var cacheObras=[];
 var cacheSeries=[];var MOSTRAR_ARCHIVADAS=false;
 function t(k){var tx=TEXTOS[IDIOMA];return tx?tx[k]||k:k;}
-async function cargarIdioma(){try{var r=await fetch(API_URL+'/config/idioma');if(r.ok){var d=await r.json();if(d.valor)IDIOMA=d.valor;}}catch(e){console.warn('API idioma:',e.message);}}
-async function guardarIdiomaAPI(i){try{await fetch(API_URL+'/config/idioma',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:i})});}catch(e){console.warn('Save idioma:',e.message);}}
+/* Siempre se entra en español: el inglés es opcional y solo dura la pestaña */
+async function cargarIdioma(){try{var g=sessionStorage.getItem('idiomaSitio');IDIOMA=(g==='en')?'en':'es';}catch(e){IDIOMA='es';}}
+async function guardarIdiomaAPI(i){try{sessionStorage.setItem('idiomaSitio', i==='en'?'en':'es');}catch(e){}}
 function invalidarCache(){cacheObras=[];cacheSeries=[];}function setMostrarArchivadas(v){MOSTRAR_ARCHIVADAS=v;}
 async function obtenerObras(f){if(cacheObras.length&&!f)return cacheObras;try{var u=API_URL+'/obras';if(MOSTRAR_ARCHIVADAS)u+='?archivadas=true';var r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);cacheObras=await r.json();return cacheObras;}catch(e){console.warn('API obras:',e.message);return cacheObras;}}
 async function obtenerObra(id){try{var r=await fetch(API_URL+'/obras/'+id);if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();}catch(e){console.warn('API obra:',e.message);return null;}}

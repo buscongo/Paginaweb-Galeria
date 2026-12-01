@@ -162,6 +162,36 @@
       n.textContent = clave ? (SERIES[clave].charAt(0).toUpperCase() + SERIES[clave].slice(1)) : txt;
     });
 
+    /* --- barra de búsqueda --- */
+    var buscador = document.getElementById('filtro-buscar');
+    if (buscador) {
+      if (!buscador.dataset.placeholderEs) buscador.dataset.placeholderEs = buscador.placeholder;
+      buscador.placeholder = (lang === 'en') ? 'Work title…' : buscador.dataset.placeholderEs;
+    }
+
+    /* --- títulos de las obras (tarjetas, modal y ficha) --- */
+    var OBRAS = (window.TRADUCCIONES || {}).obras || {};
+    var ES_A_EN = {};
+    var EN_A_ES = {};
+    var lista = (window.cacheObras && window.cacheObras.length) ? window.cacheObras : [];
+    lista.forEach(function (o) {
+      if (o && o.titulo && OBRAS[o.id]) {
+        ES_A_EN[o.titulo.trim()] = OBRAS[o.id];
+        EN_A_ES[OBRAS[o.id].trim()] = o.titulo;
+      }
+    });
+
+    document.querySelectorAll('.tarjeta-info h3, .modal-info-grid dd, #pintura-titulo-detalle, #pintura-titulo').forEach(function (n) {
+      guardar(n);
+      var actual = n.textContent.trim();
+      if (lang === 'en') {
+        if (ES_A_EN[actual]) n.textContent = ES_A_EN[actual];
+      } else {
+        if (EN_A_ES[actual]) n.textContent = EN_A_ES[actual];
+        else restaurar(n);
+      }
+    });
+
     /* --- botones generados por JS --- */
     document.querySelectorAll('.ver-galeria-completa span:first-child').forEach(function (s) {
       ponerSimple(s, F.verGaleria);
