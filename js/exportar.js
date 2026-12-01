@@ -24,7 +24,7 @@ async function iniciarExportar() {
   try { await aplicarIdioma(); } catch (e) { /* silencioso */ }
 
   await obtenerSeries(true);
-  obrasExp = (await obtenerObras(true)).filter(function (o) { return !esObraEnProceso(o); });
+  obrasExp = (await obtenerObras(true)).filter(esObraDeGaleria);
   obrasExp = obrasExp.filter(function (o) { return !o.archivado; });
 
   poblarFiltrosExportar();
@@ -198,7 +198,7 @@ function renderExportar() {
       (marcadas > 0 && marcadas < lista.length ? ' data-parcial="1"' : '') + '>' +
       '<span>Serie: ' + escaparHTML(capitalizar(tema)) + ' <span class="serie-cuenta">(' + lista.length + ')</span></span>' +
       '</label>';
-    html += '<div class="fila-wrap"><div class="fila-carousel">';
+    html += '<div class="serie-grilla serie-grilla-sel">';
 
     lista.forEach(function (o) {
       var marcada = !!seleccion[o.id];
@@ -214,9 +214,6 @@ function renderExportar() {
         '</article>';
     });
 
-    html += '</div>';
-    html += '<button type="button" class="fila-nav fila-nav-izq" aria-label="Desplazar a la izquierda">‹</button>';
-    html += '<button type="button" class="fila-nav fila-nav-der" aria-label="Desplazar a la derecha">›</button>';
     html += '</div></div>';
   });
 
@@ -235,26 +232,6 @@ function renderExportar() {
     card.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); }
     });
-  });
-
-  cont.querySelectorAll('.fila-wrap').forEach(function (wrap) {
-    var car = wrap.querySelector('.fila-carousel');
-    var izq = wrap.querySelector('.fila-nav-izq');
-    var der = wrap.querySelector('.fila-nav-der');
-    if (!car || !izq || !der) return;
-    function sinc() {
-      var max = car.scrollWidth - car.clientWidth;
-      izq.classList.toggle('oculta', car.scrollLeft <= 2);
-      der.classList.toggle('oculta', car.scrollLeft >= max - 2);
-    }
-    izq.addEventListener('click', function () {
-      car.scrollBy({ left: -Math.max(200, car.clientWidth * 0.8), behavior: 'smooth' });
-    });
-    der.addEventListener('click', function () {
-      car.scrollBy({ left: Math.max(200, car.clientWidth * 0.8), behavior: 'smooth' });
-    });
-    car.addEventListener('scroll', sinc);
-    setTimeout(sinc, 0);
   });
 
   actualizarBarra();

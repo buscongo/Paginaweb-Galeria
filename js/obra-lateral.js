@@ -105,7 +105,8 @@ function actualizarVisibilidadLateral() {
   var movil = window.matchMedia('(max-width: 899px)').matches;
   var nuevas = caja.querySelectorAll('#obra-lateral-lista .tarjeta-obra').length;
   var proceso = document.querySelectorAll('#obra-proceso-lista .tarjeta-obra').length;
-  var visible = nuevas > 0 || (!movil && proceso > 0);
+  var estudios = document.querySelectorAll('#obra-estudios-lista .tarjeta-obra').length;
+  var visible = nuevas > 0 || (!movil && (proceso > 0 || estudios > 0));
   caja.hidden = !visible;
   if (cuerpo) cuerpo.classList.toggle('sin-lateral', !visible);
 }
@@ -166,6 +167,34 @@ function pintarProceso(obras) {
   actualizarVisibilidadLateral();
 }
 
+/* Estudios y bocetos: hasta tres, debajo de las obras en proceso */
+function pintarEstudios(obras) {
+  var bloque = document.getElementById('bloque-estudios');
+  var lista = document.getElementById('obra-estudios-lista');
+  if (!bloque || !lista) return;
+
+  var estudios = (obras || []).filter(esEstudioOBoceto).sort(function (a, b) {
+    return String(b.fechaRegistro || '').localeCompare(String(a.fechaRegistro || ''));
+  }).slice(0, 3);
+
+  if (!estudios.length) { bloque.hidden = true; lista.innerHTML = ''; return; }
+
+  lista.innerHTML = estudios.map(function (o) {
+    var img = (o.imagenMedium || o.imagen)
+      ? '<img class="tarjeta-imagen" src="' + escaparHTML(o.imagenMedium || o.imagen) + '" alt="' +
+        escaparHTML(o.titulo || 'Estudio') + '" loading="lazy" decoding="async">'
+      : '<div class="tarjeta-imagen sin-imagen">' + t('sinImagen') + '</div>';
+    return '<a class="tarjeta-obra lateral-tarjeta" href="estudios.html">' +
+      img +
+      '<div class="tarjeta-info"><h3>' + escaparHTML(o.titulo || 'Sin título') + '</h3>' +
+      '<div class="tarjeta-meta"><span class="serie-nombre">' +
+        (o.tipo === 'boceto' ? 'Boceto' : 'Estudio') + '</span></div></div>' +
+    '</a>';
+  }).join('');
+
+  bloque.hidden = false;
+}
+
 /* En móvil el bloque viaja al final del contenido, antes del pie */
 function ubicarBloqueProceso() {
   var bloque = document.getElementById('bloque-proceso');
@@ -174,11 +203,16 @@ function ubicarBloqueProceso() {
   var pie = document.querySelector('.pie-pagina');
   var lista = document.getElementById('obra-lateral-lista');
 
+  var estudios = document.getElementById('bloque-estudios');
+
   if (movil) {
     if (pie && pie.parentNode && bloque.compareDocumentPosition(pie) & Node.DOCUMENT_POSITION_FOLLOWING) return;
     if (pie && pie.parentNode) pie.parentNode.insertBefore(bloque, pie);
+    /* estudios queda penúltima: justo antes de las obras en proceso */
+    if (estudios && bloque.parentNode) bloque.parentNode.insertBefore(estudios, bloque);
   } else if (lista && lista.parentNode && bloque.parentNode !== lista.parentNode) {
     lista.parentNode.appendChild(bloque);
+    if (estudios) lista.parentNode.appendChild(estudios);
   }
   actualizarVisibilidadLateral();
 }
@@ -187,6 +221,7 @@ async function iniciarObraLateral() {
   var obras = await obtenerObras();
   pintarLateral(obrasRecientes(obras.filter(function (o) { return !esObraEnProceso(o); })));
   pintarProceso(obras);
+  pintarEstudios(obras);
   ubicarBloqueProceso();
   window.addEventListener('resize', ubicarBloqueProceso);
   vigilarScrollNav();

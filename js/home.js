@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   aplicarTextosI18n();
 
   await obtenerSeries();
-  cacheObras = (await obtenerObras()).filter(function (o) { return !esObraEnProceso(o); });
+  cacheObras = (await obtenerObras()).filter(esObraDeGaleria);
   cachearNuevas(cacheObras);
 
   document.body.classList.add('ver-todo-activo');
@@ -237,7 +237,7 @@ function inicializarFiltrosHome() {
   if (typeof poblarSelectTamano === 'function') poblarSelectTamano(sT);
 
   async function repintar() {
-    var obras = (await obtenerObras()).filter(function (o) { return !esObraEnProceso(o); });
+    var obras = (await obtenerObras()).filter(esObraDeGaleria);
     cacheObras = obras;
     cachearNuevas(obras);
     renderizarObras(obras);

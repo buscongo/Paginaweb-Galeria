@@ -3086,3 +3086,48 @@ body.con-barra-exportar { padding-bottom: 84px; }
 @media (max-width: 899px) {
   .proceso-galeria { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ==== Estudios y bocetos ==== */
+.estudio-ficha {
+  margin: 0;
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+}
+
+.estudio-ficha img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.estudio-ficha figcaption { padding: 0.7rem 0.75rem 0.85rem; }
+
+.estudio-ficha h2 {
+  margin: 0 0 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.estudio-datos,
+.estudio-descripcion {
+  margin: 0 0 0.3rem;
+  font-size: 0.6rem;
+  line-height: 1.6;
+  color: #cfcfcf;
+}
+
+.estudio-descripcion { color: #e2e2e2; }
+
+.estudio-tipo {
+  margin: 0;
+  font-size: 0.52rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9a9a9a;
+}
+
+/* la rejilla de selección de la exportación, sin carrusel */
+.serie-grilla-sel .tarjeta-sel { width: auto; max-width: none; }
