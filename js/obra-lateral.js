@@ -18,12 +18,10 @@ function fechaMilisegundos(valor) {
   return NaN;
 }
 
-/* Devuelve [{ obra, fecha }] con las obras SUBIDAS en el último mes, la más
-   reciente primero. Las obras actualizadas no entran en la barra: se marcan
-   con la esquina «Actualizado» en su tarjeta. Al cumplir el mes salen solas. */
-function obrasRecientes(obras, ahora) {
-  var hoy = ahora ? new Date(ahora) : new Date();
-  var limite = hoy.getTime() - DIAS_MES * 24 * 60 * 60 * 1000;
+/* Devuelve [{ obra, fecha }] con las obras SUBIDAS, la más reciente primero.
+   Solo cuenta la fecha de subida: editar una obra no la vuelve «nueva».
+   Sin ventana de tiempo: quien la use toma las primeras de la lista. */
+function obrasRecientes(obras) {
   var lista = [];
 
   (obras || []).forEach(function (o) {
@@ -31,7 +29,7 @@ function obrasRecientes(obras, ahora) {
     /* los estudios y bocetos tienen su propia sección, no son obra nueva */
     if (o.tipo === 'estudio' || o.tipo === 'boceto') return;
     var subida = fechaMilisegundos(o.fechaRegistro);
-    if (isNaN(subida) || subida < limite) return;
+    if (isNaN(subida)) return;
     lista.push({ obra: o, fecha: subida });
   });
 

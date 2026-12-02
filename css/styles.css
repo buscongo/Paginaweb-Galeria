@@ -3577,16 +3577,42 @@ body.con-barra-exportar { padding-bottom: 84px; }
   .form-acciones-archivo .btn { flex: 1 1 auto; }
 }
 
-/* ==== Admin: acciones en dos columnas, botones a media altura ==== */
+/* ==== Admin: acciones a media altura, texto a la izquierda y grupo derecho ==== */
 .admin-acciones {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.7rem;
-  align-items: start;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
 }
 
-.admin-acciones-izq { display: grid; gap: 0.7rem; }
-.admin-acciones-der { display: grid; gap: 0.7rem; justify-items: stretch; }
+.admin-acciones-izq {
+  display: grid;
+  flex: 1 1 380px;
+  max-width: 560px;
+}
+
+/* división delgada entre botones */
+.admin-acciones-izq .btn-admin {
+  justify-content: flex-start;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.admin-acciones-izq .btn-admin:last-child { border-bottom: none; }
+
+.admin-acciones-der {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: end;
+  margin-left: auto;
+}
+
+.admin-acciones-der .btn-admin {
+  width: auto;
+  min-width: 190px;
+  padding: 0.55rem 1.1rem;
+}
 
 .admin-acciones .btn-admin { flex: 0 0 auto; }
 
@@ -3599,13 +3625,37 @@ body.con-barra-exportar { padding-bottom: 84px; }
 }
 
 @media (max-width: 700px) {
-  .admin-acciones { grid-template-columns: 1fr; }
+  .admin-acciones { flex-direction: column; }
+  .admin-acciones-der { justify-items: stretch; width: 100%; }
+  .admin-acciones-der .btn-admin { width: 100%; }
   .admin-acciones .btn-chico { justify-self: stretch; }
 }
 
+/* Paneles que se abren dentro del admin */
+.panel-admin-iframe {
+  margin-top: 0.7rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.7rem;
+}
+
+.panel-admin-iframe iframe {
+  display: block;
+  width: 100%;
+  min-height: 420px;
+  border: 0;
+  background: transparent;
+}
+
 /* En exportar, la marca solo aparece en las obras ya seleccionadas */
-.tarjeta-sel .sel-check { color: transparent; }
-.tarjeta-sel.marcada .sel-check { color: #151515; }
+/* el recuadro siempre se ve; la marca solo cuando la obra está elegida */
+.tarjeta-sel .sel-check {
+  color: transparent !important;
+  font-size: 0 !important;
+}
+.tarjeta-sel.marcada .sel-check {
+  color: #151515 !important;
+  font-size: 15px !important;
+}
 .tarjeta-sel.marcada .sel-check,
 .tarjeta-sel:hover .sel-check { opacity: 1; }
 

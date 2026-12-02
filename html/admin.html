@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="tituloAdmin">Admin — Andrés Ramírez Ortíz</title>
   <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261202a">
+  <link rel="stylesheet" href="../css/styles.css?v=20261202b">
 </head>
 <body>
   <!-- Navegación por series (igual que la home) -->
@@ -26,15 +26,13 @@
     <!-- Entrada: dos acciones -->
     <div class="admin-acciones">
       <div class="admin-acciones-izq">
-        <button type="button" id="btn-editar" class="btn-admin" aria-expanded="false" aria-controls="panel-editar">
-          Editar
-        </button>
-        <a href="subir.html" class="btn-admin">Subir obra</a>
-        <a href="subir.html?tipo=estudio" class="btn-admin">Subir estudio / boceto</a>
+        <button type="button" id="btn-editar" class="btn-admin" aria-expanded="false" aria-controls="panel-editar">Editar</button>
+        <button type="button" id="btn-subir-obra" class="btn-admin" aria-expanded="false" aria-controls="panel-subir">Subir obra</button>
+        <button type="button" id="btn-subir-estudio" class="btn-admin" aria-expanded="false" aria-controls="panel-subir">Subir estudio / boceto</button>
       </div>
       <div class="admin-acciones-der">
-        <a href="exportar.html" class="btn-admin">Exportar PDF</a>
-        <a href="solicitudes.html" class="btn-admin btn-solicitudes btn-chico">Solicitudes<span class="badge-solicitudes" id="badge-solicitudes" hidden>0</span></a>
+        <button type="button" id="btn-exportar" class="btn-admin" aria-expanded="false" aria-controls="panel-exportar">Exportar PDF</button>
+        <button type="button" id="btn-solicitudes" class="btn-admin btn-solicitudes btn-chico" aria-expanded="false" aria-controls="panel-solicitudes">Solicitudes<span class="badge-solicitudes" id="badge-solicitudes" hidden>0</span></button>
       </div>
     </div>
 
@@ -60,11 +58,26 @@
 
       <div id="obras-por-serie"></div>
     </section>
+
+    <!-- Subir obra / estudio / boceto, dentro del admin -->
+    <section id="panel-subir" class="panel-admin-iframe" hidden>
+      <iframe id="marco-subir" title="Subir" loading="lazy"></iframe>
+    </section>
+
+    <!-- Exportar PDF, dentro del admin -->
+    <section id="panel-exportar" class="panel-admin-iframe" hidden>
+      <iframe id="marco-exportar" title="Exportar PDF" loading="lazy"></iframe>
+    </section>
+
+    <!-- Solicitudes, dentro del admin -->
+    <section id="panel-solicitudes" class="panel-admin-iframe" hidden>
+      <iframe id="marco-solicitudes" title="Solicitudes" loading="lazy"></iframe>
+    </section>
   </main>
 
-  <script src="../js/data.js?v=20261202a"></script>
-  <script src="../js/admin-gate.js?v=20261202a"></script>
-  <script src="../js/admin.js?v=20261202a"></script>
-  <script src="../js/mantener-mediums.js?v=20261202a"></script>
+  <script src="../js/data.js?v=20261202b"></script>
+  <script src="../js/admin-gate.js?v=20261202b"></script>
+  <script src="../js/admin.js?v=20261202b"></script>
+  <script src="../js/mantener-mediums.js?v=20261202b"></script>
 </body>
 </html>

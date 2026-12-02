@@ -126,7 +126,7 @@ check('la subida acepta thumb, medium y hd', /\['thumb', 'medium', 'hd'\]/.test(
 check('las escrituras exigen sesión de admin', /app\.post\('\/api\/obras', requiereAdmin/.test(servidor));
 check('las escrituras de series exigen sesión', /app\.post\('\/api\/series', requiereAdmin/.test(servidor));
 
-check('admin.html tiene los dos botones', /id="btn-editar"/.test(leer('html/admin.html')) && /href="subir.html"/.test(leer('html/admin.html')));
+check('admin.html tiene los botones de editar y subir', /id="btn-editar"/.test(leer('html/admin.html')) && /id="btn-subir-obra"/.test(leer('html/admin.html')));
 check('existe el retrato de la home (3 tamaños)',
   existe('img/retrato_andres_thumb.jpg') && existe('img/retrato_andres_medium.jpg') && existe('img/retrato_andres_hd.jpg'));
 check('el hero deja solo el nombre y el statement; la trayectoria pasa al pie',
@@ -213,7 +213,7 @@ check('estudios y bocetos tienen sección propia y formulario corto de una image
   /FormEstudio/.test(leer('js/estudio-form.js')) &&
   /id="input-estudio"/.test(leer('js/estudio-form.js')) &&
   /tipo === 'obra'/.test(leer('js/subir.js')) &&
-  /subir.html\?tipo=estudio/.test(leer('html/admin.html')));
+  /btn-subir-estudio/.test(leer('html/admin.html')));
 
 check('el sidebar suma el bloque de estudios y bocetos',
   /id="bloque-estudios"/.test(leer('html/index.html')) &&
@@ -267,9 +267,18 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('obra nueva muestra solo las tres subidas más recientes',
+  /slice\(0, 3\)/.test(leer('js/nuevo.js')) &&
+  /fechaRegistro = estado\.obra\.fechaRegistro \|\| ''/.test(leer('js/obra-form.js')));
+
+check('subir, exportar y solicitudes se abren dentro del admin',
+  /panel-admin-iframe/.test(leer('html/admin.html')) &&
+  /function abrirPanel/.test(leer('js/admin.js')) &&
+  /marco-exportar/.test(leer('html/admin.html')));
+
 check('el admin abre sin cargar la galería y la carga al pulsar Editar',
   /async function cargarGaleriaAdmin/.test(leer('js/admin.js')) &&
-  /if \(!datosAdminListos\)/.test(leer('js/admin.js')));
+  /if \(abrir && !datosAdminListos\)/.test(leer('js/admin.js')));
 
 check('el admin tiene las acciones en dos columnas y Solicitudes pequeño',
   /admin-acciones-izq/.test(leer('html/admin.html')) &&
@@ -278,7 +287,8 @@ check('el admin tiene las acciones en dos columnas y Solicitudes pequeño',
   /\.admin-acciones-izq/.test(leer('css/styles.css')));
 
 check('en exportar la marca solo aparece en las obras seleccionadas',
-  /\.tarjeta-sel \.sel-check \{ color: transparent/.test(leer('css/styles.css')));
+  /color: transparent !important/.test(leer('css/styles.css')) &&
+  /font-size: 0 !important/.test(leer('css/styles.css')));
 
 check('archivar y regresar van aparte, a la derecha del formulario',
   /form-acciones-archivo/.test(leer('js/obra-form.js')) &&
@@ -430,8 +440,9 @@ check('la columna central incluye el bloque de perfil',
   /\.home-perfil \{[\s\S]{0,400}max-width: calc\(72rem/.test(leer('css/styles.css').replace(/\r/g, '')));
 check('el servidor sella fechaModificacion al guardar',
   /obra\.fechaModificacion = ahora\.toISOString\(\)/.test(servidor) && /fechaModificacion: new Date\(\)\.toISOString\(\)/.test(servidor));
-check('el admin tiene el tercer botón de exportar',
-  /href="exportar\.html"/.test(leer('html/admin.html')) && /Exportar PDF/.test(leer('html/admin.html')));
+check('el admin tiene el botón de exportar y lo abre en la misma página',
+  /id="btn-exportar"/.test(leer('html/admin.html')) && /Exportar PDF/.test(leer('html/admin.html')) &&
+  /panel-exportar/.test(leer('html/admin.html')));
 check('la página de exportación existe y carga sus scripts',
   /id="obras-por-serie"/.test(leer('html/exportar.html')) && /js\/exportar\.js/.test(leer('html/exportar.html')));
 check('exportar genera hojas de 1920×1080 con botón de PDF',
