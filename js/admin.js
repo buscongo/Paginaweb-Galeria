@@ -85,14 +85,26 @@ function ajustarMarco(marco) {
   } catch (e) { /* otro origen */ }
 }
 
+/* El marco nunca pasa del alto de la pantalla: así la barra fija del
+   documento (contador + Exportar) y sus diálogos quedan siempre a la vista. */
 function medirMarco(marco) {
   try {
     var d = marco.contentDocument;
     if (!d || !d.body) return;
     var alto = Math.max(d.body.scrollHeight, d.documentElement.scrollHeight);
-    if (alto > 200) marco.style.height = (alto + 24) + 'px';
+    var tope = Math.max(420, window.innerHeight - 240);
+    marco.style.height = Math.min(alto + 24, tope) + 'px';
   } catch (e) {}
 }
+
+window.addEventListener('resize', function () {
+  Object.keys(PANELES).forEach(function (k) {
+    var cfg = PANELES[k];
+    if (!cfg.marco) return;
+    var m = document.getElementById(cfg.marco);
+    if (m && m.getAttribute('data-src')) medirMarco(m);
+  });
+});
 
 function abrirPanel(nombre, src, boton) {
   var esEditar = nombre === 'editar';
