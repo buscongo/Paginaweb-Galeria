@@ -267,6 +267,15 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('en editar, archivar y cancelar van a la izquierda y guardar en verde a la derecha',
+  /btn-classList|btn\.classList\.add\('btn-guardar-der', 'btn-exito'\)/.test(leer('js/obra-form.js')) &&
+  /\.btn-exito[,\s]/.test(leer('css/styles.css')) &&
+  /\.form-acciones \.btn-archivar,/.test(leer('css/styles.css')));
+
+check('los nombres de serie se muestran con mayúscula inicial',
+  /escaparHTML\(capitalizar\(s\.tema\)\)/.test(leer('js/obra-form.js')) &&
+  /capitalizarSerie\(s\.tema\)/.test(leer('js/pintura.js')));
+
 check('el thumbnail de la tarjeta no cambia la imagen principal',
   /obra\.thumbTarjeta = elegida > 0/.test(leer('js/obra-form.js')) &&
   !/fotos\.unshift\(primera\)/.test(leer('js/obra-form.js')) &&

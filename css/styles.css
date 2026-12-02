@@ -3563,13 +3563,35 @@ body.con-barra-exportar { padding-bottom: 84px; }
 }
 .btn-regresar:hover { background: #38704a; }
 
-/* Archivar / Regresar a serie, separados a la derecha del formulario */
+/* Archivar, Regresar a serie y Cancelar: a la izquierda y en tamaño pequeño */
 .form-acciones-archivo {
   display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
-  margin-left: auto;
-  padding-left: 1.4rem;
+  margin-right: auto;
+  padding-left: 0;
 }
+
+.form-acciones .btn-archivar,
+.form-acciones .btn-regresar,
+.form-acciones .btn-accion-chica {
+  font-size: 0.72rem;
+  padding: 0.34rem 0.75rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+/* Guardar cambios: solo, al extremo derecho y en verde */
+.btn-guardar-der { margin-left: auto; }
+
+.btn-exito,
+.btn-exito:hover {
+  background: #2f7d32;
+  border-color: #2f7d32;
+  color: #ffffff;
+}
+
+.btn-exito:hover { background: #37923b; border-color: #37923b; }
 
 @media (max-width: 899px) {
   .form-acciones-archivo {

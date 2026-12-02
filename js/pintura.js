@@ -18,6 +18,11 @@ document.addEventListener('DOMContentLoaded', async function () {
 });
 
 /* El HD no se publica: su versión pública es el medium del mismo nombre */
+function capitalizarSerie(txt) {
+  var v = String(txt == null ? '' : txt);
+  return v ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+}
+
 function versionMedium(ruta) {
   return String(ruta || '').replace(/_hd\.(jpe?g|png|webp)$/i, '_medium.$1');
 }
@@ -43,7 +48,7 @@ function renderizarDetalle(o) {
 
   // Serie
   var s = buscarSerie(o.serieId);
-  var ns = s ? s.tema : t('sinSerie');
+  var ns = s ? capitalizarSerie(s.tema) : t('sinSerie');
 
   // Precio: el botón abre una ventana para solicitar el precio por correo.
   var btnPrecio = document.getElementById('btn-ver-precio');
