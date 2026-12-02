@@ -107,6 +107,11 @@ var FormObra = (function () {
     if (!isNaN(valor) && valor >= 0 && valor < total) sel.value = String(valor);
     caja.hidden = false;
   }
+  function capitalizar(txt) {
+    var t = String(txt == null ? '' : txt);
+    return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  }
+
   function campo(nombre) { return document.querySelector('#form-obra [name="' + nombre + '"]'); }
 
   function setEstado(txt) {
@@ -125,7 +130,7 @@ var FormObra = (function () {
     await obtenerSeries(true);
     var select = campo('serieId');
     select.innerHTML = cacheSeries.map(function (s) {
-      return '<option value="' + s.id + '">' + escaparHTML(s.tema) + '</option>';
+      return '<option value="' + s.id + '">' + escaparHTML(capitalizar(s.tema)) + '</option>';
     }).join('');
 
     if (estado.obra) {
@@ -220,7 +225,7 @@ var FormObra = (function () {
       archivar.textContent = 'Archivar obra';
       archivar.addEventListener('click', archivarObra);
 
-      /* Los botones de archivo viven aparte, al costado derecho */
+      /* Archivar y Cancelar a la izquierda, pequeños; Guardar a la derecha */
       var grupo = document.createElement('span');
       grupo.className = 'form-acciones-archivo';
       grupo.appendChild(archivar);
@@ -235,7 +240,18 @@ var FormObra = (function () {
         grupo.appendChild(regresar);
       }
 
-      document.querySelector('.form-acciones').insertBefore(grupo, document.getElementById('form-estado'));
+      var acciones = document.querySelector('.form-acciones');
+      var cancelar = acciones.querySelector('a.btn-cancelar');
+      if (cancelar) {
+        cancelar.classList.add('btn-accion-chica');
+        grupo.appendChild(cancelar);
+      }
+      acciones.insertBefore(grupo, acciones.firstChild);
+
+      /* Guardar cambios queda solo, al extremo derecho y en verde */
+      btn.classList.add('btn-guardar-der', 'btn-exito');
+      var estadoTxt = document.getElementById('form-estado');
+      if (estadoTxt) acciones.appendChild(estadoTxt);
     }
   }
 
@@ -496,7 +512,7 @@ var FormObra = (function () {
     invalidarCache();
     await obtenerSeries(true);
     select.innerHTML = cacheSeries.map(function (s) {
-      return '<option value="' + s.id + '">' + escaparHTML(s.tema) + '</option>';
+      return '<option value="' + s.id + '">' + escaparHTML(capitalizar(s.tema)) + '</option>';
     }).join('');
     select.value = serie.id;
     document.getElementById('mini-serie').hidden = true;
