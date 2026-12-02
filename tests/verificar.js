@@ -267,6 +267,14 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('archivar y regresar van aparte, a la derecha del formulario',
+  /form-acciones-archivo/.test(leer('js/obra-form.js')) &&
+  /margin-left: auto/.test(leer('css/styles.css')));
+
+check('el selector de thumbnail aparece en subir y en editar',
+  /sel-portada/.test(leer('js/obra-form.js')) &&
+  /caja\.hidden = total === 0/.test(leer('js/obra-form.js')));
+
 check('una obra archivada se puede regresar a su serie',
   /Regresar a serie/.test(leer('js/obra-form.js')) &&
   /desarchivarObraAPI/.test(leer('js/data.js')) &&

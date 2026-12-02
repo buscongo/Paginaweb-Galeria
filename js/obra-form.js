@@ -86,15 +86,10 @@ var FormObra = (function () {
     if (!caja || !sel) return;
     var aviso = document.getElementById('sel-portada-aviso');
     var total = (estado.portada ? 1 : 0) + estado.detalles.length;
-    if (total < 2) {
-      if (aviso) aviso.hidden = total !== 1;
-      sel.hidden = total < 2;
-      sel.innerHTML = '';
-      caja.hidden = total === 0;
-      return;
-    }
-    if (aviso) aviso.hidden = true;
-    sel.hidden = false;
+    caja.hidden = total === 0;
+    if (aviso) aviso.hidden = total !== 1;
+    sel.hidden = total === 0;
+    if (total === 0) { sel.innerHTML = ''; return; }
 
     var previo = sel.value;
     var opciones = [];
@@ -218,7 +213,11 @@ var FormObra = (function () {
       archivar.className = 'btn btn-archivar';
       archivar.textContent = 'Archivar obra';
       archivar.addEventListener('click', archivarObra);
-      document.querySelector('.form-acciones').insertBefore(archivar, document.getElementById('form-estado'));
+
+      /* Los botones de archivo viven aparte, al costado derecho */
+      var grupo = document.createElement('span');
+      grupo.className = 'form-acciones-archivo';
+      grupo.appendChild(archivar);
 
       /* Solo para obras archivadas: las devuelve a su serie */
       if (estado.obra && estado.obra.archivado) {
@@ -227,8 +226,10 @@ var FormObra = (function () {
         regresar.className = 'btn btn-regresar';
         regresar.textContent = 'Regresar a serie';
         regresar.addEventListener('click', regresarASerie);
-        document.querySelector('.form-acciones').insertBefore(regresar, document.getElementById('form-estado'));
+        grupo.appendChild(regresar);
       }
+
+      document.querySelector('.form-acciones').insertBefore(grupo, document.getElementById('form-estado'));
     }
   }
 

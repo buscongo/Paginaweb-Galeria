@@ -3558,3 +3558,21 @@ body.con-barra-exportar { padding-bottom: 84px; }
   color: #ffffff;
 }
 .btn-regresar:hover { background: #38704a; }
+
+/* Archivar / Regresar a serie, separados a la derecha del formulario */
+.form-acciones-archivo {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-left: auto;
+  padding-left: 1.4rem;
+}
+
+@media (max-width: 899px) {
+  .form-acciones-archivo {
+    margin-left: 0;
+    padding-left: 0;
+    margin-top: 0.6rem;
+    width: 100%;
+  }
+  .form-acciones-archivo .btn { flex: 1 1 auto; }
+}
