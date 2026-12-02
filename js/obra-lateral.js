@@ -82,7 +82,7 @@ function pintarLateral(lista) {
     var serie = buscarSerie(o.serieId);
     var nombreSerie = serie ? t('prefijoSerie') + capitalizar(serie.tema) : t('sinSerie');
     var img = o.imagen
-      ? '<img class="tarjeta-imagen" src="' + escaparHTML(thumbDeObra(o)) + '"' alt="' + escaparHTML(o.titulo || 'Obra') + '" loading="lazy" decoding="async">'
+      ? '<img class="tarjeta-imagen" src="' + escaparHTML(thumbDeObra(o)) + '" alt="' + escaparHTML(o.titulo || 'Obra') + '" loading="lazy" decoding="async">'
       : '<div class="tarjeta-imagen sin-imagen">' + t('sinImagen') + '</div>';
     var punto = o.disponible ? '' : '<span class="disponibilidad-indicator Rojo"></span>';
 

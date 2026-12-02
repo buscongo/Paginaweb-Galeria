@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/verificar.js"
+    "test": "node tests/sintaxis.js && node tests/verificar.js",
+    "sintaxis": "node tests/sintaxis.js"
   },
   "dependencies": {
     "express": "^4.21.0"

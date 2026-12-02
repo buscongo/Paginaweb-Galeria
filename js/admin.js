@@ -263,7 +263,7 @@ function render() {
 
     lista.forEach(function (o) {
       var img = o.imagen
-        ? '<img class="tarjeta-imagen" src="' + escaparHTML(thumbDeObra(o)) + '"' alt="' + escaparHTML(o.titulo) + '" loading="lazy">'
+        ? '<img class="tarjeta-imagen" src="' + escaparHTML(thumbDeObra(o)) + '" alt="' + escaparHTML(o.titulo) + '" loading="lazy">'
         : '<div class="tarjeta-imagen sin-imagen">Sin imagen</div>';
       var marcada = SELECCION[o.id] ? ' checked' : '';
       html += '<article class="tarjeta-obra tarjeta-admin" data-id="' + escaparHTML(o.id) + '" tabindex="0" role="button" aria-label="Editar ' + escaparHTML(o.titulo) + '">' +
