@@ -267,6 +267,18 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('el servidor completa medium y HD mirando los archivos que existen',
+  /function normalizarImagenesObras/.test(leer('server.js')) &&
+  /raicesPosibles/.test(leer('server.js')) &&
+  /normalizarImagenesObras\(cargarDB\(\)\)/.test(leer('server.js')));
+
+check('hay un reporte de imágenes que faltan por obra (solo con sesión)',
+  /app\.get\('\/api\/imagenes\/revisar'/.test(leer('server.js')));
+
+check('la exportación ya no busca obras por nombre',
+  !/filtro-buscar/.test(leer('html/exportar.html')) &&
+  !/filtro-buscar/.test(leer('js/exportar.js')));
+
 check('el diálogo del PDF queda por encima de la barra fija de exportar',
   /z-index: 1200;/.test(leer('css/styles.css')) &&
   /max-height: calc\(100vh - 3rem\);/.test(leer('css/styles.css')));
@@ -501,7 +513,10 @@ check('la ficha nunca pide el HD', !/imagenHD/.test(leer('js/pintura.js')) && /v
 check('el servidor no publica el HD', /function obraPublica/.test(leer('server.js')) &&
   /_hd/.test(leer('server.js')) && /req\.path/.test(leer('server.js')) && /autenticado\(req\)/.test(leer('server.js')) &&
   /obras\.map\(obraPublica\)/.test(leer('server.js')));
-check('la exportación a PDF usa el medium', !/imagenHD/.test(leer('js/exportar.js')));
+check('la exportación a PDF busca la HD y la ficha pública se queda con el medium',
+  /nombresPosiblesHD/.test(leer('js/exportar.js')) &&
+  !/imagenHD/.test(leer('js/pintura.js')) &&
+  /'_medium\.\$1'/.test(leer('js/pintura.js')));
 check('el precio se revela con un botón', /id="btn-ver-precio"/.test(leer('html/pintura.html')) &&
   /btnPrecio\.onclick/.test(leer('js/pintura.js')) && /\.btn-ver-precio \{/.test(leer('css/styles.css')));
 check('el admin regenera los medium que faltan', /js\/mantener-mediums\.js/.test(leer('html/admin.html')) &&
