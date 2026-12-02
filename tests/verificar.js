@@ -267,6 +267,10 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('en el PDF móvil «Sobre mi obra» y «Trayectoria» van en una sola hoja',
+  /perfil-m-subtitulo/.test(leer('js/exportar.js')) &&
+  /var PAGINAS_PERFIL = 1;/.test(leer('js/exportar.js')));
+
 check('la portada móvil tiene página de obra nueva y los estudios cargan en el dúo',
   /id="galeria-nuevo"/.test(leer('html/nuevo.html')) &&
   /function iniciar/.test(leer('js/nuevo.js')) &&
