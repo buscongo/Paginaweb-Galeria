@@ -937,7 +937,7 @@ header h1 {
   align-items: center;
   justify-content: center;
   padding: 2rem 1rem;
-  z-index: 100;
+  z-index: 1200;          /* por encima de la barra fija de exportar */
 }
 
 .modal-overlay.activo {
@@ -2138,7 +2138,11 @@ body.con-barra-exportar { padding-bottom: 84px; }
 }
 
 /* Modal del nombre de la portada */
-.modal-nombre { max-width: 460px; }
+.modal-nombre {
+  max-width: 460px;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+}
 
 .modal-nombre h3 {
   margin: 0 0 0.4rem;
@@ -3679,4 +3683,104 @@ body.con-barra-exportar { padding-bottom: 84px; }
   background-repeat: no-repeat;
   background-position: center;
   background-size: 11px 11px;
+}
+
+
+/* ---------- Admin: menú horizontal compacto ---------- */
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.5rem 1.2rem;
+  min-height: 44px;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d0d0d0;
+}
+
+.admin-header-acciones { margin-left: auto; }
+
+.admin-main { padding-top: 0.4rem; }
+
+/* una sola fila: Editar · Subir obra · Subir estudio │ Exportar PDF · Solicitudes */
+.admin-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  row-gap: 0.35rem;
+  margin: 0.2rem 0 0;
+  padding: 0 0.2rem;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.admin-acciones-izq,
+.admin-acciones-der {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.admin-acciones-der {
+  margin-left: auto;
+  padding-left: 0.9rem;
+  border-left: 1px solid #4a4a4a;
+}
+
+.admin-acciones .btn-admin {
+  height: auto;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid #3c3c3c;
+  border-radius: 0;
+}
+
+.admin-acciones-izq .btn-admin:last-child { border-right: 0; }
+.admin-acciones-der .btn-admin { border-right: 0; padding-right: 0.6rem; }
+.admin-acciones .btn-admin:hover { background: #2a2a2a; }
+.admin-acciones .btn-solicitudes { font-size: 0.72rem; }
+
+/* el panel que se abre aprovecha todo el alto libre */
+.panel-admin-iframe { margin-top: 0.45rem; }
+
+@media (max-width: 900px) {
+  .admin-acciones {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0;
+    margin: 0.4rem 0 0;
+  }
+  .admin-acciones-izq,
+  .admin-acciones-der {
+    flex-direction: row;
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .admin-acciones .btn-admin {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 40px;
+    border-bottom: 1px solid #3c3c3c;
+  }
+  .admin-acciones-izq .btn-admin { flex: 1 1 auto; }
+  .admin-acciones-der {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .admin-acciones-der .btn-admin { flex: 1 1 auto; text-align: center; }
 }

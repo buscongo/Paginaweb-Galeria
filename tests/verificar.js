@@ -267,12 +267,20 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('el diálogo del PDF queda por encima de la barra fija de exportar',
+  /z-index: 1200;/.test(leer('css/styles.css')) &&
+  /max-height: calc\(100vh - 3rem\);/.test(leer('css/styles.css')));
+
+check('el admin usa una sola barra horizontal de acciones',
+  /\.admin-acciones \.btn-admin \{/.test(leer('css/styles.css')) &&
+  /flex-direction: row;/.test(leer('css/styles.css')));
+
 check('las fotos del PDF se achican antes de incrustarse (documento liviano)',
   /function achicarImagen/.test(leer('js/exportar.js')) &&
   /embeber\(o\.imagen \|\| o\.imagenMedium, 500\)/.test(leer('js/exportar.js')));
 
 check('el panel del admin nunca crece más que la pantalla (barra y diálogo siempre a la vista)',
-  /window\.innerHeight - 240/.test(leer('js/admin.js')) &&
+  /window\.innerHeight - 150/.test(leer('js/admin.js')) &&
   /Math\.min\(alto \+ 24, tope\)/.test(leer('js/admin.js')));
 
 check('el documento generado cierra bien la etiqueta del script de descarga',
