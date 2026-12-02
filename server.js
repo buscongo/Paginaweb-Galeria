@@ -132,7 +132,7 @@ app.use(express.json({ limit: '200mb' }));
 // Archivos estáticos: html/, css/, js/
 app.use(express.static('html'));
 app.use('/css', express.static('css', { maxAge: '7d', immutable: false }));
-app.use('/js', express.static('js', { maxAge: '1h', immutable: false }));
+app.use('/js', express.static('js', { maxAge: 0, etag: true }));
 /* ---- Versión pública de una obra ----
    El archivo HD (1920 px) es el que se usa para vender: no se publica.
    El visitante recibe el medium (1200 px) también en las fotos de detalle. */
