@@ -1386,7 +1386,7 @@ footer .footer-email {
   height: auto;     /* el alto lo define la imagen, sin recortes ni bandas */
   object-fit: contain;
   display: block;
-  cursor: zoom-in;
+  cursor: default;
   transition: opacity 0.2s ease;
 }
 
@@ -1557,7 +1557,7 @@ footer .footer-email {
 /* Imagen grande del detalle: cursor de zoom */
 #pintura-imagen-grande,
 .pintura-imagen-grande img {
-  cursor: zoom-in;
+  cursor: default;
 }
 
 /* Carousel de thumbnails del detalle: esquinas poco curvas */
@@ -3361,11 +3361,41 @@ body.con-barra-exportar { padding-bottom: 84px; }
 @media (max-width: 899px) {
   body.home .obra-lateral { display: none !important; }
 
+  /* Un mismo aire delgado entre filtros, dúo, galería y trayectoria */
+  body.home { --aire-movil: 0.45rem; }
+
+  /* el grid no aporta aire: cada bloque trae su propio margen delgado */
+  body.home .home-cuerpo { row-gap: 0 !important; }
+
   .duo-movil {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.45rem;
-    margin: 0 0 0.9rem;
+    margin: var(--aire-movil) 0 0;
+  }
+
+  body.home .filtros-barra,
+  body.home .filtros-galeria,
+  body.home .filtros { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+
+  body.home #contenido-obras { margin-bottom: var(--aire-movil); }
+
+  body.home .galeria-movil { margin: 0 0 0 !important; padding-top: 0 !important; }
+  body.home .galeria-movil > :first-child { margin-top: 0 !important; }
+  body.home .galeria-movil-titulo { margin: 0 0 var(--aire-movil) 0 !important; }
+  body.home .galeria-movil-grid { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+  body.home #contenido-obras { margin: var(--aire-movil) 0 0 !important; padding: 0 !important; }
+
+  /* galería → trayectoria, igual de delgado */
+  body.home .pie-pagina,
+  body.home .trayectoria,
+  body.home .pie-trayectoria { margin: var(--aire-movil) 0 0 !important; padding-top: 0 !important; }
+
+  .duo-caja {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    cursor: pointer;
   }
 
   .duo-caja {

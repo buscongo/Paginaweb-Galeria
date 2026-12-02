@@ -267,6 +267,19 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('la portada móvil tiene página de obra nueva y los estudios cargan en el dúo',
+  /id="galeria-nuevo"/.test(leer('html/nuevo.html')) &&
+  /function iniciar/.test(leer('js/nuevo.js')) &&
+  /'nuevo.html'/.test(leer('js/home.js')) &&
+  /todasLasObras/.test(leer('js/home.js')));
+
+check('los aires de la portada móvil son iguales y delgados',
+  /--aire-movil/.test(leer('css/styles.css')) &&
+  /row-gap: 0 !important/.test(leer('css/styles.css')));
+
+check('el cursor de la ficha es la flecha, no la lupa',
+  !/cursor:\s*zoom-in/.test(leer('css/styles.css')) && !/zoom-in/.test(leer('js/pintura.js')));
+
 check('la ficha no abre el visor HD: se pasan las fotos con flechas o deslizando',
   !/zoom-overlay/.test(leer('html/pintura.html')) &&
   !/zoomOverlay/.test(leer('js/pintura.js')) &&
