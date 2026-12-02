@@ -476,10 +476,10 @@ function renderizarTabsHome(obras) {
     nav.appendChild(a);
   });
 
-  /* Proceso y Estudios también viven en el menú */
+  /* Estudios y En proceso también viven en el menú */
   var idiomaEn = (typeof IDIOMA !== 'undefined' && IDIOMA === 'en');
-  [['proceso.html', idiomaEn ? 'In progress' : 'Proceso'],
-   ['estudios.html', idiomaEn ? 'Studies' : 'Estudios']].forEach(function (par) {
+  [['estudios.html', idiomaEn ? 'Studies' : 'Estudios'],
+   ['proceso.html', idiomaEn ? 'In progress' : 'En proceso']].forEach(function (par) {
     var a = document.createElement('a');
     a.href = par[0];
     a.className = 'tab';
