@@ -708,9 +708,40 @@ function construirDocumento(nombre, obras, imagenes, opciones) {
       '<span class="barra-titulo">' + escaparHTML(nombre) + ' · ' + total + (total === 1 ? ' ' + L('obra', 'obra') : ' ' + L('obras', 'obras')) +
         ' · ' + totalPaginas + ' páginas</span>' +
       '<span class="barra-nota">Página 1920 × 1080 px · ' + fecha + (precios ? ' · con precios' : '') + '</span>' +
-      '<button type="button" class="barra-boton" onclick="window.print()">Exportar a PDF</button>' +
+      '<button type="button" class="barra-boton" onclick="descargarPDF()">Descargar PDF</button>' +
+      '<button type="button" class="barra-boton barra-boton-sec" onclick="window.print()">Imprimir</button>' +
+      '<span id="descarga-estado" class="barra-estado" hidden></span>' +
     '</div>\n' +
-    hojas + '\n</body>\n</html>';
+    hojas + '\n' + scriptDescargaPDF(1920, 1080) + '\n</body>\n</html>';
+}
+
+
+/* Descarga directa del PDF, con el tamaño exacto de la hoja.
+   Sirve igual en la computadora y en el teléfono: no depende del diálogo
+   de impresión (que en el teléfono solo ofrece tamaño carta o A4). */
+function scriptDescargaPDF(anchoPx, altoPx) {
+  return '<script>\n' +
+    'var ANCHO_PX = ' + anchoPx + ', ALTO_PX = ' + altoPx + ';\n' +
+    'function cargarScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=function(){res();};s.onerror=function(){rej(new Error("No se pudo cargar "+src));};document.head.appendChild(s);});}\n' +
+    'async function cargarLibrerias(){if(window.html2canvas&&window.jspdf)return;await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");}\n' +
+    'var escalaHoja=Math.min(2, 1920 / ANCHO_PX);\n' +
+    'async function construirPDF(progreso){await cargarLibrerias();var hojas=[].slice.call(document.querySelectorAll(".hoja, .hoja-m"));' +
+    'var anchoPt=ANCHO_PX*0.75, altoPt=ALTO_PX*0.75;var horizontal=anchoPt>altoPt;' +
+    'var pdf=new window.jspdf.jsPDF({unit:"pt",format:[anchoPt,altoPt],orientation:horizontal?"landscape":"portrait",compress:true});' +
+    'for(var i=0;i<hojas.length;i++){if(progreso)progreso(i+1,hojas.length);' +
+    'var canvas=await html2canvas(hojas[i],{scale:escalaHoja,backgroundColor:"#ffffff",useCORS:true,logging:false,windowWidth:ANCHO_PX});' +
+    'var img=canvas.toDataURL("image/jpeg",0.92);' +
+    'if(i>0)pdf.addPage([anchoPt,altoPt],horizontal?"landscape":"portrait");' +
+    'pdf.addImage(img,"JPEG",0,0,anchoPt,altoPt);' +
+    'canvas.width=canvas.height=0;}' +
+    'return pdf;}\n' +
+    'async function descargarPDF(){var est=document.getElementById("descarga-estado");' +
+    'try{if(est){est.hidden=false;est.textContent="Preparando…";}' +
+    'var pdf=await construirPDF(function(n,t){if(est)est.textContent="Hoja "+n+" de "+t+"…";});' +
+    'var nombre=(document.title||"obras").replace(/[^\\w\\s\\-áéíóúñÁÉÍÓÚÑ]/gi,"").replace(/\\s+/g,"-").toLowerCase();' +
+    'pdf.save((nombre||"obras")+".pdf");if(est)est.textContent="Listo.";}' +
+    'catch(e){if(est)est.textContent="No se pudo generar el PDF: "+e.message;}}\n' +
+    '<\/script>';
 }
 
 /* Hoja de perfil: retrato en un tercio, statement y curriculum en los dos tercios */
@@ -957,9 +988,11 @@ function construirDocumentoMovil(nombre, obras, imagenes, opciones) {
       '<span class="barra-titulo">' + escaparHTML(nombre) + ' · ' + total + (total === 1 ? ' ' + L('obra', 'obra') : ' ' + L('obras', 'obras')) +
         ' · ' + totalPaginas + ' páginas</span>' +
       '<span class="barra-nota">Página 1080 × 1920 px · ' + fecha + (precios ? ' · con precios' : '') + '</span>' +
-      '<button type="button" class="barra-boton" onclick="window.print()">Exportar a PDF</button>' +
+      '<button type="button" class="barra-boton" onclick="descargarPDF()">Descargar PDF</button>' +
+      '<button type="button" class="barra-boton barra-boton-sec" onclick="window.print()">Imprimir</button>' +
+      '<span id="descarga-estado" class="barra-estado" hidden></span>' +
     '</div>\n' +
-    hojas.join('\n') + '\n</body>\n</html>';
+    hojas.join('\n') + '\n' + scriptDescargaPDF(1080, 1920) + '\n</body>\n</html>';
 }
 
 function estilosDocumentoMovil() {
@@ -972,7 +1005,10 @@ function estilosDocumentoMovil() {
     '  align-items: center; gap: 24px; padding: 0 24px; background: #111; color: #fff; font-size: 14px; }',
     '.barra-titulo { letter-spacing: .08em; text-transform: uppercase; }',
     '.barra-nota { opacity: .6; font-size: 12px; }',
-    '.barra-boton { margin-left: auto; padding: 10px 22px; background: #fff; color: #111; border: 0;',
+    '.barra-boton { margin-left: 10px; padding: 10px 22px; background: #fff; color: #111; border: 0;',
+    '.barra-boton:first-of-type { margin-left: auto; }',
+    '.barra-boton-sec { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); }',
+    '.barra-estado { margin-left: 12px; font-size: 12px; color: #fff; opacity: .85; }',
     '  font-family: inherit; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }',
     '@media print { .barra { display: none; } body { padding-top: 0; background: #fff;',
     '  -webkit-print-color-adjust: exact; print-color-adjust: exact; } }',
@@ -1054,7 +1090,10 @@ function estilosDocumento() {
     '  align-items: center; gap: 24px; padding: 0 24px; background: #111; color: #fff; font-size: 14px; }',
     '.barra-titulo { letter-spacing: .08em; text-transform: uppercase; }',
     '.barra-nota { opacity: .6; font-size: 12px; }',
-    '.barra-boton { margin-left: auto; padding: 10px 22px; background: #fff; color: #111; border: 0;',
+    '.barra-boton { margin-left: 10px; padding: 10px 22px; background: #fff; color: #111; border: 0;',
+    '.barra-boton:first-of-type { margin-left: auto; }',
+    '.barra-boton-sec { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); }',
+    '.barra-estado { margin-left: 12px; font-size: 12px; color: #fff; opacity: .85; }',
     '  font-family: inherit; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }',
     '.hoja { width: 1920px; height: 1080px; position: relative; overflow: hidden; background: #fff;',
     '  margin: 0 auto; display: flex; }',

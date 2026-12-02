@@ -267,6 +267,13 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('el PDF se descarga con el tamaño exacto de la hoja, también en el teléfono',
+  /function scriptDescargaPDF/.test(leer('js/exportar.js')) &&
+  /scriptDescargaPDF\(1080, 1920\)/.test(leer('js/exportar.js')) &&
+  /scriptDescargaPDF\(1920, 1080\)/.test(leer('js/exportar.js')) &&
+  /document.querySelectorAll\("\.hoja, \.hoja-m"\)/.test(leer('js/exportar.js')) &&
+  /descargarPDF\(\)/.test(leer('js/exportar.js')));
+
 check('obra nueva muestra solo las tres subidas más recientes',
   /slice\(0, 3\)/.test(leer('js/nuevo.js')) &&
   /fechaRegistro = estado\.obra\.fechaRegistro \|\| ''/.test(leer('js/obra-form.js')));
