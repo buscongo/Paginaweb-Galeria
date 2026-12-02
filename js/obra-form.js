@@ -99,7 +99,12 @@ var FormObra = (function () {
     });
     sel.innerHTML = opciones.join('');
     var valor = parseInt(previo, 10);
-    if (!isNaN(valor) && valor < total) sel.value = String(valor);
+    if (isNaN(valor) && estado.thumbGuardado) {
+      /* el thumbnail guardado puede ser un detalle: se busca por su ruta */
+      var idx = estado.detalles.findIndex(function (d) { return d.thumb === estado.thumbGuardado; });
+      valor = idx >= 0 ? idx + 1 : 0;
+    }
+    if (!isNaN(valor) && valor >= 0 && valor < total) sel.value = String(valor);
     caja.hidden = false;
   }
   function campo(nombre) { return document.querySelector('#form-obra [name="' + nombre + '"]'); }
@@ -144,6 +149,7 @@ var FormObra = (function () {
       estado.detalles = (o.detalles || []).map(function (d) {
         return { tipo: 'existente', thumb: d.thumb, hd: d.hd || d.full || d.thumb };
       });
+      estado.thumbGuardado = o.thumbTarjeta || '';
       estado.fotosProceso = (o.fotosProceso || []).map(function (d) {
         return { tipo: 'existente', thumb: d.thumb, medium: d.medium, hd: d.hd };
       });
@@ -404,18 +410,16 @@ var FormObra = (function () {
         fotos.push({ thumb: r.thumb, medium: r.medium, hd: r.hd });
       }
 
-      /* La foto elegida para el thumbnail pasa al primer lugar y el resto la sigue */
+      /* La foto elegida es SOLO el thumbnail de la tarjeta: la imagen principal
+         no se mueve de su lugar, y los detalles conservan su orden. */
       var elegida = parseInt((document.getElementById('sel-portada') || {}).value, 10);
       if (isNaN(elegida) || elegida < 0 || elegida >= fotos.length) elegida = 0;
-      if (elegida > 0) {
-        var primera = fotos.splice(elegida, 1)[0];
-        fotos.unshift(primera);
-      }
 
       if (fotos.length) {
         obra.imagen = fotos[0].thumb || '';
         obra.imagenMedium = fotos[0].medium || '';
         obra.imagenHD = fotos[0].hd || '';
+        obra.thumbTarjeta = elegida > 0 ? (fotos[elegida].thumb || '') : '';
         obra.detalles = fotos.slice(1).map(function (f) {
           return { thumb: f.thumb, medium: f.medium || '', hd: f.hd || '' };
         });

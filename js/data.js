@@ -44,6 +44,20 @@ function esPantallaMovil() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches;
 }
 
+/* Foto de la TARJETA: la que se eligió como thumbnail o, si no hay, la principal.
+   No confundir con la imagen principal de la obra (ficha, detalle y PDF). */
+function thumbDeObra(obra) {
+  if (!obra) return '';
+  return obra.thumbTarjeta || obra.imagen || '';
+}
+
+/* Foto para las tarjetas de la galería: la elegida como thumbnail, si no el
+   medium de la principal y, en último caso, la miniatura. */
+function imagenTarjeta(obra) {
+  if (!obra) return '';
+  return obra.thumbTarjeta || obra.imagenMedium || obra.imagen || '';
+}
+
 function imagenParaVista(obra) {
   if (!obra) return '';
   if (esPantallaMovil()) return obra.imagen || obra.imagenMedium || '';

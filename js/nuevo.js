@@ -12,7 +12,7 @@
   }
 
   function tarjeta(o) {
-    var img = o.imagenMedium || o.imagen || '';
+    var img = imagenTarjeta(o);
     return '<a class="tarjeta-obra" href="pintura.html?id=' + encodeURIComponent(o.id) + '">' +
       (img
         ? '<img class="tarjeta-imagen" src="' + escaparHTML(img) + '" alt="' + escaparHTML(o.titulo) + '" loading="lazy">'
