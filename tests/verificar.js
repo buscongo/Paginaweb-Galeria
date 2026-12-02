@@ -267,6 +267,14 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('las fotos del PDF se achican antes de incrustarse (documento liviano)',
+  /function achicarImagen/.test(leer('js/exportar.js')) &&
+  /embeber\(o\.imagen \|\| o\.imagenMedium, 500\)/.test(leer('js/exportar.js')));
+
+check('el panel del admin nunca crece más que la pantalla (barra y diálogo siempre a la vista)',
+  /window\.innerHeight - 240/.test(leer('js/admin.js')) &&
+  /Math\.min\(alto \+ 24, tope\)/.test(leer('js/admin.js')));
+
 check('el documento generado cierra bien la etiqueta del script de descarga',
   !/<\\\\\/script>/ .test(leer('js/exportar.js')) &&
   /'<' \+ '\/script>'/.test(leer('js/exportar.js')));

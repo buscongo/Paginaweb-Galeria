@@ -540,24 +540,63 @@ async function prepararImagenes(obras) {
     var hd = await embeber(rutaHD(o));
     if (!hd) { salida.faltan.push(o); continue; }
     salida.grande[o.id] = hd;
-    salida.chico[o.id] = await embeber(o.imagen || o.imagenMedium);
+    salida.chico[o.id] = await embeber(o.imagen || o.imagenMedium, 500);
   }
   /* el retrato del hero, el mismo de la portada del sitio */
-  salida.retrato = await embeber('img/retrato_hero_medium.jpg');
-  if (!salida.retrato) salida.retrato = await embeber('img/retrato_hero_thumb.jpg');
+  salida.retrato = await embeber('img/retrato_hero_medium.jpg', 1600);
+  if (!salida.retrato) salida.retrato = await embeber('img/retrato_hero_thumb.jpg', 1600);
   return salida;
 }
 
-async function embeber(src) {
+async function embeber(src, anchoMaximo) {
   if (!src) return '';
   try {
     var r = await fetch(src);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     var blob = await r.blob();
-    return await blobADataURL(blob);
+    /* Se achica la foto: un documento con 30 obras en tamaño original
+       pesa decenas de MB y el teléfono no lo puede dibujar entero. */
+    return await achicarImagen(blob, anchoMaximo || 1400);
   } catch (e) {
     return '';      /* sin archivo: el llamador decide qué hacer */
   }
+}
+
+/* data URL -> Blob, para poder entregar la foto como blob: (pesa mucho menos) */
+/* Reescala y recomprime la imagen antes de entregarla como blob: */
+function achicarImagen(blob, anchoMaximo) {
+  return new Promise(function (resolver) {
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var escala = Math.min(1, anchoMaximo / (img.naturalWidth || anchoMaximo));
+        if (escala >= 0.999 && blob.size < 380 * 1024) {
+          URL.revokeObjectURL(url);
+          blobADataURL(blob).then(resolver, function () { resolver(''); });
+          return;
+        }
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round((img.naturalWidth || anchoMaximo) * escala));
+        c.height = Math.max(1, Math.round((img.naturalHeight || anchoMaximo) * escala));
+        var x = c.getContext('2d');
+        x.fillStyle = '#ffffff';
+        x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        var data = c.toDataURL('image/jpeg', 0.85);
+        c.width = c.height = 0;
+        resolver(data);
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        blobADataURL(blob).then(resolver, function () { resolver(''); });
+      }
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      resolver('');
+    };
+    img.src = url;
+  });
 }
 
 function blobADataURL(blob) {
