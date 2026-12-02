@@ -3542,7 +3542,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 .foto-flecha-der { right: 0.7rem; }
 .foto-flecha:hover { background: rgba(0, 0, 0, 0.68); }
 
-@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 900px) {
   .detail-image-container { position: relative; }
   .foto-flecha { display: flex; }
 }

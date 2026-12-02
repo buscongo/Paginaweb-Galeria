@@ -61,6 +61,7 @@ var FormObra = (function () {
     '    <div class="campo-portada-elegida" id="elegir-portada" hidden>',
     '      <label class="campo-etiqueta" for="sel-portada">Foto para el thumbnail de la galería</label>',
     '      <select id="sel-portada"></select>',
+    '      <p class="form-ayuda" id="sel-portada-aviso" hidden>Con una sola foto, esa es la del thumbnail.</p>',
     '      <p class="form-ayuda">Esa foto es la que se ve en la galería; se encuadra desde el centro para llenar el recuadro.</p>',
     '    </div>',
     '    <h3 class="form-subtitulo">Fotos de proceso</h3>',
@@ -83,8 +84,17 @@ var FormObra = (function () {
     var caja = document.getElementById('elegir-portada');
     var sel = document.getElementById('sel-portada');
     if (!caja || !sel) return;
+    var aviso = document.getElementById('sel-portada-aviso');
     var total = (estado.portada ? 1 : 0) + estado.detalles.length;
-    if (total < 2) { caja.hidden = true; sel.innerHTML = ''; return; }
+    if (total < 2) {
+      if (aviso) aviso.hidden = total !== 1;
+      sel.hidden = total < 2;
+      sel.innerHTML = '';
+      caja.hidden = total === 0;
+      return;
+    }
+    if (aviso) aviso.hidden = true;
+    sel.hidden = false;
 
     var previo = sel.value;
     var opciones = [];
