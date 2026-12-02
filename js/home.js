@@ -5,6 +5,7 @@
 
 var filtrosHome = { ano: '', disponible: '', tamano: '', texto: '' };
 var cacheObras = [];
+var todasLasObras = [];
 var cacheSeries = [];
 var cacheNuevas = [];
 var cacheNuevasIds = [];
@@ -55,7 +56,8 @@ document.addEventListener('DOMContentLoaded', async function () {
   cablearBarraIdioma();
 
   await obtenerSeries();
-  cacheObras = (await obtenerObras()).filter(esObraDeGaleria);
+  todasLasObras = await obtenerObras();
+  cacheObras = todasLasObras.filter(esObraDeGaleria);
   cachearNuevas(cacheObras);
 
   document.body.classList.add('ver-todo-activo');
@@ -188,15 +190,16 @@ function duoMovil() {
         .map(function (x) { return x.obra || x; })
         .filter(function (o) { return o && o.imagen; })
     : [];
-  var estudios = (cacheObras || []).filter(function (o) {
-    return typeof esEstudioOBoceto === 'function' && esEstudioOBoceto(o);
-  }).slice(0, 2);
+  var estudios = (todasLasObras && todasLasObras.length ? todasLasObras : cacheObras || [])
+    .filter(function (o) { return typeof esEstudioOBoceto === 'function' && esEstudioOBoceto(o); })
+    .slice(0, 2);
 
 
 
   function caja(titulo, obras, href) {
-    var d = document.createElement('section');
+    var d = document.createElement('a');
     d.className = 'duo-caja';
+    d.href = href || 'nuevo.html';
     var h = document.createElement('p');
     h.className = 'duo-titulo';
     h.textContent = titulo;
@@ -210,17 +213,10 @@ function duoMovil() {
       fila.appendChild(vacio);
     }
     obras.forEach(function (o) {
-      var a = document.createElement('a');
+      var a = document.createElement('span');
       a.className = 'duo-item';
-      a.href = href || '#';
       a.innerHTML = '<img src="' + escaparHTML(o.imagenMedium || o.imagen || '') +
         '" alt="' + escaparHTML(o.titulo || '') + '" loading="lazy" decoding="async">';
-      if (!href) {
-        a.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          if (typeof mostrarModalObra === 'function') mostrarModalObra(o);
-        });
-      }
       fila.appendChild(a);
     });
     d.appendChild(fila);
@@ -229,7 +225,7 @@ function duoMovil() {
 
   var envoltorio = document.createElement('div');
   envoltorio.className = 'duo-movil';
-  envoltorio.appendChild(caja(idiomaEn ? 'New artwork' : 'Nueva Obra', nuevas));
+  envoltorio.appendChild(caja(idiomaEn ? 'New artwork' : 'Nueva Obra', nuevas, 'nuevo.html'));
   envoltorio.appendChild(caja(idiomaEn ? 'Studies and sketches' : 'Estudios y bocetos', estudios, 'estudios.html'));
 
   cont.parentNode.insertBefore(envoltorio, cont);
