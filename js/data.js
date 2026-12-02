@@ -15,6 +15,18 @@ async function guardarObraAPI(o){try{var r=await fetch(API_URL+'/obras',{method:
 async function actualizarObraAPI(o){try{var r=await fetch(API_URL+'/obras/'+o.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});if(r.status===401){alert('Sesión expirada: volvé a entrar al admin.');return false;}if(!r.ok){alert('No se pudo actualizar (HTTP '+r.status+').');return false;}}catch(e){console.error(e.message);alert('No se pudo actualizar.');return false;}return true;}
 async function archivarObraAPI(id){try{var r=await fetch(API_URL+'/obras/'+id,{method:'DELETE'});if(!r.ok){alert('No se pudo archivar (HTTP '+r.status+').');return false;}}catch(e){console.error(e.message);alert('No se pudo archivar.');return false;}return true;}
 
+/* Quita el archivo y publica de nuevo la obra en su serie */
+async function desarchivarObraAPI(id){
+  try {
+    var r = await fetch(API_URL + '/obras/' + id, {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ archivado: false })
+    });
+    return r.ok;
+  } catch(e){ console.error('desarchivarObraAPI', e.message); return false; }
+}
+
 /* ---- Sesión de admin ---- */
 async function loginAPI(pass){try{var r=await fetch(API_URL+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});var d=await r.json().catch(function(){return{};});if(r.ok)return {ok:true};return {ok:false,error:d.error||'Contraseña incorrecta.',status:r.status};}catch(e){return {ok:false,error:'Sin conexión con el servidor.'};}}
 async function logoutAPI(){try{await fetch(API_URL+'/logout',{method:'POST'});}catch(e){}}

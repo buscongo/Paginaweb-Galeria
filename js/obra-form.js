@@ -219,6 +219,16 @@ var FormObra = (function () {
       archivar.textContent = 'Archivar obra';
       archivar.addEventListener('click', archivarObra);
       document.querySelector('.form-acciones').insertBefore(archivar, document.getElementById('form-estado'));
+
+      /* Solo para obras archivadas: las devuelve a su serie */
+      if (estado.obra && estado.obra.archivado) {
+        var regresar = document.createElement('button');
+        regresar.type = 'button';
+        regresar.className = 'btn btn-regresar';
+        regresar.textContent = 'Regresar a serie';
+        regresar.addEventListener('click', regresarASerie);
+        document.querySelector('.form-acciones').insertBefore(regresar, document.getElementById('form-estado'));
+      }
     }
   }
 
@@ -486,6 +496,17 @@ var FormObra = (function () {
     document.getElementById('mini-serie').hidden = true;
     actualizarPrecio();
     alert('Serie creada.');
+  }
+
+  /* Quita la obra del archivo y la vuelve a publicar en su serie */
+  async function regresarASerie() {
+    if (!estado.obra) return;
+    setEstado('Regresando a la serie…');
+    var ok = await desarchivarObraAPI(estado.obra.id);
+    if (!ok) { setEstado(''); alert('No se pudo regresar a la serie.'); return; }
+    invalidarCache();
+    setEstado('Listo: la obra vuelve a estar publicada.');
+    window.location.href = 'admin.html?ok=1';
   }
 
   async function archivarObra() {
