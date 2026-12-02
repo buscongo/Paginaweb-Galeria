@@ -3550,3 +3550,11 @@ body.con-barra-exportar { padding-bottom: 84px; }
 /* ==== Selector de thumbnail en subir / editar ==== */
 .campo-portada-elegida { margin-top: 0.8rem; }
 .campo-portada-elegida select { width: 100%; }
+
+/* Botón que devuelve una obra archivada a su serie */
+.btn-regresar {
+  background: #2e5d3a;
+  border: 1px solid #3d7d4d;
+  color: #ffffff;
+}
+.btn-regresar:hover { background: #38704a; }

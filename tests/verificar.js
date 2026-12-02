@@ -267,6 +267,12 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('una obra archivada se puede regresar a su serie',
+  /Regresar a serie/.test(leer('js/obra-form.js')) &&
+  /desarchivarObraAPI/.test(leer('js/data.js')) &&
+  /archivado: false/.test(leer('js/data.js')) &&
+  /\.btn-regresar/.test(leer('css/styles.css')));
+
 check('en el PDF móvil «Sobre mi obra» y «Trayectoria» van en una sola hoja',
   /perfil-m-subtitulo/.test(leer('js/exportar.js')) &&
   /var PAGINAS_PERFIL = 1;/.test(leer('js/exportar.js')));
