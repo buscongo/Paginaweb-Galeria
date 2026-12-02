@@ -92,7 +92,7 @@ function medirMarco(marco) {
     var d = marco.contentDocument;
     if (!d || !d.body) return;
     var alto = Math.max(d.body.scrollHeight, d.documentElement.scrollHeight);
-    var tope = Math.max(420, window.innerHeight - 240);
+    var tope = Math.max(420, window.innerHeight - 150);
     marco.style.height = Math.min(alto + 24, tope) + 'px';
   } catch (e) {}
 }
