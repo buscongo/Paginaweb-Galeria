@@ -741,7 +741,7 @@ function scriptDescargaPDF(anchoPx, altoPx) {
     'var nombre=(document.title||"obras").replace(/[^\\w\\s\\-áéíóúñÁÉÍÓÚÑ]/gi,"").replace(/\\s+/g,"-").toLowerCase();' +
     'pdf.save((nombre||"obras")+".pdf");if(est)est.textContent="Listo.";}' +
     'catch(e){if(est)est.textContent="No se pudo generar el PDF: "+e.message;}}\n' +
-    '<\/script>';
+    '<' + '/script>';
 }
 
 /* Hoja de perfil: retrato en un tercio, statement y curriculum en los dos tercios */
