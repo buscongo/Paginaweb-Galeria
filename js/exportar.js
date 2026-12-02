@@ -911,14 +911,12 @@ function hojaPerfilMovil(perfil, numero, totalPaginas) {
       '<span class="tray-texto-m">' + escaparHTML(texto) + '</span></li>';
   }).join('');
 
+  /* «Sobre mi obra» y «Trayectoria» en una sola hoja vertical */
   return '<section class="hoja-m perfil-m">' +
       '<div class="perfil-m-cabecera"><h2 class="perfil-m-titulo">' + L('sobreMiObra', 'Sobre mi obra.') + '</h2>' +
         '<span class="perfil-m-cuenta">' + numero + ' / ' + totalPaginas + '</span></div>' +
       '<div class="perfil-m-obra">' + parrafos + '</div>' +
-    '</section>' +
-    '<section class="hoja-m perfil-m">' +
-      '<div class="perfil-m-cabecera"><h2 class="perfil-m-titulo">' + L('trayectoria', 'Trayectoria') + '</h2>' +
-        '<span class="perfil-m-cuenta">' + (numero + 1) + ' / ' + totalPaginas + '</span></div>' +
+      '<h2 class="perfil-m-subtitulo">' + L('trayectoria', 'Trayectoria') + '</h2>' +
       '<ul class="perfil-m-trayectoria">' + lis + '</ul>' +
     '</section>';
 }
@@ -932,7 +930,7 @@ function construirDocumentoMovil(nombre, obras, imagenes, opciones) {
   var total = obras.length;
 
   /* páginas: portada + índice(s) + una por obra; el índice numera a partir de ahí */
-  var PAGINAS_PERFIL = 2;
+  var PAGINAS_PERFIL = 1;
   var paginasIndice = Math.max(1, Math.ceil(total / OBRAS_POR_INDICE_MOVIL));
   var totalPaginas = 1 + PAGINAS_PERFIL + paginasIndice + total;
   var inicioObras = 1 + PAGINAS_PERFIL + paginasIndice;
@@ -980,16 +978,17 @@ function estilosDocumentoMovil() {
     '  -webkit-print-color-adjust: exact; print-color-adjust: exact; } }',
     '.hoja-m { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
 
-    '.perfil-m { background: #404040; color: #ffffff; padding: 72px 56px; display: flex; flex-direction: column; }',
+    '.perfil-m { background: #404040; color: #ffffff; padding: 58px 52px; display: flex; flex-direction: column; justify-content: flex-start; }',
     '.perfil-m-cabecera { display: flex; align-items: baseline; justify-content: space-between;',
     '  border-bottom: 1px solid rgba(255, 255, 255, .6); padding-bottom: 12px; margin-bottom: 34px; }',
     '.perfil-m-titulo { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }',
     '.perfil-m-cuenta { font-size: 12px; opacity: .6; letter-spacing: .14em; }',
-    '.perfil-m-obra p { margin: 0 0 22px; font-size: 25px; line-height: 1.72; }',
-    '.perfil-m-trayectoria { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }',
+    '.perfil-m-obra p { margin: 0 0 26px; font-size: 32px; line-height: 1.62; }',
+    '.perfil-m-subtitulo { margin: 54px 0 30px; font-size: 26px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; opacity: .85; border-top: 1px solid rgba(255, 255, 255, .25); padding-top: 34px; }',
+    '.perfil-m-trayectoria { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }',
     '.perfil-m-trayectoria li { display: grid; grid-template-columns: 96px 1fr; gap: 18px;',
-    '  font-size: 17px; line-height: 1.5; }',
-    '.tray-anio-m { font-size: 12px; letter-spacing: .12em; color: #ffffff; padding-top: 4px; }',
+    '  font-size: 23px; line-height: 1.5; }',
+    '.tray-anio-m { font-size: 15px; letter-spacing: .12em; color: #ffffff; padding-top: 6px; }',
     '.tray-texto-m { color: #e8e8e8; }',
 
     /* índice vertical con miniaturas del tamaño del índice de PC */
