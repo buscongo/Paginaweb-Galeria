@@ -197,7 +197,7 @@ function renderExportar() {
     lista.forEach(function (o) {
       var marcada = !!seleccion[o.id];
       var img = o.imagen
-        ? '<img class="tarjeta-imagen" src="' + escaparHTML(o.imagen) + '" alt="' + escaparHTML(o.titulo) + '" loading="lazy">'
+        ? '<img class="tarjeta-imagen" src="' + escaparHTML(thumbDeObra(o)) + '"' alt="' + escaparHTML(o.titulo) + '" loading="lazy">'
         : '<div class="tarjeta-imagen sin-imagen">Sin imagen</div>';
       html += '<article class="tarjeta-obra tarjeta-sel' + (marcada ? ' marcada' : '') + '"' +
         ' data-id="' + escaparHTML(o.id) + '" role="checkbox" aria-checked="' + (marcada ? 'true' : 'false') + '" tabindex="0">' +

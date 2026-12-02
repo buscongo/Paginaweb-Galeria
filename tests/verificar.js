@@ -267,6 +267,16 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('el thumbnail de la tarjeta no cambia la imagen principal',
+  /obra\.thumbTarjeta = elegida > 0/.test(leer('js/obra-form.js')) &&
+  !/fotos\.unshift\(primera\)/.test(leer('js/obra-form.js')) &&
+  /function imagenTarjeta/.test(leer('js/data.js')) &&
+  /function thumbDeObra/.test(leer('js/data.js')));
+
+check('la ficha y el PDF usan la imagen principal, no el thumbnail',
+  /vistaPrincipal = o\.imagenMedium \|\| o\.imagen/.test(leer('js/pintura.js')) &&
+  /if \(o\.imagenHD\) agregar\(o\.imagenHD\)/.test(leer('js/exportar.js')));
+
 check('el servidor completa medium y HD mirando los archivos que existen',
   /function normalizarImagenesObras/.test(leer('server.js')) &&
   /raicesPosibles/.test(leer('server.js')) &&
@@ -369,7 +379,7 @@ check('la ficha no abre el visor HD: se pasan las fotos con flechas o deslizando
 check('se puede elegir el thumbnail entre las fotos subidas',
   /id="sel-portada"/.test(leer('js/obra-form.js')) &&
   /pintarSelectorPortada/.test(leer('js/obra-form.js')) &&
-  /fotos\.splice\(elegida, 1\)/.test(leer('js/obra-form.js')));
+  /obra\.thumbTarjeta = elegida > 0/.test(leer('js/obra-form.js')));
 
 check('las solicitudes se marcan leídas al abrirlas y se pueden borrar',
   /api\/solicitudes\/:id\/leida/.test(leer('server.js')) &&

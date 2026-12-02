@@ -215,7 +215,7 @@ function duoMovil() {
     obras.forEach(function (o) {
       var a = document.createElement('span');
       a.className = 'duo-item';
-      a.innerHTML = '<img src="' + escaparHTML(o.imagenMedium || o.imagen || '') +
+      a.innerHTML = '<img src="' + escaparHTML(imagenTarjeta(o)) +
         '" alt="' + escaparHTML(o.titulo || '') + '" loading="lazy" decoding="async">';
       fila.appendChild(a);
     });
@@ -305,7 +305,7 @@ function seccionEstudiosMovil() {
     var a = document.createElement('a');
     a.className = 'estudio-mini';
     a.href = 'estudios.html';
-    a.innerHTML = '<img src="' + escaparHTML(o.imagenMedium || o.imagen || '') + '" alt="' +
+    a.innerHTML = '<img src="' + escaparHTML(imagenTarjeta(o)) + '" alt="' +
       escaparHTML(o.titulo || '') + '" loading="lazy" decoding="async">' +
       '<span>' + escaparHTML(o.titulo || 'Sin título') + '</span>';
     grid.appendChild(a);

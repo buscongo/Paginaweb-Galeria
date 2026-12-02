@@ -193,7 +193,9 @@ function renderizarDetalle(o) {
 
   // Fotos = [portada] + detalles (portada también entra al carousel)
   var fotos = [];
-  if (o.imagenMedium) fotos.push({ thumb: o.imagen, view: o.imagenMedium });
+  /* La principal va primero: se usa su medium, nunca el thumbnail de tarjeta */
+  var vistaPrincipal = o.imagenMedium || o.imagen || '';
+  if (vistaPrincipal) fotos.push({ thumb: o.imagen || vistaPrincipal, view: vistaPrincipal });
   (o.detalles || []).forEach(function (d) {
     if (!d || !d.thumb) return;
     var vista = d.medium || (d.hd ? versionMedium(d.hd) : d.thumb);
