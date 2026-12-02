@@ -267,6 +267,10 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('el documento generado cierra bien la etiqueta del script de descarga',
+  !/<\\\\\/script>/ .test(leer('js/exportar.js')) &&
+  /'<' \+ '\/script>'/.test(leer('js/exportar.js')));
+
 check('el PDF se descarga con el tamaño exacto de la hoja, también en el teléfono',
   /function scriptDescargaPDF/.test(leer('js/exportar.js')) &&
   /scriptDescargaPDF\(1080, 1920\)/.test(leer('js/exportar.js')) &&
