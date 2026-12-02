@@ -15,6 +15,10 @@ async function iniciar() {
 
   /* La galería no se carga hasta que se abre «Editar» */
   document.getElementById('btn-editar').addEventListener('click', alternarPanel);
+  document.getElementById('btn-subir-obra').addEventListener('click', function () { abrirPanel('subir', 'subir.html?tipo=obra', this); });
+  document.getElementById('btn-subir-estudio').addEventListener('click', function () { abrirPanel('subir', 'subir.html?tipo=estudio', this); });
+  document.getElementById('btn-exportar').addEventListener('click', function () { abrirPanel('exportar', 'exportar.html', this); });
+  document.getElementById('btn-solicitudes').addEventListener('click', function () { abrirPanel('solicitudes', 'solicitudes.html', this); });
   document.getElementById('btn-salir').addEventListener('click', cerrarSesionAdmin);
 
 
@@ -41,6 +45,88 @@ async function iniciar() {
 }
 
 var datosAdminListos = false;
+var panelActivo = null;
+
+/* Paneles que viven dentro del admin, en la misma página */
+var PANELES = {
+  editar: { seccion: 'panel-editar' },
+  subir: { seccion: 'panel-subir', marco: 'marco-subir' },
+  exportar: { seccion: 'panel-exportar', marco: 'marco-exportar' },
+  solicitudes: { seccion: 'panel-solicitudes', marco: 'marco-solicitudes' }
+};
+
+function ocultarPaneles() {
+  Object.keys(PANELES).forEach(function (k) {
+    var sec = document.getElementById(PANELES[k].seccion);
+    if (sec) sec.hidden = true;
+  });
+  ['btn-editar', 'btn-subir-obra', 'btn-subir-estudio', 'btn-exportar', 'btn-solicitudes']
+    .forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) { b.classList.remove('activo'); b.setAttribute('aria-expanded', 'false'); }
+    });
+}
+
+/* Prepara un marco: esconde su menú y cabecera y lo deja del alto justo */
+function ajustarMarco(marco) {
+  try {
+    var d = marco.contentDocument;
+    if (!d) return;
+    ['.series-tabs', '.admin-header'].forEach(function (sel) {
+      var el = d.querySelector(sel);
+      if (el) el.style.display = 'none';
+    });
+    var principal = d.querySelector('.admin-main');
+    if (principal) {
+      principal.style.paddingTop = '0';
+      principal.style.marginTop = '0';
+    }
+    medirMarco(marco);
+  } catch (e) { /* otro origen */ }
+}
+
+function medirMarco(marco) {
+  try {
+    var d = marco.contentDocument;
+    if (!d || !d.body) return;
+    var alto = Math.max(d.body.scrollHeight, d.documentElement.scrollHeight);
+    if (alto > 200) marco.style.height = (alto + 24) + 'px';
+  } catch (e) {}
+}
+
+function abrirPanel(nombre, src, boton) {
+  var esEditar = nombre === 'editar';
+  var yaAbierto = panelActivo === nombre && !esEditar;
+
+  if (yaAbierto) { ocultarPaneles(); panelActivo = null; editando = false; return; }
+
+  ocultarPaneles();
+  panelActivo = nombre;
+
+  var cfg = PANELES[nombre];
+  var sec = document.getElementById(cfg.seccion);
+  if (!sec) return;
+
+  if (esEditar) {
+    editando = true;
+    sec.hidden = false;
+    if (boton) { boton.classList.add('activo'); boton.setAttribute('aria-expanded', 'true'); }
+    return;
+  }
+
+  sec.hidden = false;
+  if (boton) { boton.classList.add('activo'); boton.setAttribute('aria-expanded', 'true'); }
+
+  var marco = document.getElementById(cfg.marco);
+  if (!marco) return;
+  marco.onload = function () { ajustarMarco(marco); setTimeout(function () { ajustarMarco(marco); }, 700); };
+  if (marco.getAttribute('data-src') !== src) {
+    marco.setAttribute('data-src', src);
+    marco.src = src;
+  } else {
+    ajustarMarco(marco);
+  }
+}
 
 async function cargarGaleriaAdmin() {
   if (datosAdminListos) return;
@@ -60,19 +146,28 @@ async function cargarGaleriaAdmin() {
 }
 
 async function alternarPanel() {
-  if (!datosAdminListos) {
+  var btn = document.getElementById('btn-editar');
+  var abrir = panelActivo !== 'editar';
+
+  if (abrir && !datosAdminListos) {
     await cargarGaleriaAdmin();
     pintarFiltros();
     restaurarFiltros();
   }
 
-  editando = !editando;
+  alternarPanelEditar(abrir);
+}
+
+function alternarPanelEditar(abrir) {
+  editando = !!abrir;
+  panelActivo = abrir ? 'editar' : null;
+  ocultarPaneles();
   var panel = document.getElementById('panel-editar');
   var btn = document.getElementById('btn-editar');
-  panel.hidden = !editando;
-  btn.setAttribute('aria-expanded', editando ? 'true' : 'false');
-  btn.classList.toggle('activo', editando);
-  if (editando) {
+  panel.hidden = !abrir;
+  btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  btn.classList.toggle('activo', abrir);
+  if (abrir) {
     render();
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

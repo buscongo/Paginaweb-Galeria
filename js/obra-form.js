@@ -445,7 +445,8 @@ var FormObra = (function () {
       obra.fotosProceso = proceso;
 
       if (estado.obra) {
-        obra.fechaRegistro = estado.obra.fechaRegistro || fechaHoyStr();
+        /* editar no convierte la obra en «nueva»: se conserva la fecha de subida */
+        obra.fechaRegistro = estado.obra.fechaRegistro || '';
         setEstado('Guardando cambios…');
         var ok = await actualizarObraAPI(obra);
         if (!ok) throw new Error('No se pudo guardar en el servidor.');

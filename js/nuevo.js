@@ -32,13 +32,11 @@
         return typeof esObraDeGaleria === 'function' ? esObraDeGaleria(o) : true;
       });
 
-      var limite = Date.now() - DIAS_MES * 24 * 60 * 60 * 1000;
-      var recientes = obras.filter(function (o) {
-        var t = fechaMs(o.fechaRegistro);
-        return !isNaN(t) && t >= limite;
-      });
+      /* Solo las tres subidas más recientes; las editadas no cuentan */
+      recientes = obras.slice().sort(function (a, b) {
+        return String(b.fechaRegistro || '').localeCompare(String(a.fechaRegistro || ''));
+      }).slice(0, 3);
 
-      /* Si no hay nada de los últimos 30 días, se muestran las más recientes */
       if (!recientes.length) {
         recientes = obras.slice().sort(function (a, b) {
           return String(b.fechaRegistro || '').localeCompare(String(a.fechaRegistro || ''));
