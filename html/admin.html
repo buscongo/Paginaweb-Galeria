@@ -25,13 +25,17 @@
   <main class="admin-main">
     <!-- Entrada: dos acciones -->
     <div class="admin-acciones">
-      <button type="button" id="btn-editar" class="btn-admin" aria-expanded="false" aria-controls="panel-editar">
-        Editar
-      </button>
-      <a href="subir.html" class="btn-admin">Subir obra</a>
-      <a href="subir.html?tipo=estudio" class="btn-admin">Subir estudio / boceto</a>
-      <a href="exportar.html" class="btn-admin">Exportar PDF</a>
-      <a href="solicitudes.html" class="btn-admin btn-solicitudes">Solicitudes<span class="badge-solicitudes" id="badge-solicitudes" hidden>0</span></a>
+      <div class="admin-acciones-izq">
+        <button type="button" id="btn-editar" class="btn-admin" aria-expanded="false" aria-controls="panel-editar">
+          Editar
+        </button>
+        <a href="subir.html" class="btn-admin">Subir obra</a>
+        <a href="subir.html?tipo=estudio" class="btn-admin">Subir estudio / boceto</a>
+      </div>
+      <div class="admin-acciones-der">
+        <a href="exportar.html" class="btn-admin">Exportar PDF</a>
+        <a href="solicitudes.html" class="btn-admin btn-solicitudes btn-chico">Solicitudes<span class="badge-solicitudes" id="badge-solicitudes" hidden>0</span></a>
+      </div>
     </div>
 
     <p id="aviso-admin" class="aviso-admin" hidden></p>

@@ -1795,7 +1795,7 @@ footer .footer-email {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.7rem 1.5rem;
+  padding: 0.85rem 1.5rem;
   background: var(--bg-card-art);
   color: #fff;
   border: none;
@@ -3575,4 +3575,58 @@ body.con-barra-exportar { padding-bottom: 84px; }
     width: 100%;
   }
   .form-acciones-archivo .btn { flex: 1 1 auto; }
+}
+
+/* ==== Admin: acciones en dos columnas, botones a media altura ==== */
+.admin-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  align-items: start;
+}
+
+.admin-acciones-izq { display: grid; gap: 0.7rem; }
+.admin-acciones-der { display: grid; gap: 0.7rem; justify-items: stretch; }
+
+.admin-acciones .btn-admin { flex: 0 0 auto; }
+
+/* Solicitudes: botón pequeño debajo de Exportar PDF */
+.admin-acciones .btn-chico {
+  justify-self: end;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 700px) {
+  .admin-acciones { grid-template-columns: 1fr; }
+  .admin-acciones .btn-chico { justify-self: stretch; }
+}
+
+/* En exportar, la marca solo aparece en las obras ya seleccionadas */
+.tarjeta-sel .sel-check { color: transparent; }
+.tarjeta-sel.marcada .sel-check { color: #151515; }
+.tarjeta-sel.marcada .sel-check,
+.tarjeta-sel:hover .sel-check { opacity: 1; }
+
+/* La casilla de la serie también queda vacía hasta marcarla */
+.serie-sel input,
+.chk-serie {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+}
+
+.serie-sel input:checked,
+.chk-serie:checked {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 6.5 4.4 10 11 2.6' fill='none' stroke='%23151515' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 11px 11px;
 }
