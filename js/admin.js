@@ -13,11 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
 async function iniciar() {
   try { await aplicarIdioma(); } catch (e) { /* silencioso */ }
 
-  await obtenerSeries(true);
-  await obtenerObras(true);
-
-  pintarFiltros();
-
+  /* La galería no se carga hasta que se abre «Editar» */
   document.getElementById('btn-editar').addEventListener('click', alternarPanel);
   document.getElementById('btn-salir').addEventListener('click', cerrarSesionAdmin);
 
@@ -42,10 +38,34 @@ async function iniciar() {
   }
 
   cablearSeleccion();
-  restaurarFiltros();
 }
 
-function alternarPanel() {
+var datosAdminListos = false;
+
+async function cargarGaleriaAdmin() {
+  if (datosAdminListos) return;
+  var btn = document.getElementById('btn-editar');
+  var texto = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Cargando…';
+  try {
+    await obtenerSeries(true);
+    await obtenerObras(true);
+    datosAdminListos = true;
+  } catch (e) {
+    mostrarAviso('No se pudo cargar la galería.');
+  }
+  btn.disabled = false;
+  btn.textContent = texto;
+}
+
+async function alternarPanel() {
+  if (!datosAdminListos) {
+    await cargarGaleriaAdmin();
+    pintarFiltros();
+    restaurarFiltros();
+  }
+
   editando = !editando;
   var panel = document.getElementById('panel-editar');
   var btn = document.getElementById('btn-editar');

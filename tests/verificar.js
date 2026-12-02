@@ -267,6 +267,19 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('el admin abre sin cargar la galería y la carga al pulsar Editar',
+  /async function cargarGaleriaAdmin/.test(leer('js/admin.js')) &&
+  /if \(!datosAdminListos\)/.test(leer('js/admin.js')));
+
+check('el admin tiene las acciones en dos columnas y Solicitudes pequeño',
+  /admin-acciones-izq/.test(leer('html/admin.html')) &&
+  /admin-acciones-der/.test(leer('html/admin.html')) &&
+  /btn-chico/.test(leer('html/admin.html')) &&
+  /\.admin-acciones-izq/.test(leer('css/styles.css')));
+
+check('en exportar la marca solo aparece en las obras seleccionadas',
+  /\.tarjeta-sel \.sel-check \{ color: transparent/.test(leer('css/styles.css')));
+
 check('archivar y regresar van aparte, a la derecha del formulario',
   /form-acciones-archivo/.test(leer('js/obra-form.js')) &&
   /margin-left: auto/.test(leer('css/styles.css')));
