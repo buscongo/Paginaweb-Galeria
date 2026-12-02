@@ -39,16 +39,6 @@ async function iniciarExportar() {
   document.getElementById('btn-limpiar').addEventListener('click', limpiarSeleccion);
   document.getElementById('btn-exportar').addEventListener('click', abrirModalNombre);
 
-  var buscar = document.getElementById('filtro-buscar');
-  var espera = null;
-  buscar.addEventListener('input', function () {
-    clearTimeout(espera);
-    espera = setTimeout(function () {
-      filtrosExp.texto = normalizarTexto(buscar.value);
-      renderExportar();
-    }, 180);
-  });
-
   document.getElementById('modal-nombre-cerrar').addEventListener('click', cerrarModalNombre);
   document.getElementById('modal-nombre-cancelar').addEventListener('click', cerrarModalNombre);
   document.querySelectorAll('.opcion-formato').forEach(function (b) {
@@ -287,12 +277,7 @@ function nombreSugerido(lang) {
   var en = (lang === 'en');
   var partes = [];
 
-  /* primero lo que es texto: búsqueda, serie y disponibilidad */
-  if (filtrosExp.texto) {
-    var buscado = document.getElementById('filtro-buscar');
-    var tal = buscado ? buscado.value.trim() : '';
-    if (tal) partes.push(tal.charAt(0).toUpperCase() + tal.slice(1));
-  }
+  /* primero lo que es serie y disponibilidad */
 
   if (filtrosExp.serie.length === 1) {
     var s = buscarSerie(filtrosExp.serie[0]);
@@ -465,6 +450,12 @@ async function generarDocumento() {
       return;
     }
 
+    if (imagenes.bajas && imagenes.bajas.length) {
+      estado.textContent = 'Aviso: sin HD en ' + imagenes.bajas.join(', ') +
+        '. Se usó la mejor imagen disponible.';
+      estado.hidden = false;
+    }
+
     var perfilBase = await leerPerfil();
     var docs = [];
 
@@ -525,19 +516,67 @@ async function leerPerfil() {
    Se guardan dos versiones por obra: la grande (hoja) y el thumb (índice),
    más el retrato que va en la hoja de perfil. */
 /* La HD es la misma foto a 1920 px: se arma la ruta a partir de la portada */
+/* Nombres posibles de la foto grande de una obra. No todas las obras se
+   subieron con el mismo esquema (hay miniaturas tipo «bk_2_thumb» y obras
+   cuya portada es la miniatura de un detalle), así que se prueban varios. */
+function raicesPosiblesObra(o) {
+  var campos = [o.imagenHD, o.imagenMedium, o.imagen].filter(Boolean);
+  var raices = [];
+  campos.forEach(function (src) {
+    var m = String(src).match(/^(.*?)(?:_hd|_medium|_thumb)?(\.(?:jpe?g|png|webp))$/i);
+    if (!m) return;
+    [m[1], m[1].replace(/_\d+$/, '')].forEach(function (r) {
+      if (r && raices.indexOf(r + m[2]) === -1) raices.push(r + m[2]);
+    });
+  });
+  return raices;
+}
+
+function nombresPosiblesHD(o) {
+  var salida = [];
+  function agregar(u) { if (u && salida.indexOf(u) === -1) salida.push(u); }
+  if (o.imagenHD) agregar(o.imagenHD);
+  raicesPosiblesObra(o).forEach(function (nombre) {
+    var ext = (nombre.match(/\.(jpe?g|png|webp)$/i) || [''])[0];
+    var raiz = nombre.slice(0, nombre.length - ext.length);
+    agregar(raiz + '_hd' + ext);
+    agregar(nombre);                    /* por si el archivo ya es la grande */
+  });
+  return salida;
+}
+
+/* Respaldo cuando no hay HD: se usa la mejor versión disponible */
+function nombresPosiblesRespaldo(o) {
+  var salida = [];
+  function agregar(u) { if (u && salida.indexOf(u) === -1) salida.push(u); }
+  if (o.imagenMedium) agregar(o.imagenMedium);
+  raicesPosiblesObra(o).forEach(function (nombre) {
+    var ext = (nombre.match(/\.(jpe?g|png|webp)$/i) || [''])[0];
+    var raiz = nombre.slice(0, nombre.length - ext.length);
+    agregar(raiz + '_medium' + ext);
+    agregar(nombre);
+  });
+  if (o.imagen) agregar(o.imagen);
+  return salida;
+}
+
 function rutaHD(o) {
-  var src = o.imagenMedium || o.imagen || '';
-  if (!src) return '';
-  if (/_hd\.(jpg|jpeg|png|webp)$/i.test(src)) return src;
-  if (/_medium\.(jpg|jpeg|png|webp)$/i.test(src)) return src.replace(/_medium\./i, '_hd.');
-  return src.replace(/\.(jpg|jpeg|png|webp)$/i, '_hd.$1');
+  var lista = nombresPosiblesHD(o);
+  return lista.length ? lista[0] : '';
 }
 
 async function prepararImagenes(obras) {
-  var salida = { grande: {}, chico: {}, retrato: '', faltan: [] };
+  var salida = { grande: {}, chico: {}, retrato: '', faltan: [], bajas: [] };
   for (var i = 0; i < obras.length; i++) {
     var o = obras[i];
-    var hd = await embeber(rutaHD(o));
+    var hd = '';
+    var candidatos = nombresPosiblesHD(o);
+    for (var c = 0; c < candidatos.length && !hd; c++) hd = await embeber(candidatos[c]);
+    if (!hd) {
+      var respaldo = nombresPosiblesRespaldo(o);
+      for (var b = 0; b < respaldo.length && !hd; b++) hd = await embeber(respaldo[b]);
+      if (hd) salida.bajas.push(o.titulo || o.id);
+    }
     if (!hd) { salida.faltan.push(o); continue; }
     salida.grande[o.id] = hd;
     salida.chico[o.id] = await embeber(o.imagen || o.imagenMedium, 500);

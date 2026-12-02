@@ -126,6 +126,59 @@ function existeImagen(rel) {
   return fs.existsSync(path.join(DATA_DIR, rel)) || fs.existsSync(path.join(__dirname, rel));
 }
 
+
+/* ---- Variantes de imagen de una obra ----
+   Algunas obras viejas quedaron guardadas solo con la miniatura (o con la
+   miniatura de un detalle) y sin los campos de medium/HD, aunque los archivos
+   sí están en el disco. Aquí se completan mirando lo que realmente existe. */
+/* Todas las raíces de nombre posibles de una obra: los tres campos guardados
+   y la variante sin el número final (hay miniaturas tipo «bk_2_thumb»). */
+function raicesPosibles(o) {
+  var campos = [o.imagenHD, o.imagenMedium, o.imagen].filter(Boolean);
+  var raices = [];
+  campos.forEach(function (src) {
+    var m = String(src).match(/^(.*?)(?:_hd|_medium|_thumb)?(\.(?:jpe?g|png|webp))$/i);
+    if (!m) return;
+    [m[1], m[1].replace(/_\d+$/, '')].forEach(function (raiz) {
+      if (raiz && raices.indexOf(raiz + m[2]) === -1) raices.push(raiz + m[2]);
+    });
+  });
+  return raices;
+}
+
+function variantesObra(o) {
+  var raices = raicesPosibles(o);
+  if (!raices.length) return null;
+  var salida = { thumb: '', medium: '', hd: '' };
+  raices.forEach(function (nombre) {
+    var ext = (nombre.match(/\.(jpe?g|png|webp)$/i) || [''])[0];
+    var raiz = nombre.slice(0, nombre.length - ext.length);
+    ['thumb', 'medium', 'hd'].forEach(function (clave) {
+      if (salida[clave]) return;
+      var f = raiz + '_' + clave + ext;
+      if (existeImagen(f)) salida[clave] = f;
+    });
+  });
+  if (!salida.thumb) salida.thumb = o.imagen || '';
+  return salida;
+}
+
+function normalizarImagenesObras(db) {
+  var cambios = 0;
+  (db.obras || []).forEach(function (o) {
+    var v = variantesObra(o);
+    if (!v) return;
+    if (!o.imagen && existeImagen(v.thumb)) { o.imagen = v.thumb; cambios++; }
+    if (!o.imagenMedium && existeImagen(v.medium)) { o.imagenMedium = v.medium; cambios++; }
+    if (!o.imagenHD && existeImagen(v.hd)) { o.imagenHD = v.hd; cambios++; }
+  });
+  if (cambios) {
+    guardarDB(db);
+    console.log('Imágenes completadas en ' + cambios + ' campos de obra.');
+  }
+  return cambios;
+}
+
 /* ---- Middleware ---- */
 app.use(express.json({ limit: '200mb' }));
 
@@ -256,6 +309,24 @@ app.get('/api/solicitudes', requiereAdmin, function (req, res) {
 });
 
 /* Cuántas quedan sin revisar (para el número del botón) */
+
+/* Revisión de imágenes: qué le falta a cada obra en el disco */
+app.get('/api/imagenes/revisar', function (req, res) {
+  if (!autenticado(req)) return res.status(401).json({ error: 'Sesión no válida' });
+  var db = cargarDB();
+  var faltan = [];
+  (db.obras || []).forEach(function (o) {
+    var v = variantesObra(o);
+    if (!v) { faltan.push({ id: o.id, titulo: o.titulo, sin_nada: true }); return; }
+    var f = [];
+    if (!existeImagen(v.thumb)) f.push('thumb');
+    if (!existeImagen(v.medium)) f.push('medium');
+    if (!existeImagen(v.hd)) f.push('hd');
+    if (f.length) faltan.push({ id: o.id, titulo: o.titulo, faltan: f, base: v.thumb });
+  });
+  res.json({ total: (db.obras || []).length, con_faltantes: faltan.length, obras: faltan });
+});
+
 app.get('/api/solicitudes/pendientes', requiereAdmin, function (req, res) {
   res.json({ ok: true, pendientes: SOLICITUDES.filter(function (x) { return !x.leida; }).length });
 });
@@ -492,7 +563,8 @@ app.use(function (req, res) {
 /* ---- Iniciar ---- */
 app.listen(PORT, function () {
   sembrarDatos();
-cargarSolicitudes();
+  normalizarImagenesObras(cargarDB());
+  cargarSolicitudes();
   console.log('Servidor corriendo en http://localhost:' + PORT);
   console.log('Datos en: ' + DATA_DIR);
   if (process.env.RENDER && !process.env.DATA_DIR) {
