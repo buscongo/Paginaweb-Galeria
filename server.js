@@ -163,6 +163,34 @@ function variantesObra(o) {
   return salida;
 }
 
+/* Algunas obras quedaron con una foto de detalle como imagen principal: pasó
+   cuando elegir el thumbnail reordenaba las fotos. Aquí se devuelve a su lugar
+   la que era la principal (la que no lleva «_detN_»), sin borrar nada. */
+function repararPortadasDetalle(db) {
+  var arregladas = [];
+  (db.obras || []).forEach(function (o) {
+    var det = Array.isArray(o.detalles) ? o.detalles : [];
+    if (!/_det\d+_/i.test(o.imagen || '')) return;
+    var idx = -1;
+    for (var i = 0; i < det.length; i++) {
+      if (det[i] && det[i].thumb && !/_det\d+_/i.test(det[i].thumb)) { idx = i; break; }
+    }
+    if (idx < 0) return;
+    var eraPrincipal = variantesObra({ imagen: det[idx].thumb, imagenMedium: det[idx].medium, imagenHD: det[idx].hd });
+    var eraDetalle = { thumb: o.imagen || '', medium: o.imagenMedium || '', hd: o.imagenHD || '' };
+    o.imagen = (eraPrincipal && eraPrincipal.thumb) || det[idx].thumb;
+    o.imagenMedium = (eraPrincipal && eraPrincipal.medium) || det[idx].medium || '';
+    o.imagenHD = (eraPrincipal && eraPrincipal.hd) || det[idx].hd || '';
+    det[idx] = eraDetalle;
+    arregladas.push(o.titulo || o.id);
+  });
+  if (arregladas.length) {
+    guardarDB(db);
+    console.log('Portada restaurada en: ' + arregladas.join(', '));
+  }
+  return arregladas;
+}
+
 function normalizarImagenesObras(db) {
   var cambios = 0;
   (db.obras || []).forEach(function (o) {
@@ -563,7 +591,9 @@ app.use(function (req, res) {
 /* ---- Iniciar ---- */
 app.listen(PORT, function () {
   sembrarDatos();
-  normalizarImagenesObras(cargarDB());
+  var baseDatos = cargarDB();
+  repararPortadasDetalle(baseDatos);
+  normalizarImagenesObras(baseDatos);
   cargarSolicitudes();
   console.log('Servidor corriendo en http://localhost:' + PORT);
   console.log('Datos en: ' + DATA_DIR);

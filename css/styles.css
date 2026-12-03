@@ -2139,9 +2139,17 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 /* Modal del nombre de la portada */
 .modal-nombre {
-  max-width: 460px;
+  max-width: 520px;
   max-height: calc(100vh - 3rem);
   overflow-y: auto;
+  padding: 1.9rem 1.7rem 1.6rem;   /* el texto no toca los bordes */
+}
+
+.opciones-idioma {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .modal-nombre h3 {

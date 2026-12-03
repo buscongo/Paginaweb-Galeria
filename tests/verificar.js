@@ -267,6 +267,10 @@ check('el PDF móvil usa el mismo gris, el doble de tipografía y el número aba
   /'\.fila-m dt \{[^']*font-size: 20px/.test(leer('js/exportar.js')) &&
   /'\.numero-m \{ position: absolute; right: 56px; bottom: 40px/.test(leer('js/exportar.js')));
 
+check('el servidor devuelve la portada original cuando una obra quedo con un detalle',
+  /function repararPortadasDetalle/.test(leer('server.js')) &&
+  /repararPortadasDetalle\(baseDatos\)/.test(leer('server.js')));
+
 check('en editar, archivar y cancelar van a la izquierda y guardar en verde a la derecha',
   /btn-classList|btn\.classList\.add\('btn-guardar-der', 'btn-exito'\)/.test(leer('js/obra-form.js')) &&
   /\.btn-exito[,\s]/.test(leer('css/styles.css')) &&
@@ -289,7 +293,7 @@ check('la ficha y el PDF usan la imagen principal, no el thumbnail',
 check('el servidor completa medium y HD mirando los archivos que existen',
   /function normalizarImagenesObras/.test(leer('server.js')) &&
   /raicesPosibles/.test(leer('server.js')) &&
-  /normalizarImagenesObras\(cargarDB\(\)\)/.test(leer('server.js')));
+  /normalizarImagenesObras\(baseDatos\)/.test(leer('server.js')));
 
 check('hay un reporte de imágenes que faltan por obra (solo con sesión)',
   /app\.get\('\/api\/imagenes\/revisar'/.test(leer('server.js')));
