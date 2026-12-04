@@ -44,10 +44,11 @@ function cablearSwipeModal(o) {
   }, { passive: true });
 }
 
-var filtros={busqueda:'',serieId:'',ano:'',disponible:'',tamano:''};
+var filtros={busqueda:''};
+var filtrosMulti={serie:[],ano:[],disponible:[],tamano:[]};
 function tamanoObra(o){var a=o.ancho,b=o.alto;if(!a||!b)return '';var p=a+b;if(p<=75)return 'pequeño';if(p<=178)return 'mediano';return 'grande';}
 async function cargarObrasActuales(){var c=document.getElementById('obras-actual-container');if(!c)return;var o=await obtenerObras();var a=añoActual();var filtradas=o.filter(function(x){return x.anio===a;});filtradas.sort(function(x,y){return y.fechaRegistro.localeCompare(x.fechaRegistro);});if(filtradas.length===0){c.innerHTML='<p class="mensaje-vacio">'+t('sinObrasAño')+'</p>';return;}c.innerHTML='';filtradas.forEach(function(o){c.appendChild(crearTarjetaObra(o));});}
-async function renderizarGaleria(){var c=document.getElementById('galeria-container');if(!c)return;await obtenerSeries();var o=await obtenerObras();var f=o.filter(function(x){if(filtros.busqueda&&!x.titulo.toLowerCase().includes(filtros.busqueda.toLowerCase()))return false;if(filtros.serieId&&x.serieId!==filtros.serieId)return false;if(filtros.ano&&x.anio!==parseInt(filtros.ano))return false;if(filtros.disponible!==''&&x.disponible.toString()!==filtros.disponible)return false;if(filtros.tamano&&tamanoObra(x)!==filtros.tamano)return false;return true;});f.sort(function(x,y){return y.fechaRegistro.localeCompare(x.fechaRegistro);});if(f.length===0){c.innerHTML='<p class="mensaje-vacio">'+(o.length===0?t('sinObras'):t('sinResultadosFiltro'))+'</p>';c.classList.add('vacia');return;}{c.classList.remove('vacia');c.innerHTML='';f.forEach(function(o){c.appendChild(crearTarjetaObra(o));});}}
+async function renderizarGaleria(){var c=document.getElementById('galeria-container');if(!c)return;await obtenerSeries();var o=await obtenerObras();var f=aplicarFiltrosObras(o,filtrosMulti).filter(function(x){if(filtros.busqueda&&!x.titulo.toLowerCase().includes(filtros.busqueda.toLowerCase()))return false;return true;});f.sort(function(x,y){return y.fechaRegistro.localeCompare(x.fechaRegistro);});if(f.length===0){c.innerHTML='<p class="mensaje-vacio">'+(o.length===0?t('sinObras'):t('sinResultadosFiltro'))+'</p>';c.classList.add('vacia');return;}{c.classList.remove('vacia');c.innerHTML='';f.forEach(function(o){c.appendChild(crearTarjetaObra(o));});}}
 function crearTarjetaObra(o){var d=document.createElement('div');d.className='tarjeta-obra';d.setAttribute('data-id',o.id);var s=buscarSerie(o.serieId);var ns=s?t('prefijoSerie')+capitalizar(s.tema):t('sinSerie');
     // Indicador solo cuando NO disponible (disponible: false)
     var selloActualizado = '';   // sin marca de «actualizado» en la tarjeta
@@ -61,7 +62,20 @@ function cerrarModalPrecio(){var ov=document.getElementById('precio-modal-overla
 async function archivarObraActual(o){await archivarObraAPI(o.id);invalidarCache();cerrarModal();await renderizarGaleria();if(typeof cargarObrasActuales==='function'){await cargarObrasActuales();}alert(t('alertObraArchivada'));}
 function cerrarModal(){var ov=document.getElementById('modal-overlay');if(ov)ov.classList.remove('activo');document.body.style.overflow='';try{history.replaceState({modal:false}, '', location.pathname+location.search);}catch(e){}}
 function inicializarModal(){var ov=document.getElementById('modal-overlay');if(!ov)return;ov.addEventListener('click',function(e){if(e.target===ov)cerrarModal();});var mc=document.getElementById('modal-content');if(mc){mc.addEventListener('click',function(e){if(e.target.closest('.modal-imagen'))return;if(e.target.closest('button'))return;cerrarModal();});}window.addEventListener('popstate',function(e){if(ov&&ov.classList.contains('activo'))cerrarModal();});}
-function inicializarFiltros(){var b=document.getElementById('filtro-busqueda');var dt=0;var s=document.getElementById('filtro-serie');var a=document.getElementById('filtro-ano');var d=document.getElementById('filtro-disponibilidad');if(b){b.addEventListener('input',function(e){filtros.busqueda=e.target.value;clearTimeout(dt);dt=setTimeout(async function(){await renderizarGaleria();},300);});}if(s){s.addEventListener('change',async function(e){filtros.serieId=e.target.value;await renderizarGaleria();});}if(a){a.addEventListener('change',async function(e){filtros.ano=e.target.value;await renderizarGaleria();});}if(d){d.addEventListener('change',async function(e){filtros.disponible=e.target.value;await renderizarGaleria();});}var tm=document.getElementById('filtro-tamano');if(tm){tm.addEventListener('change',function(){filtros.tamano=tm.value;renderizarGaleria();});if(typeof poblarSelectTamano==='function')poblarSelectTamano(tm);}var l=document.getElementById('limpiar-filtros');if(l){l.addEventListener('click',function(){filtros={busqueda:'',serieId:'',ano:'',disponible:'',tamano:''};if(b)b.value='';if(s)s.value='';if(a)a.value='';if(d)d.value='';if(tm)tm.value='';renderizarGaleria();})}}
+function inicializarFiltros(){
+  var caja=document.getElementById('filtros-galeria');
+  if(!caja||typeof crearBarraFiltros!=='function')return;
+  obtenerObras().then(function(obras){
+    return obtenerSeries().then(function(){ return obras; });
+  }).then(function(obras){
+    crearBarraFiltros(caja,{
+      obras:obras,
+      series:cacheSeries,
+      alCambiar:function(v){ filtrosMulti=v; renderizarGaleria(); }
+    });
+  }).catch(function(){});
+}
+
 function poblarSelectTamano(s){if(!s)return;s.innerHTML='<option value="">'+t('todosTamano')+'</option><option value="pequeño">'+t('tamanoPequeno')+'</option><option value="mediano">'+t('tamanoMediano')+'</option><option value="grande">'+t('tamanoGrande')+'</option>';}
 async function actualizarFiltrosSerie(){var s=document.getElementById('filtro-serie');if(!s)return;await obtenerSeries();var series=cacheSeries;if(series.length===0){s.innerHTML='<option value="">'+t('todasSeries')+'</option>';return;}var html='<option value="">'+t('todasSeries')+'</option>';series.forEach(function(x){html+='<option value="'+x.id+'">'+escaparHTML(x.tema)+'</option>';});s.innerHTML=html;}
 async function actualizarFiltroAno(){var s=document.getElementById('filtro-ano');if(!s)return;var o=await obtenerObras();var años=[];var vistos={};o.forEach(function(x){var a=parseInt(x.anio,10);if(!isNaN(a)&&a>0&&!vistos[a]){vistos[a]=true;años.push(a);}});años.sort(function(a,b){return b-a;});var h='<option value="">'+t('todosAños')+'</option>';años.forEach(function(a){h+='<option value="'+a+'">'+a+'</option>';});s.innerHTML=h;}

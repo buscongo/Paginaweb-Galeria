@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Estudios y bocetos — Andrés Ramírez Ortíz</title>
   <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261203g">
+  <link rel="stylesheet" href="../css/styles.css?v=20261204a">
 </head>
 <body>
   <nav class="series-tabs" id="series-tabs">
@@ -32,6 +32,7 @@
     <div class="proceso-intro">
       <p>Pruebas, apuntes y bocetos de taller.</p>
     </div>
+    <div id="filtros-estudios"></div>
     <div id="galeria-estudios" class="galeria-serie proceso-galeria"></div>
 
     <footer class="pie-pagina">
@@ -53,8 +54,19 @@
     </footer>
   </main>
 
-  <script src="../js/data.js?v=20261203g"></script>
-  <script src="../js/filtros-movil.js?v=20261203g"></script>
-  <script src="../js/estudios.js?v=20261203g"></script>
+  <!-- Modal: Detalles de obra -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button type="button" class="modal-cerrar" aria-label="Cerrar">&times;</button>
+      <div id="modal-content" class="modal-content"></div>
+    </div>
+  </div>
+
+
+  <script src="../js/data.js?v=20261204a"></script>
+  <script src="../js/filtros-multi.js?v=20261204a"></script>
+  <script src="../js/traducciones.js?v=20261204a"></script>
+  <script src="../js/gallery.js?v=20261204a"></script>
+  <script src="../js/estudios.js?v=20261204a"></script>
 </body>
 </html>

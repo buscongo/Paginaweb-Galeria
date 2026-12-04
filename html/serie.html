@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="titulo">Andrés Ramírez Ortíz</title>
   <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261203g">
+  <link rel="stylesheet" href="../css/styles.css?v=20261204a">
 </head>
 <body>
   <!-- Franja de pestañas: navegación por series (encima del header) -->
@@ -32,16 +32,7 @@
 
   <!-- Grid de obras de la serie -->
   <main>
-    <div class="filtros-barra">
-      <button type="button" class="filtros-toggle" id="filtros-toggle"
-              aria-expanded="false" aria-controls="filtros-panel">Filtrar</button>
-      <div class="filtros-selects" id="filtros-panel">
-        <label class="filtro-campo" for="filtro-disponibilidad">
-          <span class="filtro-etiqueta">Disponibilidad</span>
-          <select id="filtro-disponibilidad"></select>
-        </label>
-      </div>
-    </div>
+    <div id="filtros-serie"></div>
     <div id="galeria-series" class="galeria-serie"></div>
 
   <!-- Pie de página: datos de contacto -->
@@ -72,9 +63,10 @@
     </div>
   </div>
 
-  <script src="../js/data.js?v=20261203g"></script>
-  <script src="../js/filtros-movil.js?v=20261203g"></script>
-  <script src="../js/gallery.js?v=20261203g"></script>
-  <script src="../js/serie.js?v=20261203g"></script>
+  <script src="../js/data.js?v=20261204a"></script>
+  <script src="../js/filtros-movil.js?v=20261204a"></script>
+  <script src="../js/filtros-multi.js?v=20261204a"></script>
+  <script src="../js/gallery.js?v=20261204a"></script>
+  <script src="../js/serie.js?v=20261204a"></script>
 </body>
 </html>

@@ -22,10 +22,6 @@ async function iniciar() {
   document.getElementById('btn-salir').addEventListener('click', cerrarSesionAdmin);
 
 
-  document.getElementById('filtro-serie').addEventListener('change', render);
-  document.getElementById('filtro-ano').addEventListener('change', render);
-  document.getElementById('filtro-disponibilidad').addEventListener('change', render);
-
   var chk = document.getElementById('chk-archivadas');
   chk.addEventListener('change', async function () {
     setMostrarArchivadas(chk.checked);
@@ -108,9 +104,7 @@ window.addEventListener('resize', function () {
 
 function abrirPanel(nombre, src, boton) {
   var esEditar = nombre === 'editar';
-  var yaAbierto = panelActivo === nombre && !esEditar;
-
-  if (yaAbierto) { ocultarPaneles(); panelActivo = null; editando = false; return; }
+  if (panelActivo === nombre) return;   /* ya está abierta: no se retrae */
 
   ocultarPaneles();
   panelActivo = nombre;
@@ -159,7 +153,8 @@ async function cargarGaleriaAdmin() {
 
 async function alternarPanel() {
   var btn = document.getElementById('btn-editar');
-  var abrir = panelActivo !== 'editar';
+  if (panelActivo === 'editar') return;   /* no se retrae: solo cambia de sección */
+  var abrir = true;
 
   if (abrir && !datosAdminListos) {
     await cargarGaleriaAdmin();
@@ -185,44 +180,30 @@ function alternarPanelEditar(abrir) {
   }
 }
 
+var filtrosAdmin = { serie: [], ano: [], disponible: [], tamano: [] };
+
+/* La misma barra con casillas que en el resto del sitio */
 function pintarFiltros() {
-  var selSerie = document.getElementById('filtro-serie');
-  var selAnio = document.getElementById('filtro-ano');
-  var selDisp = document.getElementById('filtro-disponibilidad');
-
-  selSerie.innerHTML = '<option value="">Todas las series</option>' +
-    seriesOrdenadas(cacheSeries, cacheObras).map(function (s) {
-      return '<option value="' + s.id + '">' + escaparHTML(s.tema) + '</option>';
-    }).join('');
-
-  var anios = {};
-  cacheObras.forEach(function (o) {
-    if (Number(o.anio) > 0) anios[o.anio] = true;   // sin el año 0
+  var caja = document.getElementById('filtros-admin');
+  if (!caja || typeof crearBarraFiltros !== 'function') return;
+  if (caja.getAttribute('data-listo')) return;
+  crearBarraFiltros(caja, {
+    obras: cacheObras,
+    series: cacheSeries,
+    alCambiar: function (v) {
+      filtrosAdmin = v;
+      guardarFiltros();
+      render();
+    }
   });
-  selAnio.innerHTML = '<option value="">Todos los años</option>' +
-    Object.keys(anios).map(Number).sort(function (a, b) { return b - a; }).map(function (a) {
-      return '<option value="' + a + '">' + a + '</option>';
-    }).join('');
-
-  if (selDisp) {
-    selDisp.innerHTML = '<option value="">Toda disponibilidad</option>' +
-      '<option value="true">Disponibles</option>' +
-      '<option value="false">No disponibles</option>';
-  }
+  caja.setAttribute('data-listo', '1');
 }
 
 function obrasFiltradas() {
-  var sId = document.getElementById('filtro-serie').value;
-  var anio = document.getElementById('filtro-ano').value;
-  var disp = document.getElementById('filtro-disponibilidad');
-  var disponible = disp ? disp.value : '';
-  return cacheObras.filter(function (o) {
-    if (sId && o.serieId !== sId) return false;
-    if (anio && String(o.anio) !== String(anio)) return false;
-    if (disponible === 'true' && !o.disponible) return false;
-    if (disponible === 'false' && o.disponible) return false;
-    return true;
-  });
+  var lista = (typeof aplicarFiltrosObras === 'function')
+    ? aplicarFiltrosObras(cacheObras, filtrosAdmin)
+    : cacheObras.slice();
+  return lista;
 }
 
 function render() {
@@ -295,6 +276,8 @@ function render() {
       chk.addEventListener('click', function (e) { e.stopPropagation(); });
       chk.addEventListener('change', function (e) {
         e.stopPropagation();
+        var tarjeta = chk.closest('.tarjeta-admin');
+        if (tarjeta) tarjeta.classList.toggle('marcada', chk.checked);
         alternarSeleccion(chk.getAttribute('data-id'), chk.checked);
       });
     }
@@ -322,9 +305,7 @@ function capitalizar(txt) {
 function guardarFiltros() {
   try {
     sessionStorage.setItem(CLAVE_FILTROS, JSON.stringify({
-      serie: document.getElementById('filtro-serie').value,
-      anio: document.getElementById('filtro-ano').value,
-      disp: document.getElementById('filtro-disponibilidad').value,
+      filtros: filtrosAdmin,
       archivadas: document.getElementById('chk-archivadas').checked
     }));
   } catch (e) { /* sin sessionStorage */ }
@@ -342,9 +323,7 @@ function restaurarFiltros() {
     recargar = true;
   }
 
-  document.getElementById('filtro-serie').value = datos.serie || '';
-  document.getElementById('filtro-ano').value = datos.anio || '';
-  document.getElementById('filtro-disponibilidad').value = datos.disp || '';
+  if (datos.filtros) filtrosAdmin = datos.filtros;
 
   if (!editando) alternarPanel(); else render();
 

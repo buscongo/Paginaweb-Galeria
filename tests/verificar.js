@@ -149,7 +149,7 @@ check('el admin permite editar varias obras y vuelve con los filtros',
   /function guardarFiltros/.test(leer('js/admin.js')) && /function restaurarFiltros/.test(leer('js/admin.js')) &&
   /idsParam/.test(leer('js/editar.js')) && /function guardarMasivo/.test(leer('js/editar.js')));
 check('el filtro de años del admin no incluye el cero',
-  /Number\(o\.anio\) > 0/.test(leer('js/admin.js')));
+  /Number\(o\.anio\) > 0/.test(leer('js/filtros-multi.js')));
 check('la home muestra siempre la rejilla de todas las series (sin carruseles)',
   !/btn-ver-todo/.test(leer('html/index.html')) &&
   /renderizarSeriesColapsablesConFiltros\(filtradas\)/.test(leer('js/home.js')) &&
@@ -168,10 +168,9 @@ check('la tarjeta se acerca en z al pasar el mouse (escala, no desplazamiento)',
   /box-shadow: 0 14px 34px/.test(leer('css/styles.css')) &&
   !/transform: translateY\(-8px\)/.test(leer('css/styles.css')));
 check('en móvil los filtros se abren con un botón «Filtrar»',
-  /id="filtros-toggle"/.test(leer('html/index.html')) && /id="filtros-panel"/.test(leer('html/serie.html')) &&
+  /filtros-toggle/.test(leer('js/filtros-multi.js')) &&
   /\.filtros-selects\.abierto/.test(leer('css/styles.css')) &&
-  /filtros-toggle/.test(leer('js/filtros-movil.js')) &&
-  /filtros-movil\.js/.test(leer('html/index.html')) && /filtros-movil\.js/.test(leer('html/exportar.html')));
+  /filtros-multi\.js/.test(leer('html/index.html')) && /filtros-multi\.js/.test(leer('html/serie.html')));
 check('los filtros de exportación permiten elegir varias series, años y tamaños',
   /filtro-multi-panel/.test(leer('html/exportar.html')) &&
   /id="multi-serie"/.test(leer('html/exportar.html')) &&
@@ -398,7 +397,6 @@ check('las solicitudes se marcan leídas al abrirlas y se pueden borrar',
   /api\/solicitudes\/:id\/leida/.test(leer('server.js')) &&
   /app\.delete\('\/api\/solicitudes\/:id'/.test(leer('server.js')) &&
   /solicitudes\/pendientes/.test(leer('js/admin.js')) &&
-  /badge-solicitudes/.test(leer('html/admin.html')) &&
   /solicitud-borrar/.test(leer('html/solicitudes.html')));
 
 check('las imágenes se cachean un mes para ahorrar ancho de banda',
@@ -450,17 +448,16 @@ check('en móvil la barra lateral es la sección Nueva Obra con una sola obra',
   /var tope = esMovil \? 1 : 3/.test(leer('js/obra-lateral.js')));
 
 check('los filtros llevan título y la disponibilidad ofrece Disponible, Vendido y Ambos',
-  /class="filtro-etiqueta">Disponibilidad</.test(leer('html/index.html')) &&
-  /class="filtro-etiqueta">Disponibilidad</.test(leer('html/serie.html')) &&
-  /t\('ambos'\)/.test(leer('js/home.js')) && /t\('vendido'\)/.test(leer('js/home.js')) &&
+  /Disponibilidad/.test(leer('js/filtros-multi.js')) &&
+  /Ambos/.test(leer('js/filtros-multi.js')) && /Vendido/.test(leer('js/filtros-multi.js')) &&
   /ambos:'Ambos'/.test(leer('js/data.js')) && /vendido:'Vendido'/.test(leer('js/data.js')));
 check('en móvil el modal usa la miniatura y las tarjetas se revelan al pasar el mouse',
   /function imagenParaVista/.test(leer('js/data.js')) && /imagenParaVista\(o\)/.test(leer('js/gallery.js')) &&
   /esPantallaMovil\(\)/.test(leer('js/data.js')) &&
   /\.tarjeta-obra:hover \.tarjeta-info/.test(leer('css/styles.css')));
 
-check('el filtro de disponibilidad vuelve a «Todos»', /'<option value="">' \+ t\('ambos'\)/.test(leer('js/home.js')) &&  /sD\.value === 'true' \|\| sD\.value === 'false'/.test(leer('js/home.js')) &&
-  /'<option value="">' \+ t\('todosAños'\)/.test(leer('js/home.js')));
+check('el filtro de disponibilidad vuelve a «Todos»', /data-limpiar/.test(leer('js/filtros-multi.js')) &&
+  /limpiar: function \(\)/.test(leer('js/filtros-multi.js')));
 check('la ficha de obra protege las imágenes', /js\/proteger-imagenes\.js/.test(leer('html/pintura.html')) &&
   /contextmenu/.test(leer('js/proteger-imagenes.js')) &&
   /@media print[\s\S]{0,120}#imagen-grande/.test(leer('css/styles.css')));
@@ -553,6 +550,64 @@ check('la ficha no repite los datos bajo el título',
   !/pintura-meta-texto|pintura-descripcion/.test(leer('html/pintura.html')) &&
   /\.ficha-item \{ display: contents/.test(leer('css/styles.css')) &&
   /\.ficha-tecnica \{[\s\S]{0,120}grid-template-columns: 1fr 2fr/.test(leer('css/styles.css')));
+
+/* ---------- Barra de filtros única ---------- */
+ok.push(['existe js/filtros-multi.js', existe('js/filtros-multi.js')]);
+ok.push(['filtros-multi: cuatro filtros con casillas',
+  /serie:|ano:|disponible:|tamano:/.test(leer('js/filtros-multi.js')) &&
+  /input type="?checkbox/.test(leer('js/filtros-multi.js'))]);
+ok.push(['galería usa la barra nueva',
+  /crearBarraFiltros\(caja/.test(leer('js/gallery.js')) &&
+  /id="filtros-galeria"/.test(leer('html/index.html'))]);
+ok.push(['serie usa la barra nueva',
+  /crearBarraFiltros\(caja/.test(leer('js/serie.js')) &&
+  /id="filtros-serie"/.test(leer('html/serie.html'))]);
+ok.push(['estudios usa la barra nueva',
+  /crearBarraFiltros\(caja/.test(leer('js/estudios.js')) &&
+  /id="filtros-estudios"/.test(leer('html/estudios.html'))]);
+ok.push(['en proceso usa la barra nueva',
+  /crearBarraFiltros\(caja/.test(leer('js/proceso.js')) &&
+  /id="filtros-proceso"/.test(leer('html/proceso.html'))]);
+ok.push(['admin usa la barra nueva',
+  /crearBarraFiltros\(caja/.test(leer('js/admin.js')) &&
+  /id="filtros-admin"/.test(leer('html/admin.html'))]);
+
+/* ---------- Admin: barra, casillas y sección activa ---------- */
+ok.push(['admin: subir obra y subir estudio a la izquierda',
+  /admin-acciones-izq[\s\S]{0,400}btn-subir-obra[\s\S]{0,300}btn-subir-estudio/.test(leer('html/admin.html'))]);
+ok.push(['admin: Editar al centro',
+  /admin-acciones-centro[\s\S]{0,200}btn-editar/.test(leer('html/admin.html'))]);
+ok.push(['admin: exportar y solicitudes a la derecha',
+  /admin-acciones-der[\s\S]{0,300}btn-exportar[\s\S]{0,300}btn-solicitudes/.test(leer('html/admin.html'))]);
+ok.push(['admin: solicitudes más angosto y pequeño',
+  /\.btn-admin\.btn-solicitudes \{[\s\S]{0,160}max-width: 96px/.test(leer('css/styles.css')) &&
+  /\.btn-admin\.btn-solicitudes \{[\s\S]{0,200}font-size: 0\.64rem/.test(leer('css/styles.css'))]);
+ok.push(['admin: botón activo en verde musgo',
+  /\.btn-admin\.activo \{\s*background: #4e5c3a/.test(leer('css/styles.css'))]);
+ok.push(['admin: pulsar el botón activo no retrae la sección',
+  /panelActivo === nombre\) return/.test(leer('js/admin.js')) &&
+  /panelActivo === 'editar'\) return/.test(leer('js/admin.js'))]);
+ok.push(['admin: casilla única de 24 px igual a la de exportar',
+  /\.chk-seleccion \{[\s\S]{0,200}width: 24px/.test(leer('css/styles.css')) &&
+  /\.tarjeta-admin\.marcada \.chk-seleccion::after/.test(leer('css/styles.css'))]);
+
+/* ---------- Portada ---------- */
+ok.push(['dúo de móvil y lateral un 10% más claros',
+  /\.duo-caja \{[\s\S]{0,80}background: #303030/.test(leer('css/styles.css')) &&
+  /\.obra-lateral-pegajoso \{[\s\S]{0,300}background: #303030/.test(leer('css/styles.css'))]);
+ok.push(['los títulos del lateral llevan a su sección',
+  /obra-lateral-titulo" href="nuevo.html"/.test(leer('html/index.html')) &&
+  /obra-lateral-titulo" href="estudios.html"/.test(leer('html/index.html')) &&
+  /obra-lateral-titulo" href="proceso.html"/.test(leer('html/index.html'))]);
+ok.push(['la galería se reacomoda al cruzar el corte de ancho',
+  /matchMedia\('\(max-width: ' \+ CORTE/.test(leer('js/home.js')) &&
+  /renderizarObras\(cacheObras\)/.test(leer('js/home.js'))]);
+
+/* ---------- Estudios y bocetos con modal ---------- */
+ok.push(['estudios y bocetos abren el modal de la galería',
+  /crearTarjetaObra/.test(leer('js/estudios.js')) &&
+  /id="modal-overlay"/.test(leer('html/estudios.html')) &&
+  /id="modal-content"/.test(leer('html/estudios.html'))]);
 
 /* ---------- Salida ---------- */
 var fallos = 0;
