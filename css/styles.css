@@ -3970,7 +3970,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
    (la columna tiene 24 px de relleno arriba y 20 px a los lados). */
 @media (min-width: 1280px) {
   .volver-sticky .btn-volver-mini {
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% - 20px));   /* 20 px de aire con la columna */
     top: 24px;
   }
 }
