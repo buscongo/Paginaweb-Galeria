@@ -2879,11 +2879,18 @@ body.con-barra-exportar { padding-bottom: 84px; }
     border: none;
     border-bottom: 1px solid var(--border);
     z-index: 6;
+    backdrop-filter: none;        /* el blur repintaba tarde y se veía temblor */
+    -webkit-backdrop-filter: none;
+    transition: none;
     justify-content: center;
     gap: 18px;
     padding: 0;
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
   }
+
+  /* al bajar la página la barra NO se esconde: queda siempre pegada */
+  body.nav-oculta .series-tabs.en-flujo,
+  body.nav-oculta .series-tabs { transform: none; }
 
   .series-tabs.en-flujo .tab { display: inline-block; }
   .series-tabs.en-flujo .series-toggle { display: none; }

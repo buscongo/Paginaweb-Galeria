@@ -28,6 +28,8 @@ function crearBarraFiltros(contenedor, opciones) {
   var series = opt.series || [];
   var idBase = 'fm' + Math.random().toString(36).slice(2, 7);
   var campos = opt.campos || ['serie', 'ano', 'disponibilidad', 'tamano'];
+  /* Opciones que no son series pero se filtran junto a ellas (admin) */
+  var extras = opt.seriesExtra || [];
   var valor = { serie: [], ano: [], disponible: [], tamano: [] };
 
   contenedor.classList.add('filtros-barra');
@@ -64,10 +66,14 @@ function crearBarraFiltros(contenedor, opciones) {
     var cajaSerie = cajaDe('serie');
     if (cajaSerie) {
       cajaSerie.querySelector('.filtro-multi-panel').innerHTML =
-        filtrosSeriesOrdenadas(series, obras).map(function (s) {
+        (filtrosSeriesOrdenadas(series, obras).map(function (s) {
           return '<label class="multi-opcion"><input type="checkbox" value="' + escaparHTML(s.id) + '">' +
             '<span>' + escaparHTML(capitalizarFiltro(s.tema)) + '</span></label>';
-        }).join('') || '<span class="multi-vacio">Sin series</span>';
+        }).join('') +
+        extras.map(function (e) {
+          return '<label class="multi-opcion"><input type="checkbox" value="' + escaparHTML(e.valor) + '">' +
+            '<span>' + escaparHTML(e.texto) + '</span></label>';
+        }).join('')) || '<span class="multi-vacio">Sin series</span>';
     }
 
     var cajaAno = cajaDe('ano');
@@ -201,7 +207,15 @@ function aplicarFiltrosObras(obras, f) {
   var filtro = f || { serie: [], ano: [], disponible: [], tamano: [] };
   return (obras || []).filter(function (o) {
     if (!o) return false;
-    if (filtro.serie && filtro.serie.length && filtro.serie.indexOf(o.serieId) === -1) return false;
+    if (filtro.serie && filtro.serie.length) {
+      var deSerie = filtro.serie.some(function (v) { return v.indexOf('__') !== 0 && v === o.serieId; });
+      if (!deSerie) {
+        var esEstu = (o.tipo === 'estudio' || o.tipo === 'boceto');
+        var enProc = (typeof esObraEnProceso === 'function') ? esObraEnProceso(o) : false;
+        if (!(filtro.serie.indexOf('__estudios') !== -1 && esEstu) &&
+            !(filtro.serie.indexOf('__proceso') !== -1 && enProc)) return false;
+      }
+    }
     if (filtro.ano && filtro.ano.length && filtro.ano.indexOf(String(o.anio)) === -1) return false;
     if (filtro.disponible && filtro.disponible.length) {
       var d = o.disponible ? 'true' : 'false';
