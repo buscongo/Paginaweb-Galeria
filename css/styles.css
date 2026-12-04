@@ -3949,6 +3949,14 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 .btn-volver-mini:hover { background: #ececec; }
 
+/* Fuera de la columna: su borde derecho queda pegado al borde izquierdo
+   de la columna central. Solo cuando hay espacio suficiente a la izquierda. */
+@media (min-width: 1280px) {
+  .volver-sticky .btn-volver-mini {
+    transform: translateX(calc(-100% - 20px));
+  }
+}
+
 .nav-obras-pie {
   display: flex;
   justify-content: flex-end;

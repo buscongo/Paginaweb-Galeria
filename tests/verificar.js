@@ -709,6 +709,9 @@ ok.push(['disponibilidad en verde o en rojo, sin recuadro',
 ok.push(['el botón de precio usa el mismo ocre que el de enviar',
   /\.btn-ver-precio \{[\s\S]{0,120}rgba\(196, 118, 45, 0\.55\)/.test(leer('css/styles.css'))]);
 
+ok.push(['el volver queda fuera de la columna, pegado a su borde izquierdo',
+  /@media \(min-width: 1280px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(calc\(-100% - 20px\)\)/.test(leer('css/styles.css'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {
