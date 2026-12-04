@@ -219,7 +219,7 @@ function renderizarDetalle(o) {
     if (ns && ns !== t('sinSerie')) filaFicha(t('serie'), escaparHTML(ns), 'serie-nombre');
     if (!esEstudio) {
       filaFicha(t('disponibilidad'), o.disponible ? t('disponible') : t('noDisponible'),
-        o.disponible ? 'badge-disponible si' : 'badge-disponible no');
+        o.disponible ? 'disponible-si' : 'disponible-no');
     }
 
     fichaEl.innerHTML = partes.join('');

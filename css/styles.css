@@ -2268,8 +2268,8 @@ body.con-barra-exportar { padding-bottom: 84px; }
   display: inline-flex;
   align-items: center;
   padding: 0.65rem 1.6rem;
-  background: #1d1d1d;
-  border: 1px solid #484848;
+  background: rgba(196, 118, 45, 0.55);   /* el mismo ocre del botón de enviar */
+  border: 1px solid rgba(196, 118, 45, 0.55);
   color: #ffffff;
   font-family: inherit;
   font-size: 0.78rem;
@@ -2279,7 +2279,10 @@ body.con-barra-exportar { padding-bottom: 84px; }
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.btn-ver-precio:hover { background: #323232; border-color: #484848; }
+.btn-ver-precio:hover {
+  background: rgba(196, 118, 45, 0.8);
+  border-color: rgba(196, 118, 45, 0.8);
+}
 .btn-ver-precio[hidden] { display: none; }
 .pintura-precio[hidden] { display: none; }
 
@@ -3928,6 +3931,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 .btn-volver-mini {
   pointer-events: auto;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -4023,4 +4027,20 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 @media (max-width: 899px) {
   .fila-thumb-flecha { display: none; }   /* en el teléfono se desliza con el dedo */
+}
+
+
+/* ===== Disponibilidad: solo la palabra, en verde o en rojo ===== */
+.ficha-value.disponible-si {
+  color: #7cc98a;            /* verde claro */
+  background: none;
+  padding: 0;
+  border: none;
+}
+
+.ficha-value.disponible-no {
+  color: #d2544c;            /* rojo neutro */
+  background: none;
+  padding: 0;
+  border: none;
 }

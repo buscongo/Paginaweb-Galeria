@@ -184,8 +184,23 @@ function crearBarraFiltros(contenedor, opciones) {
     if (!contenedor.contains(e.target)) cerrarPaneles();
   });
 
+  /* Vuelve a dejar marcadas las casillas de una selección guardada */
+  function aplicar(v) {
+    if (!v) return;
+    Object.keys(v).forEach(function (clave) {
+      var caja = cajaDe(clave);
+      if (!caja) return;
+      var lista = v[clave] || [];
+      caja.querySelectorAll('input').forEach(function (i) {
+        i.checked = lista.indexOf(i.value) !== -1;
+      });
+    });
+    leer();
+  }
+
   var control = {
     valor: function () { return valor; },
+    aplicar: aplicar,
     limpiar: function () {
       contenedor.querySelectorAll('.filtro-multi-panel input').forEach(function (i) { i.checked = false; });
       leer();

@@ -406,9 +406,52 @@ function poblarDisponibilidad(select) {
   select.innerHTML = h;
 }
 
+var CLAVE_FILTROS_GALERIA = 'galeria:filtros:v1';
+var CLAVE_SCROLL_GALERIA = 'galeria:scroll:v1';
+
+/* Vuelve a la altura donde estaba: reintenta hasta que el contenido alcanza */
+function volverAlPunto(y) {
+  if (!y) return;
+  var intentos = 0;
+  (function probar() {
+    intentos++;
+    window.scrollTo(0, y);
+    var alcanzado = Math.abs((window.scrollY || 0) - y) < 8;
+    if (alcanzado || intentos > 8) return;
+    setTimeout(probar, 400);
+  })();
+}
+
+function leerFiltrosGaleria() {
+  try {
+    var crudo = sessionStorage.getItem(CLAVE_FILTROS_GALERIA);
+    return crudo ? JSON.parse(crudo) : null;
+  } catch (e) { return null; }
+}
+
+function guardarFiltrosGaleria(filtros) {
+  try {
+    sessionStorage.setItem(CLAVE_FILTROS_GALERIA, JSON.stringify(filtros || {}));
+  } catch (e) {}
+}
+
+function leerScrollGaleria() {
+  try { return parseInt(sessionStorage.getItem(CLAVE_SCROLL_GALERIA) || '0', 10) || 0; }
+  catch (e) { return 0; }
+}
+
+function guardarScrollGaleria() {
+  try { sessionStorage.setItem(CLAVE_SCROLL_GALERIA, String(Math.round(window.scrollY || 0))); }
+  catch (e) {}
+}
+
 function inicializarFiltrosHome() {
   var caja = document.getElementById('filtros-galeria');
   if (!caja || typeof crearBarraFiltros !== 'function') return;
+
+  /* Lo que había antes de entrar a una ficha */
+  var filtrosPrevios = leerFiltrosGaleria();
+  var scrollPrevio = leerScrollGaleria();
 
   async function repintar() {
     var obras = (await obtenerObras()).filter(esObraDeGaleria);
@@ -417,20 +460,42 @@ function inicializarFiltrosHome() {
     renderizarObras(obras);
   }
 
-  crearBarraFiltros(caja, {
+  var barra = crearBarraFiltros(caja, {
     obras: cacheObras.slice(),
     series: cacheSeries,
     alCambiar: function (v) {
       filtrosHome = { serie: v.serie, ano: v.ano, disponible: v.disponible, tamano: v.tamano, texto: '' };
+      guardarFiltrosGaleria(filtrosHome);
       repintar();
     }
   });
 
-  /* si las obras llegan después, se vuelven a pintar las opciones */
+  /* Se recuerda dónde estaba mirando */
+  var espera = null;
+  window.addEventListener('scroll', function () {
+    clearTimeout(espera);
+    espera = setTimeout(guardarScrollGaleria, 200);
+  }, { passive: true });
+
+  /* Al salir hacia una ficha se guarda la altura exacta */
+  window.addEventListener('pagehide', guardarScrollGaleria);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) guardarScrollGaleria();
+  });
+
+  /* si las obras llegan después, se vuelven a pintar las opciones y se
+     reaplica la selección guardada (las series no existían al arrancar) */
   setTimeout(function () {
     var ctl = caja.__control;
-    if (ctl && ctl.refrescar) ctl.refrescar(cacheObras, cacheSeries);
-  }, 2500);
+    if (!ctl || !ctl.refrescar) return;
+    ctl.refrescar(cacheObras, cacheSeries);
+    if (filtrosPrevios && ctl.aplicar) {
+      var hay = (filtrosPrevios.serie || []).length + (filtrosPrevios.ano || []).length +
+                (filtrosPrevios.disponible || []).length + (filtrosPrevios.tamano || []).length;
+      if (hay) ctl.aplicar(filtrosPrevios);
+    }
+    volverAlPunto(scrollPrevio);
+  }, 1200);
 }
 
 // Espaciado de la barra de filtros: la separación con el header y con la

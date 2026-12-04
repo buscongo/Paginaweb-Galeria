@@ -693,6 +693,22 @@ ok.push(['al tocar una foto del proceso se abre en el visor principal',
   /activar\(fotosProceso, cont, i\)/.test(leer('js/pintura.js')) &&
   !/target="_blank"[^>]*>\s*' \+/.test(leer('js/pintura.js'))]);
 
+/* ---------- Detalle: colores y regreso a la galería ---------- */
+ok.push(['el volver lleva a la galería, no al cuadro anterior',
+  /class="btn-volver-mini" href="index\.html"/.test(leer('html/pintura.html')) &&
+  !/btn-volver-mini" onclick="history\.back/.test(leer('html/pintura.html'))]);
+ok.push(['la galería recuerda filtros y altura al volver',
+  /CLAVE_FILTROS_GALERIA/.test(leer('js/home.js')) &&
+  /CLAVE_SCROLL_GALERIA/.test(leer('js/home.js')) &&
+  /function volverAlPunto/.test(leer('js/home.js')) &&
+  /pagehide/.test(leer('js/home.js'))]);
+ok.push(['disponibilidad en verde o en rojo, sin recuadro',
+  /\.ficha-value\.disponible-si \{[\s\S]{0,80}color: #7cc98a/.test(leer('css/styles.css')) &&
+  /\.ficha-value\.disponible-no \{[\s\S]{0,80}color: #d2544c/.test(leer('css/styles.css')) &&
+  /disponible-si/.test(leer('js/pintura.js'))]);
+ok.push(['el botón de precio usa el mismo ocre que el de enviar',
+  /\.btn-ver-precio \{[\s\S]{0,120}rgba\(196, 118, 45, 0\.55\)/.test(leer('css/styles.css'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {
