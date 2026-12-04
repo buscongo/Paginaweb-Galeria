@@ -3910,3 +3910,58 @@ body.con-barra-exportar { padding-bottom: 84px; }
   font-size: 0.64rem;
   letter-spacing: 0.01em;
 }
+
+
+/* ===== Ficha de obra: volver pequeño arriba y siguiente obra abajo ===== */
+.volver-sticky {
+  position: sticky;
+  top: 44px;                 /* justo debajo del menú de series */
+  z-index: 35;
+  display: flex;
+  justify-content: flex-start;
+  padding: 0.45rem 1.25rem 0.15rem;
+  pointer-events: none;      /* no tapa la imagen */
+}
+
+.btn-volver-mini {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.55rem;
+  background: #d0d0d0;       /* gris claro */
+  color: #161616;
+  border: none;
+  font-family: inherit;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-volver-mini:hover { background: #ececec; }
+
+.nav-obras-pie {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.6rem;
+}
+
+.btn-siguiente {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.42rem 0.85rem;
+  background: #1d1d1d;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: background 0.2s ease;
+}
+
+.btn-siguiente:hover { background: #2f2f2f; }
+.btn-siguiente[hidden] { display: none; }
