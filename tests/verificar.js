@@ -609,6 +609,19 @@ ok.push(['estudios y bocetos abren el modal de la galería',
   /id="modal-overlay"/.test(leer('html/estudios.html')) &&
   /id="modal-content"/.test(leer('html/estudios.html'))]);
 
+/* ---------- Menú de series y tarjetas ---------- */
+ok.push(['el menú de series queda fijo bajo el hero, con el alto y el fondo de los filtros',
+  /\.series-tabs\.en-flujo \{[\s\S]{0,120}position: sticky/.test(leer('css/styles.css')) &&
+  /\.series-tabs\.en-flujo \{[\s\S]{0,400}height: 57px/.test(leer('css/styles.css')) &&
+  /\.series-tabs\.en-flujo \{[\s\S]{0,500}background: var\(--bg-card\)/.test(leer('css/styles.css'))]);
+ok.push(['todos los títulos de los recuadros van en blanco',
+  /\.duo-titulo \{[\s\S]{0,160}color: #ffffff/.test(leer('css/styles.css')) &&
+  /\.obra-lateral-titulo \{[\s\S]{0,260}color: #ffffff/.test(leer('css/styles.css'))]);
+ok.push(['las tarjetas llevan una sombra leve en todas las secciones',
+  /\.tarjeta-obra \{[\s\S]{0,400}box-shadow: 0 2px 7px/.test(leer('css/styles.css')) &&
+  /\.tarjeta-admin \{[\s\S]{0,120}box-shadow: 0 2px 7px/.test(leer('css/styles.css')) &&
+  /\.lateral-item \{[\s\S]{0,120}box-shadow: 0 2px 7px/.test(leer('css/styles.css'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {

@@ -699,6 +699,13 @@ h3 { font-size: 1.25rem; }
   border-radius: 0;
   overflow: visible;
   cursor: pointer;
+  /* leve elevación: la misma sombra en todas las tarjetas del sitio */
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4);
+  transition: box-shadow 0.2s ease;
+}
+
+.tarjeta-obra:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
 
 /* Esquina de la tarjeta cuando la obra se editó hace menos de un mes */
@@ -1813,7 +1820,10 @@ footer .footer-email {
 
 .panel-editar { margin-top: 0.5rem; }
 .serie-cuenta { font-size: 0.75rem; font-weight: 400; color: var(--text-secondary); }
-.tarjeta-admin { cursor: pointer; }
+.tarjeta-admin {
+  cursor: pointer;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4);
+}
 .tarjeta-admin:hover .tarjeta-imagen { filter: brightness(0.72); }
 .tarjeta-admin:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
@@ -1971,7 +1981,8 @@ footer .footer-email {
   font-size: 0.62rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  opacity: 0.7;
+  color: #ffffff;
+  opacity: 1;
 }
 
 .obra-lateral-lista {
@@ -1985,6 +1996,7 @@ footer .footer-email {
 }
 
 .lateral-item {
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -2856,19 +2868,22 @@ body.con-barra-exportar { padding-bottom: 84px; }
   body.home { margin-top: 0; }
 
   .series-tabs.en-flujo {
-    position: relative;
-    top: auto;
+    /* se queda clavado justo debajo del hero al hacer scroll */
+    position: sticky;
+    top: 0;
     left: auto;
     width: 100%;
     max-width: 1100px;
-    height: 44px;
+    height: 57px;            /* el mismo grosor que la barra de filtros */
     margin: 0 auto 0.75rem;
-    background: #232323;
+    background: var(--bg-card);   /* el mismo tono que los filtros */
+    border: none;
     border-bottom: 1px solid var(--border);
-    z-index: 5;
+    z-index: 6;
     justify-content: center;
     gap: 18px;
     padding: 0;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
   }
 
   .series-tabs.en-flujo .tab { display: inline-block; }
@@ -3445,7 +3460,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
     font-size: 0.46rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #cfcfcf;
+    color: #ffffff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3458,6 +3473,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
   .duo-item img {
     width: 100%;
     aspect-ratio: 1 / 1;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4);
     object-fit: cover;
     display: block;
   }
