@@ -681,6 +681,18 @@ ok.push(['la siguiente obra va a la que sigue de su serie y si es la última pas
   /Siguiente serie →/.test(leer('js/pintura.js')) &&
   /id="btn-siguiente-obra"/.test(leer('html/pintura.html'))]);
 
+/* ---------- Fotos del proceso y volver ---------- */
+ok.push(['el volver queda pegado al borde de la columna central',
+  /\.volver-sticky \{[\s\S]{0,260}max-width: 1100px[\s\S]{0,80}margin: 0 auto/.test(leer('css/styles.css'))]);
+ok.push(['las fotos del proceso van en una sola fila con flechita, igual que los detalles',
+  /\.proceso-fotos \.carousel \{[\s\S]{0,200}flex-wrap: nowrap/.test(leer('css/styles.css')) &&
+  /\.proceso-fotos \.carousel \{[\s\S]{0,260}overflow-x: auto/.test(leer('css/styles.css')) &&
+  /fila-thumb-flecha/.test(leer('js/pintura.js')) &&
+  /scrollBy\(\{ left/.test(leer('js/pintura.js'))]);
+ok.push(['al tocar una foto del proceso se abre en el visor principal',
+  /activar\(fotosProceso, cont, i\)/.test(leer('js/pintura.js')) &&
+  !/target="_blank"[^>]*>\s*' \+/.test(leer('js/pintura.js'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {
