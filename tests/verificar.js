@@ -673,8 +673,8 @@ ok.push(['el botón de enviar es naranja y pasa a verde al enviarse',
 /* ---------- Ficha: volver sticky y siguiente obra ---------- */
 ok.push(['el volver es pequeño, gris y queda pegado arriba a la izquierda',
   /class="btn-volver-mini"/.test(leer('html/pintura.html')) &&
-  /\.volver-sticky \{[\s\S]{0,120}position: sticky/.test(leer('css/styles.css')) &&
-  /\.btn-volver-mini \{[\s\S]{0,200}background: #d0d0d0/.test(leer('css/styles.css')) &&
+  /\.volver-sticky \{[\s\S]{0,160}position: sticky/.test(leer('css/styles.css')) &&
+  /\.btn-volver-mini \{[\s\S]{0,260}background: rgba\(128, 128, 128, 0\.5\)/.test(leer('css/styles.css')) &&
   !/btn-go-back/.test(leer('html/pintura.html'))]);
 ok.push(['la siguiente obra va a la que sigue de su serie y si es la última pasa a la serie siguiente',
   /function cablearSiguiente/.test(leer('js/pintura.js')) &&
@@ -696,6 +696,7 @@ ok.push(['al tocar una foto del proceso se abre en el visor principal',
 /* ---------- Detalle: colores y regreso a la galería ---------- */
 ok.push(['el volver lleva a la galería, no al cuadro anterior',
   /class="btn-volver-mini" href="index\.html"/.test(leer('html/pintura.html')) &&
+  /btn-volver-mini"[^>]*>[\s\S]{0,40}<svg/.test(leer('html/pintura.html')) &&
   !/btn-volver-mini" onclick="history\.back/.test(leer('html/pintura.html'))]);
 ok.push(['la galería recuerda filtros y altura al volver',
   /CLAVE_FILTROS_GALERIA/.test(leer('js/home.js')) &&
@@ -709,8 +710,13 @@ ok.push(['disponibilidad en verde o en rojo, sin recuadro',
 ok.push(['el botón de precio usa el mismo ocre que el de enviar',
   /\.btn-ver-precio \{[\s\S]{0,120}rgba\(196, 118, 45, 0\.55\)/.test(leer('css/styles.css'))]);
 
-ok.push(['el volver queda fuera de la columna, pegado a su borde izquierdo',
-  /@media \(min-width: 1280px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(calc\(-100% - 20px\)\)/.test(leer('css/styles.css'))]);
+ok.push(['el volver es cuadrado, gris al 50 % y sin texto',
+  /\.btn-volver-mini \{[\s\S]{0,260}?width: 40px;[\s\S]{0,80}?height: 40px;/.test(leer('css/styles.css')) &&
+  /background: rgba\(128, 128, 128, 0\.5\)/.test(leer('css/styles.css')) &&
+  /color: #ffffff/.test(leer('css/styles.css')) &&
+  !/>\s*← Volver/.test(leer('html/pintura.html'))]);
+ok.push(['el volver se alinea con el recuadro de las imágenes',
+  /@media \(min-width: 1280px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(-100%\);\s*\n\s*top: 24px;/.test(leer('css/styles.css'))]);
 
 ok.push(['la solicitud no espera al correo externo',
   /function avisarPorCorreo/.test(leer('js/pintura.js')) &&
