@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Solicitudes — Andrés Ramírez Ortíz</title>
   <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261204e">
+  <link rel="stylesheet" href="../css/styles.css?v=20261204f">
 </head>
 <body>
   <nav class="series-tabs" id="series-tabs">
@@ -27,8 +27,8 @@
     <div id="lista-solicitudes" class="lista-solicitudes"></div>
   </main>
 
-  <script src="../js/data.js?v=20261204e"></script>
-  <script src="../js/filtros-movil.js?v=20261204e"></script>
+  <script src="../js/data.js?v=20261204f"></script>
+  <script src="../js/filtros-movil.js?v=20261204f"></script>
   <script>
     (function () {
       var contenedor = document.getElementById('lista-solicitudes');
@@ -71,7 +71,7 @@
             '<div class="solicitud-cuerpo" hidden>' +
               '<p class="solicitud-dato"><span>Nombre</span>' + esc(s.nombre) + '</p>' +
               '<p class="solicitud-dato"><span>Correo</span><a href="mailto:' + esc(s.correo) + '">' + esc(s.correo) + '</a></p>' +
-              '<p class="solicitud-dato"><span>Galería o cliente</span>' + esc(s.galeria) + '</p>' +
+              (s.galeria ? '<p class="solicitud-dato"><span>Galería o cliente</span>' + esc(s.galeria) + '</p>' : '') +
               '<p class="solicitud-texto">' + esc(s.mensaje) + '</p>' +
               '<button type="button" class="solicitud-borrar" aria-label="Borrar solicitud" title="Borrar">🗑</button>' +
             '</div>' +

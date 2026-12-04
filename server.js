@@ -386,7 +386,7 @@ app.post('/api/solicitud', function (req, res) {
   var mensaje = String(b.mensaje || '').trim().slice(0, 2000);
   var obra = String(b.obra || '').trim().slice(0, 160);
 
-  if (!nombre || !correo || !galeria || !mensaje) {
+  if (!nombre || !correo || !mensaje) {
     return res.status(400).json({ ok: false, error: 'faltan_campos' });
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {

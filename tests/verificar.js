@@ -423,12 +423,11 @@ check('la exportación ofrece dos formatos: PC 1920×1080 y móvil 1080×1920',
 check('el precio no sale en la respuesta pública',
   /delete copia\.precio/.test(leer('server.js')) &&
   /autenticado\(req\) \? obras : obras\.map\(obraPublica\)/.test(leer('server.js')));
-check('la ficha abre la ventana de solicitud con los cuatro campos obligatorios',
+check('la ficha abre la ventana de solicitud con los tres campos obligatorios',
   /id="solicitud-overlay"/.test(leer('html/pintura.html')) &&
   /Solicito el precio|Solicitud de precio: /.test(leer('js/pintura.js')) &&
   /solicitud-nombre/.test(leer('html/pintura.html')) &&
   /solicitud-correo/.test(leer('html/pintura.html')) &&
-  /solicitud-galeria/.test(leer('html/pintura.html')) &&
   /solicitud-mensaje/.test(leer('html/pintura.html')) &&
   /formsubmit\.co\/ajax\/buscongo@gmail\.com/.test(leer('js/pintura.js')) &&
   /app\.post\('\/api\/solicitud'/.test(leer('server.js')));
@@ -656,6 +655,20 @@ ok.push(['el filtro entiende las opciones de estudio y de obra en proceso',
 ok.push(['el menú de series no se esconde al hacer scroll',
   /body\.nav-oculta \.series-tabs\.en-flujo,\s*\n  body\.nav-oculta \.series-tabs \{ transform: none; \}/.test(leer('css/styles.css')) &&
   /\.series-tabs\.en-flujo \{[\s\S]{0,600}backdrop-filter: none/.test(leer('css/styles.css'))]);
+
+/* ---------- Formulario de precio ---------- */
+ok.push(['el formulario de precio ya no pide galería o cliente',
+  !/solicitud-galeria/.test(leer('html/pintura.html')) &&
+  !/solicitud-galeria/.test(leer('js/pintura.js')) &&
+  !/!galeria/.test(leer('server.js'))]);
+ok.push(['el mensaje viene escrito con el nombre de la obra',
+  /Me interesa la obra «/.test(leer('js/pintura.js'))]);
+ok.push(['nombre y correo se pueden autorrellenar',
+  /id="solicitud-nombre" autocomplete="name"/.test(leer('html/pintura.html')) &&
+  /id="solicitud-correo" autocomplete="email"/.test(leer('html/pintura.html'))]);
+ok.push(['el botón de enviar es naranja y pasa a verde al enviarse',
+  /\.btn-solicitud \{[\s\S]{0,120}rgba\(196, 118, 45, 0\.55\)/.test(leer('css/styles.css')) &&
+  /\.btn-solicitud\.enviada[\s\S]{0,120}background: #2f7d32/.test(leer('css/styles.css'))]);
 
 /* ---------- Salida ---------- */
 var fallos = 0;
