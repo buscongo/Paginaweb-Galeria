@@ -3,7 +3,7 @@
    Hero + nuevas obras + todas las obras (vista única controlada por VER TODO)
    ======================================== */
 
-var filtrosHome = { ano: '', disponible: '', tamano: '', texto: '' };
+var filtrosHome = { serie: [], ano: [], disponible: [], tamano: [], texto: '' };
 var cacheObras = [];
 var todasLasObras = [];
 var cacheSeries = [];
@@ -231,6 +231,30 @@ function duoMovil() {
   cont.parentNode.insertBefore(envoltorio, cont);
 }
 
+/* Al cambiar de ancho se vuelve a pintar la galería: si se cruza el corte de
+   móvil/escritorio, el diseño se reacomoda en vez de quedar con el anterior. */
+(function () {
+  var CORTE = 899;
+  var eraMovil = window.matchMedia('(max-width: ' + CORTE + 'px)').matches;
+  var temporizador = null;
+
+  window.addEventListener('resize', function () {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(function () {
+      var esMovilAhora = window.matchMedia('(max-width: ' + CORTE + 'px)').matches;
+      if (esMovilAhora === eraMovil) return;
+      eraMovil = esMovilAhora;
+      var duo = document.querySelector('.duo-movil');
+      if (!esMovilAhora && duo) duo.remove();
+      var cont = document.getElementById('contenido-obras');
+      if (cont) cont.className = '';
+      if (typeof renderizarObras === 'function' && typeof cacheObras !== 'undefined' && cacheObras.length) {
+        renderizarObras(cacheObras);
+      }
+    }, 140);
+  });
+})();
+
 /* Galería móvil: todas las obras corridas, doce a la vista y un botón para abrir el resto */
 function renderizarGaleriaMovil(obras, contenedor) {
   var VISIBLES = 12;
@@ -352,9 +376,10 @@ function normalizarBusqueda(txt) {
 function aplicarFiltros(obras) {
   var texto = normalizarBusqueda(filtrosHome.texto);
   return obras.filter(function (x) {
-    if (filtrosHome.ano && x.anio !== parseInt(filtrosHome.ano)) return false;
-    if (filtrosHome.disponible !== '' && x.disponible.toString() !== filtrosHome.disponible) return false;
-    if (filtrosHome.tamano && tamanoObra(x) !== filtrosHome.tamano) return false;
+    var resto = (typeof aplicarFiltrosObras === 'function')
+      ? aplicarFiltrosObras([x], filtrosHome)
+      : [x];
+    if (!resto.length) return false;
     if (texto && normalizarBusqueda(x.titulo).indexOf(texto) === -1) return false;
     return true;
   });
@@ -382,15 +407,8 @@ function poblarDisponibilidad(select) {
 }
 
 function inicializarFiltrosHome() {
-  var sA = document.getElementById('filtro-ano');
-  var sD = document.getElementById('filtro-disponibilidad');
-  var sT = document.getElementById('filtro-tamano');
-  var buscar = document.getElementById('filtro-buscar');
-  var limpiar = document.getElementById('limpiar-filtros');
-
-  poblarAnios(sA);
-  poblarDisponibilidad(sD);
-  if (typeof poblarSelectTamano === 'function') poblarSelectTamano(sT);
+  var caja = document.getElementById('filtros-galeria');
+  if (!caja || typeof crearBarraFiltros !== 'function') return;
 
   async function repintar() {
     var obras = (await obtenerObras()).filter(esObraDeGaleria);
@@ -399,35 +417,20 @@ function inicializarFiltrosHome() {
     renderizarObras(obras);
   }
 
-  if (sA) sA.addEventListener('change', function () { filtrosHome.ano = sA.value; repintar(); });
-  if (sD) sD.addEventListener('change', function () {
-    // «Todos» vale vacío: solo 'true' y 'false' filtran
-    filtrosHome.disponible = (sD.value === 'true' || sD.value === 'false') ? sD.value : '';
-    repintar();
+  crearBarraFiltros(caja, {
+    obras: cacheObras.slice(),
+    series: cacheSeries,
+    alCambiar: function (v) {
+      filtrosHome = { serie: v.serie, ano: v.ano, disponible: v.disponible, tamano: v.tamano, texto: '' };
+      repintar();
+    }
   });
-  if (sT) sT.addEventListener('change', function () { filtrosHome.tamano = sT.value; repintar(); });
-  if (buscar) {
-    var espera = null;
-    buscar.addEventListener('input', function () {
-      clearTimeout(espera);
-      espera = setTimeout(function () {
-        filtrosHome.texto = buscar.value;
-        repintar();
-      }, 180);
-    });
-    // Escape limpia la búsqueda
-    buscar.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { buscar.value = ''; filtrosHome.texto = ''; repintar(); }
-    });
-  }
-  if (limpiar) limpiar.addEventListener('click', function () {
-    filtrosHome = { ano: '', disponible: '', tamano: '', texto: '' };
-    if (sA) sA.value = '';
-    if (sD) sD.value = '';
-    if (sT) sT.value = '';
-    if (buscar) buscar.value = '';
-    repintar();
-  });
+
+  /* si las obras llegan después, se vuelven a pintar las opciones */
+  setTimeout(function () {
+    var ctl = caja.__control;
+    if (ctl && ctl.refrescar) ctl.refrescar(cacheObras, cacheSeries);
+  }, 2500);
 }
 
 // Espaciado de la barra de filtros: la separación con el header y con la

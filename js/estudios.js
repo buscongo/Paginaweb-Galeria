@@ -1,32 +1,61 @@
 /* estudios.js — galería de estudios y bocetos (una imagen y datos opcionales). */
 (function () {
-  function ficha(o) {
-    var img = o.imagenMedium || o.imagen || '';
-    var pie = [];
-    if (o.tecnica) pie.push(escaparHTML(o.tecnica));
-    if (o.areaEstudio) pie.push(escaparHTML(o.areaEstudio));
-    return '<figure class="estudio-ficha">' +
-      (img ? '<img src="' + escaparHTML(img) + '" alt="' + escaparHTML(o.titulo) + '" loading="lazy" decoding="async">'
-           : '<div class="sin-imagen">Sin imagen</div>') +
-      '<figcaption>' +
-        '<h2>' + escaparHTML(o.titulo) + '</h2>' +
-        (pie.length ? '<p class="estudio-datos">' + pie.join(' · ') + '</p>' : '') +
-        (o.descripcion ? '<p class="estudio-descripcion">' + escaparHTML(o.descripcion) + '</p>' : '') +
-        '<p class="estudio-tipo">' + (o.tipo === 'boceto' ? 'Boceto' : 'Estudio') + '</p>' +
-      '</figcaption>' +
-    '</figure>';
+  var filtros = { serie: [], ano: [], disponible: [], tamano: [] };
+  var obrasEstudios = [];
+
+  /* La tarjeta es la misma de la galería: abre el modal de la obra */
+  function tarjeta(o) {
+    if (typeof crearTarjetaObra === 'function') return crearTarjetaObra(o);
+    var img = imagenTarjeta ? imagenTarjeta(o) : (o.imagenMedium || o.imagen || '');
+    return '<a class="tarjeta-obra tarjeta-proceso" href="pintura.html?id=' + encodeURIComponent(o.id) + '">' +
+      (img ? '<img class="tarjeta-imagen" src="' + escaparHTML(img) + '" alt="' + escaparHTML(o.titulo) + '" loading="lazy">'
+           : '<div class="tarjeta-imagen sin-imagen">Sin imagen</div>') +
+      '<div class="tarjeta-info"><h3>' + escaparHTML(o.titulo) + '</h3>' +
+      '<div class="tarjeta-meta"><span class="serie-nombre">' + (o.tipo === 'boceto' ? 'Boceto' : 'Estudio') + '</span></div></div></a>';
+  }
+
+  function pintar() {
+    var cont = document.getElementById('galeria-estudios');
+    if (!cont) return;
+    var lista = (typeof aplicarFiltrosObras === 'function')
+      ? aplicarFiltrosObras(obrasEstudios, filtros)
+      : obrasEstudios;
+    if (!lista.length) {
+      cont.innerHTML = '<p class="mensaje-vacio">' +
+        (obrasEstudios.length ? 'No hay estudios con esos filtros.' : 'Todavía no hay estudios ni bocetos.') +
+        '</p>';
+      return;
+    }
+    cont.innerHTML = '';
+    lista.forEach(function (o) {
+      var t = tarjeta(o);
+      if (t && t.nodeType === 1) { cont.appendChild(t); return; }
+      var nodo = document.createElement('div');
+      nodo.innerHTML = String(t);
+      cont.appendChild(nodo.firstElementChild || nodo);
+    });
   }
 
   async function iniciar() {
     var cont = document.getElementById('galeria-estudios');
     if (!cont) return;
     try {
-      var lista = (await obtenerObras()).filter(esEstudioOBoceto);
-      if (!lista.length) {
-        cont.innerHTML = '<p class="mensaje-vacio">Todavía no hay estudios ni bocetos.</p>';
-        return;
+      var todas = await obtenerObras();
+      cacheObras = todas;
+      if (typeof inicializarModal === 'function') inicializarModal();
+      obrasEstudios = todas.filter(esEstudioOBoceto);
+      if (typeof crearBarraFiltros === 'function') {
+        var caja = document.getElementById('filtros-estudios');
+        if (caja) {
+          try { await obtenerSeries(); } catch (e) {}
+          crearBarraFiltros(caja, {
+            obras: obrasEstudios,
+            series: (typeof cacheSeries !== 'undefined' ? cacheSeries : []),
+            alCambiar: function (v) { filtros = v; pintar(); }
+          });
+        }
       }
-      cont.innerHTML = lista.map(ficha).join('');
+      pintar();
     } catch (e) {
       cont.innerHTML = '<p class="mensaje-vacio">No se pudieron cargar.</p>';
     }

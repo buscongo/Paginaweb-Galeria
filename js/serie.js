@@ -104,38 +104,38 @@ async function initSerie() {
   if (!g) return;
 
   obrasSerieActual = deSerie;
-  poblarDisponibilidadSerie();
-  var selDisp = document.getElementById('filtro-disponibilidad');
-  if (selDisp) {
-    selDisp.addEventListener('change', function () {
-      pintarGrillaSerie(obrasSerieActual, selDisp.value);
-    });
-  }
-  pintarGrillaSerie(deSerie, selDisp ? selDisp.value : '');
+  montarFiltrosSerie(deSerie);
+  pintarGrillaSerie(deSerie, {serie: [], ano: [], disponible: [], tamano: []});
 }
 
 var obrasSerieActual = [];
 
-function poblarDisponibilidadSerie() {
-  var sel = document.getElementById('filtro-disponibilidad');
-  if (!sel || sel.options.length) return;
-  var etiqueta = (typeof t === 'function') ? t : function (k) { return k; };
-  sel.innerHTML = '<option value="">' + (etiqueta('ambos') || 'Ambos') + '</option>' +
-    '<option value="true">' + (etiqueta('disponible') || 'Disponible') + '</option>' +
-    '<option value="false">' + (etiqueta('vendido') || 'Vendido') + '</option>';
-  sel.value = '';
+var filtrosSerieActual = {serie: [], ano: [], disponible: [], tamano: []};
+
+/* La misma barra de filtros con casillas que en el resto del sitio */
+function montarFiltrosSerie(obras) {
+  var caja = document.getElementById('filtros-serie');
+  if (!caja || typeof crearBarraFiltros !== 'function') return;
+  if (caja.getAttribute('data-listo')) return;
+  crearBarraFiltros(caja, {
+    obras: obras,
+    series: (typeof cacheSeries !== 'undefined' ? cacheSeries : []),
+    alCambiar: function (v) {
+      filtrosSerieActual = v;
+      pintarGrillaSerie(obrasSerieActual, v);
+    }
+  });
+  caja.setAttribute('data-listo', '1');
 }
 
-function pintarGrillaSerie(obras, disponible) {
+function pintarGrillaSerie(obras, filtros) {
   var g = document.getElementById('galeria-series');
   if (!g) return;
   g.innerHTML = '';
 
-  var lista = obras.filter(function (o) {
-    if (disponible === 'true') return !!o.disponible;
-    if (disponible === 'false') return !o.disponible;
-    return true;
-  });
+  var lista = (typeof aplicarFiltrosObras === 'function')
+    ? aplicarFiltrosObras(obras, filtros || filtrosSerieActual)
+    : obras;
 
   if (lista.length === 0) {
     g.innerHTML = '<p class="mensaje-vacio">' +

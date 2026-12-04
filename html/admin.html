@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="tituloAdmin">Admin — Andrés Ramírez Ortíz</title>
   <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261203g">
+  <link rel="stylesheet" href="../css/styles.css?v=20261204a">
 </head>
 <body>
   <!-- Navegación por series (igual que la home) -->
@@ -26,13 +26,15 @@
     <!-- Entrada: dos acciones -->
     <div class="admin-acciones">
       <div class="admin-acciones-izq">
-        <button type="button" id="btn-editar" class="btn-admin" aria-expanded="false" aria-controls="panel-editar">Editar</button>
         <button type="button" id="btn-subir-obra" class="btn-admin" aria-expanded="false" aria-controls="panel-subir">Subir obra</button>
         <button type="button" id="btn-subir-estudio" class="btn-admin" aria-expanded="false" aria-controls="panel-subir">Subir estudio / boceto</button>
       </div>
+      <div class="admin-acciones-centro">
+        <button type="button" id="btn-editar" class="btn-admin" aria-expanded="false" aria-controls="panel-editar">Editar</button>
+      </div>
       <div class="admin-acciones-der">
         <button type="button" id="btn-exportar" class="btn-admin" aria-expanded="false" aria-controls="panel-exportar">Exportar PDF</button>
-        <button type="button" id="btn-solicitudes" class="btn-admin btn-solicitudes btn-chico" aria-expanded="false" aria-controls="panel-solicitudes">Solicitudes<span class="badge-solicitudes" id="badge-solicitudes" hidden>0</span></button>
+        <button type="button" id="btn-solicitudes" class="btn-admin btn-solicitudes btn-chico" aria-expanded="false" aria-controls="panel-solicitudes">Solicitudes</button>
       </div>
     </div>
 
@@ -40,16 +42,11 @@
 
     <!-- Panel de obras agrupadas por serie -->
     <section id="panel-editar" class="panel-editar" hidden>
-      <div class="filtros-barra">
-        <div class="filtros-selects">
-          <select id="filtro-serie" aria-label="Filtrar por serie"></select>
-          <select id="filtro-ano" aria-label="Filtrar por año"></select>
-          <select id="filtro-disponibilidad" aria-label="Filtrar por disponibilidad"></select>
-        </div>
-        <div class="filtros-acciones">
-          <label class="campo-check"><input type="checkbox" id="chk-archivadas"> Ver archivadas</label>
-        </div>
+      <div id="filtros-admin"></div>
+      <div class="filtros-admin-extra">
+        <label class="campo-check"><input type="checkbox" id="chk-archivadas"> Ver archivadas</label>
       </div>
+
       <div id="barra-seleccion" class="barra-seleccion" hidden>
         <span id="seleccion-cuenta" class="seleccion-cuenta">0 seleccionadas</span>
         <button type="button" class="btn btn-primario" id="btn-editar-masivo">Editar seleccionadas</button>
@@ -75,9 +72,10 @@
     </section>
   </main>
 
-  <script src="../js/data.js?v=20261203g"></script>
-  <script src="../js/admin-gate.js?v=20261203g"></script>
-  <script src="../js/admin.js?v=20261203g"></script>
-  <script src="../js/mantener-mediums.js?v=20261203g"></script>
+  <script src="../js/data.js?v=20261204a"></script>
+  <script src="../js/admin-gate.js?v=20261204a"></script>
+  <script src="../js/filtros-multi.js?v=20261204a"></script>
+  <script src="../js/admin.js?v=20261204a"></script>
+  <script src="../js/mantener-mediums.js?v=20261204a"></script>
 </body>
 </html>

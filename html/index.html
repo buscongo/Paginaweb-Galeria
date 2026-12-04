@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261203g">
+  <link rel="stylesheet" href="../css/styles.css?v=20261204a">
 </head>
 <body class="home">
 
@@ -57,45 +57,20 @@
 
   <!-- Franja: filtros y galería principal (vista única controlada por VER TODO) -->
   <div class="franja franja-todas">
-    <div class="filtros-barra">
-      <button type="button" class="filtros-toggle" id="filtros-toggle"
-              aria-expanded="false" aria-controls="filtros-panel">Filtrar</button>
-      <div class="filtros-selects" id="filtros-panel">
-        <label class="filtro-campo" for="filtro-ano">
-          <span class="filtro-etiqueta">Año</span>
-          <select id="filtro-ano"></select>
-        </label>
-        <label class="filtro-campo" for="filtro-disponibilidad">
-          <span class="filtro-etiqueta">Disponibilidad</span>
-          <select id="filtro-disponibilidad"></select>
-        </label>
-        <label class="filtro-campo" for="filtro-tamano">
-          <span class="filtro-etiqueta">Tamaño</span>
-          <select id="filtro-tamano"></select>
-        </label>
-        <label class="filtro-campo" for="filtro-buscar">
-          <span class="filtro-etiqueta">Buscar</span>
-          <input type="search" id="filtro-buscar" class="filtro-buscar" placeholder="Nombre de la obra…"
-                 autocomplete="off">
-        </label>
-      </div>
-      <div class="filtros-acciones">
-        <button type="button" id="limpiar-filtros" class="btn btn-cancelar">Limpiar filtros</button>
-      </div>
-    </div>
+    <div id="filtros-galeria"></div>
 
     <div class="home-cuerpo">
       <!-- Barra lateral: obra nueva o actualizada, alineada con la galería -->
       <aside id="obra-lateral" class="obra-lateral" hidden aria-label="Obras recientes">
         <div class="obra-lateral-pegajoso">
-          <p class="obra-lateral-titulo">Nueva Obra</p>
+          <a class="obra-lateral-titulo" href="nuevo.html">Nueva Obra</a>
           <div class="obra-lateral-lista" id="obra-lateral-lista"></div>
           <div id="bloque-proceso" class="lateral-proceso" hidden>
-            <p class="obra-lateral-titulo">Obras en proceso</p>
+            <a class="obra-lateral-titulo" href="proceso.html">Obras en proceso</a>
             <div class="obra-lateral-lista" id="obra-proceso-lista"></div>
           </div>
           <div id="bloque-estudios" class="lateral-proceso" hidden>
-            <p class="obra-lateral-titulo">Estudios y bocetos</p>
+            <a class="obra-lateral-titulo" href="estudios.html">Estudios y bocetos</a>
             <div class="obra-lateral-lista" id="obra-estudios-lista"></div>
           </div>
         </div>
@@ -160,12 +135,13 @@
   <!-- Barra lateral fija: obra nueva o actualizada -->
 
   <!-- Scripts -->
-  <script src="../js/data.js?v=20261203g"></script>
-  <script src="../js/filtros-movil.js?v=20261203g"></script>
-  <script src="../js/gallery.js?v=20261203g"></script>
-  <script src="../js/traducciones.js?v=20261203g"></script>
-  <script src="../js/traduccion-sitio.js?v=20261203g"></script>
-  <script src="../js/home.js?v=20261203g"></script>
-  <script src="../js/obra-lateral.js?v=20261203g"></script>
+  <script src="../js/data.js?v=20261204a"></script>
+  <script src="../js/filtros-movil.js?v=20261204a"></script>
+  <script src="../js/filtros-multi.js?v=20261204a"></script>
+  <script src="../js/gallery.js?v=20261204a"></script>
+  <script src="../js/traducciones.js?v=20261204a"></script>
+  <script src="../js/traduccion-sitio.js?v=20261204a"></script>
+  <script src="../js/home.js?v=20261204a"></script>
+  <script src="../js/obra-lateral.js?v=20261204a"></script>
 </body>
 </html>
