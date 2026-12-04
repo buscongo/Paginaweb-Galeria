@@ -3919,6 +3919,9 @@ body.con-barra-exportar { padding-bottom: 84px; }
   z-index: 35;
   display: flex;
   justify-content: flex-start;
+  /* misma columna central que la ficha: el botón queda pegado a su borde */
+  max-width: 1100px;
+  margin: 0 auto;
   padding: 0.45rem 1.25rem 0.15rem;
   pointer-events: none;      /* no tapa la imagen */
 }
@@ -3965,3 +3968,59 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 .btn-siguiente:hover { background: #2f2f2f; }
 .btn-siguiente[hidden] { display: none; }
+
+
+/* ===== Fotos del proceso: una sola fila de miniaturas, igual que los detalles ===== */
+.proceso-fotos .fila-thumbs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.proceso-fotos .carousel {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.proceso-fotos .carousel::-webkit-scrollbar { display: none; }
+
+.proceso-fotos .carousel-thumb {
+  width: 74px;
+  height: 74px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.proceso-fotos .carousel-thumb.activa { opacity: 1; outline: 1px solid #ffffff; }
+
+.fila-thumb-flecha {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fila-thumb-flecha:hover { background: rgba(255, 255, 255, 0.12); }
+
+@media (max-width: 899px) {
+  .fila-thumb-flecha { display: none; }   /* en el teléfono se desliza con el dedo */
+}

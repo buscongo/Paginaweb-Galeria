@@ -286,21 +286,63 @@ function renderizarDetalle(o) {
     caja.appendChild(der);
   })();
 
-  // Fotos del proceso: se ven en la ficha pública (no van al PDF)
+  // Fotos del proceso: una fila de miniaturas que se abren en el visor principal
+  var fotosProceso = (o.fotosProceso || []).filter(Boolean).map(function (f) {
+    return { thumb: f.thumb || f.medium || '', view: f.medium || f.thumb || '' };
+  });
+
+  function documentoProceso() {
+    return document.getElementById('proceso-galeria');
+  }
+
   (function pintarProceso() {
-    var sec = document.getElementById('seccion-proceso');
-    var cont = document.getElementById('proceso-galeria');
-    if (!sec || !cont) return;
-    var fotos = (o.fotosProceso || []).filter(Boolean);
-    if (!fotos.length) { sec.hidden = true; return; }
-    cont.innerHTML = fotos.map(function (f, i) {
-      var src = f.medium || f.thumb || '';
-      return '<a class="proceso-foto" href="' + escaparHTML(src) + '" target="_blank" rel="noopener">' +
-        '<img src="' + escaparHTML(f.thumb || src) + '" alt="Proceso ' + (i + 1) + '" loading="lazy" decoding="async">' +
-      '</a>';
-    }).join('');
-    sec.hidden = false;
+    var secProceso = document.getElementById('seccion-proceso');
+    var cont = documentoProceso();
+    if (!secProceso || !cont) return;
+
+    if (!fotosProceso.length) { secProceso.hidden = true; return; }
+
+    cont.className = 'carousel';
+    cont.innerHTML = '';
+    fotosProceso.forEach(function (f, i) {
+      var th = document.createElement('img');
+      th.src = f.thumb;
+      th.alt = 'Proceso ' + (i + 1);
+      th.className = 'carousel-thumb';
+      th.loading = 'lazy';
+      th.addEventListener('click', function () { activar(fotosProceso, cont, i); });
+      cont.appendChild(th);
+    });
+
+    /* Flechita para correr la fila hacia la derecha (en el teléfono se desliza) */
+    if (!cont.parentNode.querySelector('.fila-thumbs')) {
+      var fila = document.createElement('div');
+      fila.className = 'fila-thumbs';
+      cont.parentNode.insertBefore(fila, cont);
+      fila.appendChild(cont);
+      var der = document.createElement('button');
+      der.type = 'button';
+      der.className = 'fila-thumb-flecha';
+      der.setAttribute('aria-label', 'Ver más fotos del proceso');
+      der.textContent = '›';
+      der.addEventListener('click', function () {
+        cont.scrollBy({ left: Math.round(cont.clientWidth * 0.8), behavior: 'smooth' });
+      });
+      fila.appendChild(der);
+    }
+
+    secProceso.hidden = false;
   })();
+
+  /* Qué fotos se están recorriendo: los detalles o las del proceso */
+  var secuencia = fotos;
+  var contSecuencia = car;
+
+  function activar(lista, contenedor, i) {
+    secuencia = lista;
+    contSecuencia = contenedor;
+    irAFoto(i);
+  }
 
   // Carousel "Detalles": thumbnails; click → 2k en la imagen grande
   car.innerHTML = '';
@@ -309,16 +351,22 @@ function renderizarDetalle(o) {
     th.src = f.thumb;
     th.alt = o.titulo + ' — ' + (i + 1);
     th.className = 'carousel-thumb' + (i === 0 ? ' activa' : '');
-    th.addEventListener('click', function () { irAFoto(i); });
+    th.addEventListener('click', function () { activar(fotos, car, i); });
     car.appendChild(th);
   });
 
   function irAFoto(i) {
-    if (i < 0) i = fotos.length - 1;
-    if (i >= fotos.length) i = 0;
-    imgGrande.src = fotos[i].view || fotos[i].thumb;
+    if (i < 0) i = secuencia.length - 1;
+    if (i >= secuencia.length) i = 0;
+    imgGrande.src = secuencia[i].view || secuencia[i].thumb;
     indiceActual = i;
-    var all = car.querySelectorAll('.carousel-thumb');
+    /* se apaga la marca de la otra fila */
+    [car, documentoProceso()].forEach(function (caja) {
+      if (!caja || caja === contSecuencia) return;
+      var otros = caja.querySelectorAll('.carousel-thumb.activa');
+      for (var q = 0; q < otros.length; q++) otros[q].classList.remove('activa');
+    });
+    var all = contSecuencia.querySelectorAll('.carousel-thumb');
     for (var k = 0; k < all.length; k++) all[k].classList.remove('activa');
     if (all[i]) {
       all[i].classList.add('activa');
@@ -352,7 +400,7 @@ function renderizarDetalle(o) {
   function pintarContador() {
     var c = document.getElementById('zoom-indice');
     if (!c) return;
-    c.textContent = (indiceActual + 1) + ' / ' + fotos.length;
+    c.textContent = (indiceActual + 1) + ' / ' + secuencia.length;
     c.hidden = false;
   }
 
