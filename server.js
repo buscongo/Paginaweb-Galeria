@@ -410,6 +410,26 @@ function avisarTelegram(texto) {
   });
 }
 
+function avisarNtfy(titulo, texto) {
+  var tema = process.env.NTFY_TOPIC;
+  if (!tema) return Promise.resolve({ canal: 'ntfy', ok: false, motivo: 'sin_configurar' });
+  var servidor = (process.env.NTFY_SERVIDOR || 'https://ntfy.sh').replace(/\/+$/, '');
+  return conTiempo(fetch(servidor + '/' + encodeURIComponent(tema), {
+    method: 'POST',
+    headers: {
+      'Title': titulo,
+      'Priority': 'high',
+      'Tags': 'frame_with_picture',
+      'Content-Type': 'text/plain; charset=utf-8'
+    },
+    body: texto
+  }).then(function (r) {
+    return { canal: 'ntfy', ok: r.ok, motivo: r.ok ? 'enviado' : ('HTTP ' + r.status) };
+  }), 10000).catch(function (e) {
+    return { canal: 'ntfy', ok: false, motivo: e.message };
+  });
+}
+
 function avisarBrevo(asunto, html, responderA) {
   var clave = process.env.BREVO_API_KEY;
   var de = process.env.BREVO_REMITENTE;
@@ -457,8 +477,16 @@ function avisarSolicitud(registro) {
     '<p style="white-space:pre-wrap;margin:0">' + escaparHTML(registro.mensaje) + '</p>' +
     '<p style="color:#777;font-size:12px;margin-top:18px">' + new Date(registro.fecha).toLocaleString('es-CR') + '</p>';
 
+  var plano =
+    'Nueva solicitud de precio\n' +
+    'Obra: ' + titulo + '\n' +
+    'Nombre: ' + registro.nombre + '\n' +
+    'Correo: ' + registro.correo + '\n\n' +
+    registro.mensaje;
+
   Promise.all([
     avisarTelegram(texto),
+    avisarNtfy('Solicitud: ' + titulo, plano),
     avisarBrevo('Solicitud de precio: ' + titulo, html, registro.correo)
   ]).then(function (res) {
     res.forEach(function (r) {
@@ -480,6 +508,7 @@ app.post('/api/notificaciones/prueba', requiereAdmin, function (req, res) {
   };
   Promise.all([
     avisarTelegram('<b>Prueba de avisos</b>\n' + escaparHTML(prueba.mensaje)),
+    avisarNtfy('Prueba de avisos', prueba.mensaje),
     avisarBrevo('Prueba de avisos', '<p>' + escaparHTML(prueba.mensaje) + '</p>', null)
   ]).then(function (res2) {
     res.json({
@@ -487,6 +516,7 @@ app.post('/api/notificaciones/prueba', requiereAdmin, function (req, res) {
       canales: res2,
       configurado: {
         telegram: !!(process.env.TELEGRAM_TOKEN && process.env.TELEGRAM_CHAT_ID),
+        ntfy: !!process.env.NTFY_TOPIC,
         brevo: !!(process.env.BREVO_API_KEY && process.env.BREVO_REMITENTE)
       },
       destino: CORREO_DESTINO
