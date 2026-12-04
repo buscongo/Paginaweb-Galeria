@@ -150,20 +150,6 @@ function renderizarDetalle(o) {
         }
         decir('Enviando la solicitud…');
 
-        /* Aviso por correo: se manda de fondo, sin hacer esperar al visitante */
-        function avisarPorCorreo() {
-          try {
-            var ctrl = ('AbortController' in window) ? new AbortController() : null;
-            if (ctrl) setTimeout(function () { ctrl.abort(); }, 6000);
-            fetch('https://formsubmit.co/ajax/buscongo@gmail.com', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-              body: JSON.stringify(datos),
-              signal: ctrl ? ctrl.signal : undefined
-            }).catch(function () {});
-          } catch (e) {}
-        }
-
         function terminarBien() {
           decir('Solicitud enviada. Te responderé a ' + correo + '.');
           formSolicitud.reset();
@@ -200,31 +186,13 @@ function renderizarDetalle(o) {
         } catch (err) { guardada = false; }
 
         if (guardada) {
-          avisarPorCorreo();   /* no se espera: el aviso sale en segundo plano */
+          /* los avisos (Telegram / correo) los manda el servidor */
           /* el «Enviando…» verde se ve al menos medio segundo */
           var falta = 500 - (Date.now() - arranque);
           if (falta > 0) await new Promise(function (r) { setTimeout(r, falta); });
           terminarBien();
           return;
         }
-
-        /* 2) si el servidor falló, se intenta el correo directo como respaldo */
-        decir('Enviando la solicitud…');
-        var avisada = false;
-        try {
-          var ctrl2 = ('AbortController' in window) ? new AbortController() : null;
-          if (ctrl2) setTimeout(function () { ctrl2.abort(); }, 8000);
-          var ra = await fetch('https://formsubmit.co/ajax/buscongo@gmail.com', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(datos),
-            signal: ctrl2 ? ctrl2.signal : undefined
-          });
-          var da = await ra.json().catch(function () { return {}; });
-          avisada = String(da.success) === 'true';
-        } catch (err) { avisada = false; }
-
-        if (avisada) { terminarBien(); return; }
 
         decir('No se pudo enviar. Probá de nuevo o escribí a buscongo@gmail.com.', true);
         if (boton) {

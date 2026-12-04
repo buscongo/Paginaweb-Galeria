@@ -429,7 +429,6 @@ check('la ficha abre la ventana de solicitud con los tres campos obligatorios',
   /solicitud-nombre/.test(leer('html/pintura.html')) &&
   /solicitud-correo/.test(leer('html/pintura.html')) &&
   /solicitud-mensaje/.test(leer('html/pintura.html')) &&
-  /formsubmit\.co\/ajax\/buscongo@gmail\.com/.test(leer('js/pintura.js')) &&
   /app\.post\('\/api\/solicitud'/.test(leer('server.js')));
 check('las tarjetas usan el degradado y todo el fondo es gris sin hue',
   /\.tarjeta-obra \{[\s\S]{0,400}?linear-gradient\(180deg, #707070 0%, #707070 25%, #333333 100%\)/.test(leer('css/styles.css')) &&
@@ -716,12 +715,18 @@ ok.push(['el volver es cuadrado, gris al 50 % y sin texto',
   /color: #ffffff/.test(leer('css/styles.css')) &&
   !/>\s*← Volver/.test(leer('html/pintura.html'))]);
 ok.push(['el volver se alinea con el recuadro de las imágenes',
-  /@media \(min-width: 1280px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(-100%\);\s*\n\s*top: 24px;/.test(leer('css/styles.css'))]);
+  /@media \(min-width: 1280px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(calc\(-100% - 20px\)\);[^\n]*\n\s*top: 24px;/.test(leer('css/styles.css'))]);
 
 ok.push(['la solicitud no espera al correo externo',
-  /function avisarPorCorreo/.test(leer('js/pintura.js')) &&
-  /avisarPorCorreo\(\);\s*\/\* no se espera/.test(leer('js/pintura.js')) &&
-  /AbortController/.test(leer('js/pintura.js'))]);
+  !/formsubmit/i.test(leer('js/pintura.js')) &&
+  /avisarSolicitud\(registro\)/.test(leer('server.js')) &&
+  /app\.post\('\/api\/solicitud'/.test(leer('server.js'))]);
+ok.push(['el servidor avisa por Telegram y por Brevo',
+  /TELEGRAM_TOKEN/.test(leer('server.js')) && /TELEGRAM_CHAT_ID/.test(leer('server.js')) &&
+  /BREVO_API_KEY/.test(leer('server.js')) && /BREVO_REMITENTE/.test(leer('server.js')) &&
+  /api\.telegram\.org/.test(leer('server.js')) &&
+  /api\.brevo\.com\/v3\/smtp\/email/.test(leer('server.js')) &&
+  /\/api\/notificaciones\/prueba/.test(leer('server.js'))]);
 ok.push(['el botón está verde desde que dice Enviando',
   /boton.textContent = 'Enviando…';\s*\n\s*boton.classList.add\('enviada'\)/.test(leer('js/pintura.js'))]);
 ok.push(['el volver arranca a la altura de la columna',

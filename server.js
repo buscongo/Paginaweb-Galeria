@@ -378,6 +378,122 @@ app.delete('/api/solicitudes/:id', requiereAdmin, function (req, res) {
   res.json({ ok: true, total: SOLICITUDES.length, pendientes: SOLICITUDES.filter(function (y) { return !y.leida; }).length });
 });
 
+/* ==== AVISOS DE SOLICITUD (Telegram y Brevo, opcionales) ====
+   Se activan solos si están las variables de entorno:
+     TELEGRAM_TOKEN + TELEGRAM_CHAT_ID
+     BREVO_API_KEY + BREVO_REMITENTE (y opcional BREVO_NOMBRE, CORREO_DESTINO)
+   Si no están, no pasa nada: la solicitud igual queda guardada. */
+
+var CORREO_DESTINO = process.env.CORREO_DESTINO || 'buscongo@gmail.com';
+
+function conTiempo(promesa, ms) {
+  return Promise.race([
+    promesa,
+    new Promise(function (_, rechazar) {
+      setTimeout(function () { rechazar(new Error('timeout')); }, ms);
+    })
+  ]);
+}
+
+function avisarTelegram(texto) {
+  var token = process.env.TELEGRAM_TOKEN;
+  var chat = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chat) return Promise.resolve({ canal: 'telegram', ok: false, motivo: 'sin_configurar' });
+  return conTiempo(fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chat, text: texto, parse_mode: 'HTML', disable_web_page_preview: true })
+  }).then(function (r) { return r.json(); }).then(function (d) {
+    return { canal: 'telegram', ok: !!d.ok, motivo: d.ok ? 'enviado' : (d.description || 'error') };
+  }), 10000).catch(function (e) {
+    return { canal: 'telegram', ok: false, motivo: e.message };
+  });
+}
+
+function avisarBrevo(asunto, html, responderA) {
+  var clave = process.env.BREVO_API_KEY;
+  var de = process.env.BREVO_REMITENTE;
+  if (!clave || !de) return Promise.resolve({ canal: 'brevo', ok: false, motivo: 'sin_configurar' });
+  var cuerpo = {
+    sender: { email: de, name: process.env.BREVO_NOMBRE || 'Andrés Ramírez Ortiz' },
+    to: [{ email: CORREO_DESTINO }],
+    subject: asunto,
+    htmlContent: html
+  };
+  if (responderA) cuerpo.replyTo = { email: responderA };
+  return conTiempo(fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'api-key': clave, 'Accept': 'application/json' },
+    body: JSON.stringify(cuerpo)
+  }).then(function (r) {
+    return r.text().then(function (t) {
+      return { canal: 'brevo', ok: r.ok, motivo: r.ok ? 'enviado' : (t || ('HTTP ' + r.status)) };
+    });
+  }), 10000).catch(function (e) {
+    return { canal: 'brevo', ok: false, motivo: e.message };
+  });
+}
+
+function escaparHTML(t) {
+  return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* Avisa por los canales configurados; nunca frena la respuesta al visitante */
+function avisarSolicitud(registro) {
+  var titulo = registro.obra || 'una obra';
+  var texto =
+    '<b>Nueva solicitud de precio</b>\n' +
+    'Obra: ' + escaparHTML(titulo) + '\n' +
+    'Nombre: ' + escaparHTML(registro.nombre) + '\n' +
+    'Correo: ' + escaparHTML(registro.correo) + '\n\n' +
+    escaparHTML(registro.mensaje);
+
+  var html =
+    '<h2 style="font-family:Georgia,serif;margin:0 0 12px">Solicitud de precio</h2>' +
+    '<p style="margin:0 0 6px"><b>Obra:</b> ' + escaparHTML(titulo) + '</p>' +
+    '<p style="margin:0 0 6px"><b>Nombre:</b> ' + escaparHTML(registro.nombre) + '</p>' +
+    '<p style="margin:0 0 6px"><b>Correo:</b> ' + escaparHTML(registro.correo) + '</p>' +
+    '<p style="margin:12px 0 6px"><b>Mensaje:</b></p>' +
+    '<p style="white-space:pre-wrap;margin:0">' + escaparHTML(registro.mensaje) + '</p>' +
+    '<p style="color:#777;font-size:12px;margin-top:18px">' + new Date(registro.fecha).toLocaleString('es-CR') + '</p>';
+
+  Promise.all([
+    avisarTelegram(texto),
+    avisarBrevo('Solicitud de precio: ' + titulo, html, registro.correo)
+  ]).then(function (res) {
+    res.forEach(function (r) {
+      if (!r.ok && r.motivo !== 'sin_configurar') {
+        console.error('Aviso ' + r.canal + ' falló: ' + r.motivo);
+      }
+    });
+  }).catch(function () {});
+}
+
+/* Probar los avisos desde el admin */
+app.post('/api/notificaciones/prueba', requiereAdmin, function (req, res) {
+  var prueba = {
+    fecha: new Date().toISOString(),
+    nombre: 'Prueba desde el panel',
+    correo: CORREO_DESTINO,
+    obra: 'Prueba de avisos',
+    mensaje: 'Si ves este mensaje, los avisos de solicitudes están funcionando.'
+  };
+  Promise.all([
+    avisarTelegram('<b>Prueba de avisos</b>\n' + escaparHTML(prueba.mensaje)),
+    avisarBrevo('Prueba de avisos', '<p>' + escaparHTML(prueba.mensaje) + '</p>', null)
+  ]).then(function (res2) {
+    res.json({
+      ok: res2.every(function (r) { return r.ok || r.motivo === 'sin_configurar'; }),
+      canales: res2,
+      configurado: {
+        telegram: !!(process.env.TELEGRAM_TOKEN && process.env.TELEGRAM_CHAT_ID),
+        brevo: !!(process.env.BREVO_API_KEY && process.env.BREVO_REMITENTE)
+      },
+      destino: CORREO_DESTINO
+    });
+  });
+});
+
 app.post('/api/solicitud', function (req, res) {
   var b = req.body || {};
   var nombre = String(b.nombre || '').trim().slice(0, 120);
@@ -415,6 +531,7 @@ app.post('/api/solicitud', function (req, res) {
   catch (e) { console.error('No se pudo guardar la solicitud:', e.message); }
 
   res.json({ ok: true });
+  avisarSolicitud(registro);   /* en segundo plano: no hace esperar al visitante */
 });
 
 /* ==== API: IMÁGENES (el navegador manda los 3 tamaños ya redimensionados) ==== */
