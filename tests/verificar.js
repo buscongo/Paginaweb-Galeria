@@ -636,6 +636,15 @@ ok.push(['subir obra y subir estudio cambian de formulario',
 ok.push(['editar no baja la pantalla',
   !/panel\.scrollIntoView/.test(leer('js/admin.js'))]);
 
+/* ---------- Estudios y bocetos: ficha solo con lo cargado ---------- */
+ok.push(['el modal de un estudio no inventa datos ni ofrece precio',
+  /esEstudio\?'':ph/.test(leer('js/gallery.js')) &&
+  /if\(!esEstudio\)filas\+=/.test(leer('js/gallery.js'))]);
+ok.push(['la ficha de un estudio oculta el precio y los campos vacíos',
+  /cajaPrecio\.hidden = true/.test(leer('js/pintura.js')) &&
+  /function filaFicha/.test(leer('js/pintura.js')) &&
+  /if \(!esEstudio\) \{/.test(leer('js/pintura.js'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {
