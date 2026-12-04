@@ -142,6 +142,7 @@ function renderizarDetalle(o) {
           _template: 'table'
         };
 
+        var arranque = Date.now();
         if (boton) {
           boton.disabled = true;
           boton.textContent = 'Enviando…';
@@ -200,6 +201,9 @@ function renderizarDetalle(o) {
 
         if (guardada) {
           avisarPorCorreo();   /* no se espera: el aviso sale en segundo plano */
+          /* el «Enviando…» verde se ve al menos medio segundo */
+          var falta = 500 - (Date.now() - arranque);
+          if (falta > 0) await new Promise(function (r) { setTimeout(r, falta); });
           terminarBien();
           return;
         }

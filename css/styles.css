@@ -3941,26 +3941,45 @@ body.con-barra-exportar { padding-bottom: 84px; }
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.28rem 0.55rem;
-  background: #d0d0d0;       /* gris claro */
-  color: #161616;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: rgba(128, 128, 128, 0.5);   /* gris al 50 % */
+  color: #ffffff;                          /* flecha blanca */
   border: none;
-  font-family: inherit;
-  font-size: 0.62rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  border-radius: 0;                        /* cuadrado */
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
-.btn-volver-mini:hover { background: #ececec; }
+.btn-volver-mini:hover { background: rgba(128, 128, 128, 0.7); }
 
-/* Fuera de la columna: su borde derecho queda pegado al borde izquierdo
-   de la columna central. Solo cuando hay espacio suficiente a la izquierda. */
+.btn-volver-mini svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Fuera de la columna: la flecha queda a la izquierda del recuadro de las
+   imágenes, con su borde derecho pegado a ese recuadro y el tope alineado
+   (la columna tiene 24 px de relleno arriba y 20 px a los lados). */
 @media (min-width: 1280px) {
   .volver-sticky .btn-volver-mini {
-    transform: translateX(calc(-100% - 20px));
+    transform: translateX(-100%);
+    top: 24px;
+  }
+}
+
+/* En pantallas angostas no hay sitio fuera: el botón ocupa su propia franja */
+@media (max-width: 1279px) {
+  .volver-sticky {
+    height: auto;
+    padding: 0.35rem 1.25rem;
   }
 }
 
