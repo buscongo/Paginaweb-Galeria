@@ -142,41 +142,30 @@ function renderizarDetalle(o) {
           _template: 'table'
         };
 
-        if (boton) { boton.disabled = true; boton.textContent = 'Enviando…'; }
+        if (boton) {
+          boton.disabled = true;
+          boton.textContent = 'Enviando…';
+          boton.classList.add('enviada');   /* verde desde que empieza a enviar */
+        }
         decir('Enviando la solicitud…');
 
-        var guardada = false;
-        var avisada = false;
+        /* Aviso por correo: se manda de fondo, sin hacer esperar al visitante */
+        function avisarPorCorreo() {
+          try {
+            var ctrl = ('AbortController' in window) ? new AbortController() : null;
+            if (ctrl) setTimeout(function () { ctrl.abort(); }, 6000);
+            fetch('https://formsubmit.co/ajax/buscongo@gmail.com', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(datos),
+              signal: ctrl ? ctrl.signal : undefined
+            }).catch(function () {});
+          } catch (e) {}
+        }
 
-        /* 1) la solicitud queda guardada en el servidor: es el canal seguro */
-        try {
-          var rs = await fetch('/api/solicitud', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              nombre: nombre, correo: correo,
-              mensaje: mensaje, obra: o.titulo
-            })
-          });
-          var ds = await rs.json();
-          guardada = !!(ds && ds.ok);
-        } catch (err) { guardada = false; }
-
-        /* 2) además se intenta el aviso por correo (si el servicio está activo) */
-        try {
-          var ra = await fetch('https://formsubmit.co/ajax/buscongo@gmail.com', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(datos)
-          });
-          var da = await ra.json().catch(function () { return {}; });
-          avisada = String(da.success) === 'true';
-        } catch (err) { avisada = false; }
-
-        if (guardada || avisada) {
+        function terminarBien() {
           decir('Solicitud enviada. Te responderé a ' + correo + '.');
           formSolicitud.reset();
-          /* el botón se pone verde y el formulario se cierra */
           if (boton) {
             boton.classList.add('enviada');
             boton.textContent = 'Solicitud enviada';
@@ -191,12 +180,54 @@ function renderizarDetalle(o) {
             }
             mensajeInicial();
           }, 1400);
-          return;
-        } else {
-          decir('No se pudo enviar. Probá de nuevo o escribí a buscongo@gmail.com.', true);
         }
 
-        if (boton) { boton.disabled = false; boton.textContent = 'Enviar solicitud'; }
+        var guardada = false;
+
+        /* 1) el servidor guarda la solicitud: es la vía principal y tarda nada */
+        try {
+          var rs = await fetch('/api/solicitud', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              nombre: nombre, correo: correo,
+              mensaje: mensaje, obra: o.titulo
+            })
+          });
+          var ds = await rs.json();
+          guardada = !!(ds && ds.ok);
+        } catch (err) { guardada = false; }
+
+        if (guardada) {
+          avisarPorCorreo();   /* no se espera: el aviso sale en segundo plano */
+          terminarBien();
+          return;
+        }
+
+        /* 2) si el servidor falló, se intenta el correo directo como respaldo */
+        decir('Enviando la solicitud…');
+        var avisada = false;
+        try {
+          var ctrl2 = ('AbortController' in window) ? new AbortController() : null;
+          if (ctrl2) setTimeout(function () { ctrl2.abort(); }, 8000);
+          var ra = await fetch('https://formsubmit.co/ajax/buscongo@gmail.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(datos),
+            signal: ctrl2 ? ctrl2.signal : undefined
+          });
+          var da = await ra.json().catch(function () { return {}; });
+          avisada = String(da.success) === 'true';
+        } catch (err) { avisada = false; }
+
+        if (avisada) { terminarBien(); return; }
+
+        decir('No se pudo enviar. Probá de nuevo o escribí a buscongo@gmail.com.', true);
+        if (boton) {
+          boton.disabled = false;
+          boton.textContent = 'Enviar solicitud';
+          boton.classList.remove('enviada');
+        }
       });
     }
   }

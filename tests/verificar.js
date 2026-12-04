@@ -712,6 +712,17 @@ ok.push(['el botón de precio usa el mismo ocre que el de enviar',
 ok.push(['el volver queda fuera de la columna, pegado a su borde izquierdo',
   /@media \(min-width: 1280px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(calc\(-100% - 20px\)\)/.test(leer('css/styles.css'))]);
 
+ok.push(['la solicitud no espera al correo externo',
+  /function avisarPorCorreo/.test(leer('js/pintura.js')) &&
+  /avisarPorCorreo\(\);\s*\/\* no se espera/.test(leer('js/pintura.js')) &&
+  /AbortController/.test(leer('js/pintura.js'))]);
+ok.push(['el botón está verde desde que dice Enviando',
+  /boton.textContent = 'Enviando…';\s*\n\s*boton.classList.add\('enviada'\)/.test(leer('js/pintura.js'))]);
+ok.push(['el volver arranca a la altura de la columna',
+  /\.volver-sticky \{[\s\S]{0,400}?height: 0;/.test(leer('css/styles.css'))]);
+ok.push(['la franja del título es un tercio más delgada',
+  /max-height: 10vh/.test(leer('css/styles.css'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {
