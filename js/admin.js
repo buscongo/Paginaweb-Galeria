@@ -191,6 +191,11 @@ function pintarFiltros() {
   crearBarraFiltros(caja, {
     obras: cacheObras,
     series: cacheSeries,
+    /* Para poder editar lo que se sube como estudio o como obra en proceso */
+    seriesExtra: [
+      { valor: '__estudios', texto: 'Estudios y bocetos' },
+      { valor: '__proceso', texto: 'En proceso' }
+    ],
     alCambiar: function (v) {
       filtrosAdmin = v;
       guardarFiltros();

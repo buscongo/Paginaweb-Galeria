@@ -645,6 +645,18 @@ ok.push(['la ficha de un estudio oculta el precio y los campos vacíos',
   /function filaFicha/.test(leer('js/pintura.js')) &&
   /if \(!esEstudio\) \{/.test(leer('js/pintura.js'))]);
 
+/* ---------- Admin: estudios y en proceso dentro del filtro ---------- */
+ok.push(['el filtro del admin ofrece estudios y en proceso',
+  /seriesExtra: \[/.test(leer('js/admin.js')) &&
+  /__estudios/.test(leer('js/admin.js')) && /__proceso/.test(leer('js/admin.js')) &&
+  /seriesExtra/.test(leer('js/filtros-multi.js'))]);
+ok.push(['el filtro entiende las opciones de estudio y de obra en proceso',
+  /__estudios\x27\) !== -1 && esEstu/.test(leer('js/filtros-multi.js')) &&
+  /__proceso\x27\) !== -1 && enProc/.test(leer('js/filtros-multi.js'))]);
+ok.push(['el menú de series no se esconde al hacer scroll',
+  /body\.nav-oculta \.series-tabs\.en-flujo,\s*\n  body\.nav-oculta \.series-tabs \{ transform: none; \}/.test(leer('css/styles.css')) &&
+  /\.series-tabs\.en-flujo \{[\s\S]{0,600}backdrop-filter: none/.test(leer('css/styles.css'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {
