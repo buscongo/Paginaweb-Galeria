@@ -2448,9 +2448,32 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 .solicitud-form input::placeholder { color: rgba(255, 255, 255, 0.42); }
 
-.solicitud-form .btn-primario {
+.solicitud-form .btn-primario,
+.solicitud-form .btn-solicitud {
   align-self: flex-start;
   margin-top: 0.3rem;
+}
+
+/* Naranja apagado al 50 %: se pone verde al enviarse */
+.btn-solicitud {
+  background: rgba(196, 118, 45, 0.55);
+  border: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  padding: 0.6rem 1.1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-solicitud:hover { background: rgba(196, 118, 45, 0.8); }
+
+.btn-solicitud.enviada,
+.btn-solicitud.enviada:hover,
+.btn-solicitud.enviada:disabled {
+  background: #2f7d32;
+  cursor: default;
 }
 
 /* ===== En móvil los filtros son un menú desplegable ===== */

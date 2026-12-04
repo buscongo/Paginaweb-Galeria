@@ -73,7 +73,23 @@ function renderizarDetalle(o) {
   if (btnPrecio && ovSolicitud) {
     if (txtObra) txtObra.textContent = o.titulo + ' · ' + (o.ancho || '') + ' × ' + (o.alto || '') + ' cm';
 
+    /* El mensaje ya viene escrito con el nombre de la obra: se puede editar */
+    var txtMensaje = document.getElementById('solicitud-mensaje');
+    function mensajeInicial() {
+      if (txtMensaje) txtMensaje.value = 'Me interesa la obra «' + o.titulo + '».';
+    }
+    mensajeInicial();
+
     btnPrecio.onclick = function () {
+      var botonEnvio = document.getElementById('solicitud-enviar');
+      if (botonEnvio) {
+        botonEnvio.disabled = false;
+        botonEnvio.textContent = 'Enviar solicitud';
+        botonEnvio.classList.remove('enviada');
+      }
+      if (!txtMensaje || !txtMensaje.value.trim()) mensajeInicial();
+      var avisoPrev = document.getElementById('solicitud-aviso');
+      if (avisoPrev) { avisoPrev.textContent = ''; avisoPrev.classList.remove('error'); }
       ovSolicitud.classList.add('activo');
       document.body.style.overflow = 'hidden';
     };
@@ -92,14 +108,12 @@ function renderizarDetalle(o) {
         e.preventDefault();
         var nombre = (document.getElementById('solicitud-nombre') || {}).value || '';
         var correo = (document.getElementById('solicitud-correo') || {}).value || '';
-        var galeria = (document.getElementById('solicitud-galeria') || {}).value || '';
         var mensaje = (document.getElementById('solicitud-mensaje') || {}).value || '';
         var aviso = document.getElementById('solicitud-aviso');
         var boton = document.getElementById('solicitud-enviar');
 
         nombre = nombre.trim();
         correo = correo.trim();
-        galeria = galeria.trim();
         mensaje = mensaje.trim();
 
         function decir(texto, error) {
@@ -108,7 +122,7 @@ function renderizarDetalle(o) {
           aviso.classList.toggle('error', !!error);
         }
 
-        if (!nombre || !correo || !galeria || !mensaje) {
+        if (!nombre || !correo || !mensaje) {
           decir('Completá todos los campos para enviar la solicitud.', true);
           return;
         }
@@ -120,7 +134,6 @@ function renderizarDetalle(o) {
         var datos = {
           'Nombre': nombre,
           'Correo': correo,
-          'Galería o cliente': galeria,
           'Mensaje': mensaje,
           'Obra': o.titulo,
           'Enviado desde la página': 'andresramirezortiz.com',
@@ -141,7 +154,7 @@ function renderizarDetalle(o) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              nombre: nombre, correo: correo, galeria: galeria,
+              nombre: nombre, correo: correo,
               mensaje: mensaje, obra: o.titulo
             })
           });
@@ -163,6 +176,22 @@ function renderizarDetalle(o) {
         if (guardada || avisada) {
           decir('Solicitud enviada. Te responderé a ' + correo + '.');
           formSolicitud.reset();
+          /* el botón se pone verde y el formulario se cierra */
+          if (boton) {
+            boton.classList.add('enviada');
+            boton.textContent = 'Solicitud enviada';
+            boton.disabled = true;
+          }
+          setTimeout(function () {
+            cerrarSolicitud();
+            if (boton) {
+              boton.classList.remove('enviada');
+              boton.textContent = 'Enviar solicitud';
+              boton.disabled = false;
+            }
+            mensajeInicial();
+          }, 1400);
+          return;
         } else {
           decir('No se pudo enviar. Probá de nuevo o escribí a buscongo@gmail.com.', true);
         }
