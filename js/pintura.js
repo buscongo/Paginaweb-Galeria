@@ -225,6 +225,10 @@ function renderizarDetalle(o) {
     fichaEl.innerHTML = partes.join('');
   }
 
+  /* Botón «Siguiente obra»: la que sigue en la misma serie; si es la última,
+     pasa a «Siguiente serie» y lleva a la primera obra de la serie siguiente. */
+  cablearSiguiente(o);
+
   // Fotos = [portada] + detalles (portada también entra al carousel)
   var fotos = [];
   /* La principal va primero: se usa su medium, nunca el thumbnail de tarjeta */
@@ -387,4 +391,49 @@ function inicializarNav() {
   });
 
   estado(false);
+}
+
+async function cablearSiguiente(o) {
+  var btn = document.getElementById('btn-siguiente-obra');
+  if (!btn) return;
+
+  try {
+    var todas = await obtenerObras();
+    var series = await obtenerSeries();
+
+    /* Los estudios y bocetos no viven en una serie */
+    if (o.tipo === 'estudio' || o.tipo === 'boceto') { btn.hidden = true; return; }
+
+    var deGaleria = todas.filter(function (x) { return esObraDeGaleria(x); });
+    var deSerie = deGaleria.filter(function (x) { return x.serieId === o.serieId; });
+
+    var i = -1;
+    for (var k = 0; k < deSerie.length; k++) {
+      if (deSerie[k].id === o.id) { i = k; break; }
+    }
+
+    if (i >= 0 && i < deSerie.length - 1) {
+      btn.href = 'pintura.html?id=' + encodeURIComponent(deSerie[i + 1].id);
+      btn.textContent = 'Siguiente obra →';
+      btn.hidden = false;
+      return;
+    }
+
+    var orden = seriesOrdenadas(series, deGaleria).map(function (s) { return s.id; });
+    var j = orden.indexOf(o.serieId);
+
+    for (var m = j + 1; m < orden.length; m++) {
+      var siguienteSerie = deGaleria.filter(function (x) { return x.serieId === orden[m]; });
+      if (siguienteSerie.length) {
+        btn.href = 'pintura.html?id=' + encodeURIComponent(siguienteSerie[0].id);
+        btn.textContent = 'Siguiente serie →';
+        btn.hidden = false;
+        return;
+      }
+    }
+
+    btn.hidden = true;   /* no hay nada más adelante */
+  } catch (err) {
+    btn.hidden = true;
+  }
 }

@@ -670,6 +670,17 @@ ok.push(['el botón de enviar es naranja y pasa a verde al enviarse',
   /\.btn-solicitud \{[\s\S]{0,120}rgba\(196, 118, 45, 0\.55\)/.test(leer('css/styles.css')) &&
   /\.btn-solicitud\.enviada[\s\S]{0,120}background: #2f7d32/.test(leer('css/styles.css'))]);
 
+/* ---------- Ficha: volver sticky y siguiente obra ---------- */
+ok.push(['el volver es pequeño, gris y queda pegado arriba a la izquierda',
+  /class="btn-volver-mini"/.test(leer('html/pintura.html')) &&
+  /\.volver-sticky \{[\s\S]{0,120}position: sticky/.test(leer('css/styles.css')) &&
+  /\.btn-volver-mini \{[\s\S]{0,200}background: #d0d0d0/.test(leer('css/styles.css')) &&
+  !/btn-go-back/.test(leer('html/pintura.html'))]);
+ok.push(['la siguiente obra va a la que sigue de su serie y si es la última pasa a la serie siguiente',
+  /function cablearSiguiente/.test(leer('js/pintura.js')) &&
+  /Siguiente serie →/.test(leer('js/pintura.js')) &&
+  /id="btn-siguiente-obra"/.test(leer('html/pintura.html'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {
