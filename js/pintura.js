@@ -52,6 +52,14 @@ function renderizarDetalle(o) {
 
   // Precio: el botón abre una ventana para solicitar el precio por correo.
   var btnPrecio = document.getElementById('btn-ver-precio');
+
+  /* Los estudios y bocetos no se venden: sin botón de precio */
+  var esEstudio = (o.tipo === 'estudio' || o.tipo === 'boceto');
+  if (esEstudio) {
+    var cajaPrecio = document.getElementById('precio-caja');
+    if (cajaPrecio) cajaPrecio.hidden = true;
+    if (btnPrecio) btnPrecio.hidden = true;
+  }
   var ovSolicitud = document.getElementById('solicitud-overlay');
   var txtObra = document.getElementById('solicitud-obra');
   var formSolicitud = document.getElementById('form-solicitud');
@@ -167,33 +175,25 @@ function renderizarDetalle(o) {
   // Ficha técnica
   var fichaEl = document.getElementById('ficha-tecnica');
   if (fichaEl) {
-    var tamano = (o.ancho && o.alto) ? (o.ancho + ' × ' + o.alto + ' cm') : 'N/A';
-    var materiales = materialesDeObra(o) || o.tecnica || 'N/A';   /* solo si difiere de la técnica */
-    var anio = o.anio || '.fecha por confirmar';
-    var disponible = o.disponible ? t('disponible') : t('noDisponible');
-    var disponibleClass = o.disponible ? 'badge-disponible si' : 'badge-disponible no';
+    /* Solo se muestra lo que de verdad está cargado en la obra */
+    var partes = [];
+    function filaFicha(etiqueta, valor, clase) {
+      if (valor === null || valor === undefined || valor === '') return;
+      partes.push('<div class="ficha-item"><span class="ficha-label">' + etiqueta + '</span>' +
+        '<span class="ficha-value' + (clase ? ' ' + clase : '') + '">' + valor + '</span></div>');
+    }
 
-    fichaEl.innerHTML = 
-      '<div class="ficha-item">' +
-        '<span class="ficha-label">' + t('tamaño') + '</span>' +
-        '<span class="ficha-value">' + tamano + '</span>' +
-      '</div>' +
-      '<div class="ficha-item">' +
-        '<span class="ficha-label">' + t('materialesTecnica') + '</span>' +
-        '<span class="ficha-value">' + materiales + '</span>' +
-      '</div>' +
-      '<div class="ficha-item">' +
-        '<span class="ficha-label">' + t('anio') + '</span>' +
-        '<span class="ficha-value">' + anio + '</span>' +
-      '</div>' +
-      '<div class="ficha-item">' +
-        '<span class="ficha-label">' + t('serie') + '</span>' +
-        '<span class="ficha-value serie-nombre">' + ns + '</span>' +
-      '</div>' +
-      '<div class="ficha-item">' +
-        '<span class="ficha-label">' + t('disponibilidad') + '</span>' +
-        '<span class="' + disponibleClass + '">' + disponible + '</span>' +
-      '</div>';
+    if (o.ancho && o.alto) filaFicha(t('tamaño'), o.ancho + ' × ' + o.alto + ' cm');
+    var materialesP = materialesDeObra(o) || o.tecnica || '';
+    if (materialesP) filaFicha(t('materialesTecnica'), escaparHTML(materialesP));
+    if (o.anio) filaFicha(t('anio'), o.anio);
+    if (ns && ns !== t('sinSerie')) filaFicha(t('serie'), escaparHTML(ns), 'serie-nombre');
+    if (!esEstudio) {
+      filaFicha(t('disponibilidad'), o.disponible ? t('disponible') : t('noDisponible'),
+        o.disponible ? 'badge-disponible si' : 'badge-disponible no');
+    }
+
+    fichaEl.innerHTML = partes.join('');
   }
 
   // Fotos = [portada] + detalles (portada también entra al carousel)
