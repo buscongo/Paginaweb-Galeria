@@ -120,6 +120,7 @@ function montarFiltrosSerie(obras) {
   crearBarraFiltros(caja, {
     obras: obras,
     series: (typeof cacheSeries !== 'undefined' ? cacheSeries : []),
+    campos: ['ano', 'disponibilidad', 'tamano'],   /* la serie ya está elegida */
     alCambiar: function (v) {
       filtrosSerieActual = v;
       pintarGrillaSerie(obrasSerieActual, v);

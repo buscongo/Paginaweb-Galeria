@@ -622,6 +622,20 @@ ok.push(['las tarjetas llevan una sombra leve en todas las secciones',
   /\.tarjeta-admin \{[\s\S]{0,120}box-shadow: 0 2px 7px/.test(leer('css/styles.css')) &&
   /\.lateral-item \{[\s\S]{0,120}box-shadow: 0 2px 7px/.test(leer('css/styles.css'))]);
 
+/* ---------- Filtros: clicables y sin el campo de serie en una serie ---------- */
+ok.push(['el desplegable de los filtros no queda recortado',
+  /\.filtros-selects \{[\s\S]{0,200}overflow: visible/.test(leer('css/styles.css')) &&
+  /\.filtros-barra \{[\s\S]{0,120}z-index: 40/.test(leer('css/styles.css'))]);
+ok.push(['en la página de una serie no se repite el filtro de serie',
+  /campos: \['ano', 'disponibilidad', 'tamano'\]/.test(leer('js/serie.js')) &&
+  /opt\.campos/.test(leer('js/filtros-multi.js'))]);
+ok.push(['subir obra y subir estudio cambian de formulario',
+  /abrirPanel\('subir-obra'/.test(leer('js/admin.js')) &&
+  /abrirPanel\('subir-estudio'/.test(leer('js/admin.js')) &&
+  /'subir-obra': \{ seccion: 'panel-subir'/.test(leer('js/admin.js'))]);
+ok.push(['editar no baja la pantalla',
+  !/panel\.scrollIntoView/.test(leer('js/admin.js'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {

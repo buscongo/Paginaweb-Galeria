@@ -27,16 +27,17 @@ function crearBarraFiltros(contenedor, opciones) {
   var obras = opt.obras || [];
   var series = opt.series || [];
   var idBase = 'fm' + Math.random().toString(36).slice(2, 7);
+  var campos = opt.campos || ['serie', 'ano', 'disponibilidad', 'tamano'];
   var valor = { serie: [], ano: [], disponible: [], tamano: [] };
 
   contenedor.classList.add('filtros-barra');
   contenedor.innerHTML =
     '<button type="button" class="filtros-toggle" aria-expanded="false">Filtrar</button>' +
     '<div class="filtros-selects">' +
-      campo('serie', 'Serie', 'Todas las series') +
-      campo('ano', 'Año', 'Todos los años') +
-      campo('disponibilidad', 'Disponibilidad', 'Ambos') +
-      campo('tamano', 'Tamaño', 'Todos los tamaños') +
+      (campos.indexOf('serie') >= 0 ? campo('serie', 'Serie', 'Todas las series') : '') +
+      (campos.indexOf('ano') >= 0 ? campo('ano', 'Año', 'Todos los años') : '') +
+      (campos.indexOf('disponibilidad') >= 0 ? campo('disponibilidad', 'Disponibilidad', 'Ambos') : '') +
+      (campos.indexOf('tamano') >= 0 ? campo('tamano', 'Tamaño', 'Todos los tamaños') : '') +
     '</div>' +
     '<div class="filtros-acciones">' +
       '<button type="button" class="btn btn-cancelar" data-limpiar>Limpiar filtros</button>' +

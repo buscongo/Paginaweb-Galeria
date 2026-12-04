@@ -504,6 +504,8 @@ h3 { font-size: 1.25rem; }
    Mobile: selects en una fila desplazable + acciones (VER TODO / Limpiar) siempre visibles.
    Desktop (>=700px): todo en una sola fila. */
 .filtros-barra {
+  position: relative;
+  z-index: 40;              /* el desplegable no debe quedar debajo de la galería */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -521,13 +523,10 @@ h3 { font-size: 1.25rem; }
 .filtros-selects {
   display: flex;
   flex: 1 1 100%;
+  flex-wrap: wrap;
   gap: 1rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  /* sin recorte: los desplegables de casillas tienen que verse completos */
+  overflow: visible;
   min-width: 0;
 }
 .filtros-selects::-webkit-scrollbar { display: none; }
@@ -2924,6 +2923,10 @@ body.con-barra-exportar { padding-bottom: 84px; }
 }
 
 .filtro-multi.abierto .filtro-multi-btn { border-color: rgba(255, 255, 255, 0.55); }
+
+.filtro-multi.abierto {
+  z-index: 90;
+}
 
 .filtro-multi-panel {
   position: absolute;

@@ -15,8 +15,8 @@ async function iniciar() {
 
   /* La galería no se carga hasta que se abre «Editar» */
   document.getElementById('btn-editar').addEventListener('click', alternarPanel);
-  document.getElementById('btn-subir-obra').addEventListener('click', function () { abrirPanel('subir', 'subir.html?tipo=obra', this); });
-  document.getElementById('btn-subir-estudio').addEventListener('click', function () { abrirPanel('subir', 'subir.html?tipo=estudio', this); });
+  document.getElementById('btn-subir-obra').addEventListener('click', function () { abrirPanel('subir-obra', 'subir.html?tipo=obra', this); });
+  document.getElementById('btn-subir-estudio').addEventListener('click', function () { abrirPanel('subir-estudio', 'subir.html?tipo=estudio', this); });
   document.getElementById('btn-exportar').addEventListener('click', function () { abrirPanel('exportar', 'exportar.html', this); });
   document.getElementById('btn-solicitudes').addEventListener('click', function () { abrirPanel('solicitudes', 'solicitudes.html', this); });
   document.getElementById('btn-salir').addEventListener('click', cerrarSesionAdmin);
@@ -47,6 +47,8 @@ var panelActivo = null;
 var PANELES = {
   editar: { seccion: 'panel-editar' },
   subir: { seccion: 'panel-subir', marco: 'marco-subir' },
+  'subir-obra': { seccion: 'panel-subir', marco: 'marco-subir' },
+  'subir-estudio': { seccion: 'panel-subir', marco: 'marco-subir' },
   exportar: { seccion: 'panel-exportar', marco: 'marco-exportar' },
   solicitudes: { seccion: 'panel-solicitudes', marco: 'marco-solicitudes' }
 };
@@ -175,8 +177,7 @@ function alternarPanelEditar(abrir) {
   btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
   btn.classList.toggle('activo', abrir);
   if (abrir) {
-    render();
-    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    render();   /* se mantiene el scroll donde está, igual que al exportar */
   }
 }
 
