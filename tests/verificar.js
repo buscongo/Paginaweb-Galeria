@@ -734,6 +734,13 @@ ok.push(['el volver arranca a la altura de la columna',
 ok.push(['la franja del título es un tercio más delgada',
   /max-height: 10vh/.test(leer('css/styles.css'))]);
 
+ok.push(['las medidas se pueden escribir en pulgadas y se guardan en cm',
+  /id="unidad-medidas"/.test(leer('js/obra-form.js')) &&
+  /<option value="in">Pulgadas<\/option>/.test(leer('js/obra-form.js')) &&
+  /CM_POR_PULGADA = 2\.54/.test(leer('js/obra-form.js')) &&
+  /ancho: medidasEnCm\(\)\.ancho/.test(leer('js/obra-form.js')) &&
+  /Equivale a /.test(leer('js/obra-form.js'))]);
+
 /* ---------- Salida ---------- */
 var fallos = 0;
 ok.forEach(function (par) {
