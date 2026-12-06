@@ -23,9 +23,16 @@ var FormObra = (function () {
     '      <input type="number" name="anio" min="1900" max="2100" required>',
     '    </label>',
     '    <div class="campo-fila">',
-    '      <label class="campo">Ancho (cm) <input type="number" name="ancho" min="1" step="0.1" required></label>',
-    '      <label class="campo">Alto (cm) <input type="number" name="alto" min="1" step="0.1" required></label>',
+    '      <label class="campo"><span id="etq-ancho">Ancho (cm)</span> <input type="number" name="ancho" min="0.1" step="0.1" required></label>',
+    '      <label class="campo"><span id="etq-alto">Alto (cm)</span> <input type="number" name="alto" min="0.1" step="0.1" required></label>',
+    '      <label class="campo campo-unidad">Unidad',
+    '        <select id="unidad-medidas">',
+    '          <option value="cm">Centímetros</option>',
+    '          <option value="in">Pulgadas</option>',
+    '        </select>',
+    '      </label>',
     '    </div>',
+    '    <p class="form-ayuda" id="medidas-cm" hidden></p>',
     '    <div class="campo">',
     '      <label for="campo-serie">Serie</label>',
     '      <select name="serieId" id="campo-serie" required></select>',
@@ -198,8 +205,13 @@ var FormObra = (function () {
     }
 
     ['ancho', 'alto'].forEach(function (n) {
-      campo(n).addEventListener('input', actualizarPrecio);
+      campo(n).addEventListener('input', function () {
+        pintarConversion();
+        actualizarPrecio();
+      });
     });
+    var selUnidad = document.getElementById('unidad-medidas');
+    if (selUnidad) selUnidad.addEventListener('change', cambiarUnidad);
     select.addEventListener('change', actualizarPrecio);
 
     // Crear una serie sin salir del formulario
@@ -255,9 +267,70 @@ var FormObra = (function () {
     }
   }
 
-  function actualizarPrecio() {
+  /* Las medidas se guardan siempre en centímetros; se pueden escribir en pulgadas */
+  var CM_POR_PULGADA = 2.54;
+
+  function unidadActual() {
+    var u = document.getElementById('unidad-medidas');
+    return (u && u.value) === 'in' ? 'in' : 'cm';
+  }
+
+  function redondear1(n) { return Math.round(n * 10) / 10; }
+  function redondear2(n) { return Math.round(n * 100) / 100; }
+
+  /* Devuelve lo escrito convertido a centímetros */
+  function medidasEnCm() {
     var ancho = parseFloat(campo('ancho').value);
     var alto = parseFloat(campo('alto').value);
+    if (unidadActual() === 'in') {
+      ancho = ancho * CM_POR_PULGADA;
+      alto = alto * CM_POR_PULGADA;
+    }
+    return { ancho: redondear1(ancho), alto: redondear1(alto) };
+  }
+
+  function numeroConComa(n) {
+    return String(n).replace('.', ',');
+  }
+
+  /* Muestra a cuánto equivale en cm lo escrito en pulgadas */
+  function pintarConversion() {
+    var el = document.getElementById('medidas-cm');
+    if (!el) return;
+    var ancho = parseFloat(campo('ancho').value);
+    var alto = parseFloat(campo('alto').value);
+    if (unidadActual() !== 'in' || isNaN(ancho) || isNaN(alto) || ancho <= 0 || alto <= 0) {
+      el.hidden = true;
+      el.textContent = '';
+      return;
+    }
+    var cm = medidasEnCm();
+    el.hidden = false;
+    el.textContent = 'Equivale a ' + numeroConComa(cm.ancho) + ' × ' + numeroConComa(cm.alto) +
+      ' cm. Se guarda en centímetros.';
+  }
+
+  /* Al cambiar de unidad, el número se convierte para que la obra mida lo mismo */
+  function cambiarUnidad() {
+    var esPulgada = unidadActual() === 'in';
+    var ancho = parseFloat(campo('ancho').value);
+    var alto = parseFloat(campo('alto').value);
+    /* en pulgadas se usan dos decimales para que la vuelta a cm no pierda precisión */
+    if (!isNaN(ancho)) campo('ancho').value = esPulgada ? redondear2(ancho / CM_POR_PULGADA) : redondear1(ancho * CM_POR_PULGADA);
+    if (!isNaN(alto)) campo('alto').value = esPulgada ? redondear2(alto / CM_POR_PULGADA) : redondear1(alto * CM_POR_PULGADA);
+    ['ancho', 'alto'].forEach(function (n) { campo(n).step = esPulgada ? '0.01' : '0.1'; });
+    var etqA = document.getElementById('etq-ancho');
+    var etqB = document.getElementById('etq-alto');
+    if (etqA) etqA.textContent = esPulgada ? 'Ancho (pulg)' : 'Ancho (cm)';
+    if (etqB) etqB.textContent = esPulgada ? 'Alto (pulg)' : 'Alto (cm)';
+    pintarConversion();
+    actualizarPrecio();
+  }
+
+  function actualizarPrecio() {
+    var medidas = medidasEnCm();
+    var ancho = medidas.ancho;
+    var alto = medidas.alto;
     var serie = buscarSerie(campo('serieId').value);
     var el = document.getElementById('precio-calc');
     if (!el) return;
@@ -361,8 +434,8 @@ var FormObra = (function () {
     var datos = {
       titulo: campo('titulo').value.trim(),
       anio: parseInt(campo('anio').value, 10),
-      ancho: parseFloat(campo('ancho').value),
-      alto: parseFloat(campo('alto').value),
+      ancho: medidasEnCm().ancho,
+      alto: medidasEnCm().alto,
       materiales: campo('materiales').value.trim(),
       serieId: campo('serieId').value,
       disponible: campo('disponible').checked,

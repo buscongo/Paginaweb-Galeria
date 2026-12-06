@@ -1880,6 +1880,11 @@ footer .footer-email {
   font-family: inherit;
   font-size: 0.95rem;
 }
+.campo-unidad {
+  flex: 0 0 8.5rem;
+  max-width: 8.5rem;
+}
+
 .campo-fila { display: flex; gap: 0.8rem; }
 .campo-fila .campo { flex: 1; }
 .campo-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
