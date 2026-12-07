@@ -604,6 +604,71 @@ app.get('/api/obras', function (req, res) {
   res.json(autenticado(req) ? obras : obras.map(obraPublica));
 });
 
+/* ==== ZOOM PÚBLICO DE LA IMAGEN PRINCIPAL ====
+   El HD sigue siendo privado: no se puede pedir por /img. Para el visor se
+   entrega por esta ruta, con un token firmado que caduca a los pocos minutos.
+   Así no hay una dirección fija que se pueda abrir aparte ni compartir. */
+
+var VIDA_TOKEN_ZOOM = 5 * 60 * 1000;
+
+function secretoZoom() {
+  return process.env.ZOOM_SECRET || process.env.ADMIN_PASSWORD || 'zoom-local';
+}
+
+function firmaZoom(id, exp) {
+  return crypto.createHmac('sha256', secretoZoom()).update(id + '.' + exp).digest('base64url').slice(0, 32);
+}
+
+function tokenZoomValido(id, t, exp) {
+  if (!t || !exp) return false;
+  if (!/^\d+$/.test(String(exp))) return false;
+  if (Number(exp) < Date.now()) return false;
+  var esperado = firmaZoom(id, exp);
+  var a = Buffer.from(String(t));
+  var b = Buffer.from(esperado);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function obraConHD(id) {
+  var db = cargarDB();
+  var o = (db.obras || []).filter(function (x) { return String(x.id) === String(id); })[0];
+  if (!o) return null;
+  var v = variantesObra(o);
+  if (!v || !v.hd) return null;
+  return v.hd;
+}
+
+/* El navegador pide su token al abrir la ficha */
+app.get('/api/zoom/token/:id', function (req, res) {
+  var hd = obraConHD(req.params.id);
+  if (!hd) return res.status(404).json({ ok: false });
+  var exp = Date.now() + VIDA_TOKEN_ZOOM;
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, t: firmaZoom(req.params.id, exp), exp: exp });
+});
+
+/* Entrega el HD al visor: solo con token válido y sin caché */
+app.get('/api/zoom/:id', function (req, res) {
+  var id = String(req.params.id);
+  if (!tokenZoomValido(id, req.query.t, req.query.e)) {
+    return res.status(403).type('text/plain').send('No autorizado');
+  }
+  var hd = obraConHD(id);
+  if (!hd) return res.status(404).type('text/plain').send('No encontrado');
+  /* la ruta guardada es del tipo «img/archivo_hd.jpg» */
+  var ruta = path.join(DATA_DIR, hd);
+  if (!fs.existsSync(ruta)) ruta = path.join(__dirname, hd);
+  if (!fs.existsSync(ruta)) return res.status(404).type('text/plain').send('No encontrado');
+  res.set({
+    'Content-Type': hd.match(/\.[a-z]+$/i)[0].toLowerCase() === '.png' ? 'image/png' : 'image/jpeg',
+    'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+    'Content-Disposition': 'inline',
+    'X-Content-Type-Options': 'nosniff',
+    'Cross-Origin-Resource-Policy': 'same-origin'
+  });
+  res.sendFile(ruta);
+});
+
 app.get('/api/obras/:id', function (req, res) {
   var db = cargarDB();
   var obra = db.obras.find(function (o) { return o.id === req.params.id; });

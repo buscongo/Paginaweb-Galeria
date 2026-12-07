@@ -380,7 +380,8 @@ check('los aires de la portada móvil son iguales y delgados',
   /row-gap: 0 !important/.test(leer('css/styles.css')));
 
 check('el cursor de la ficha es la flecha, no la lupa',
-  !/cursor:\s*zoom-in/.test(leer('css/styles.css')) && !/cursor = 'zoom-in'/.test(leer('js/pintura.js')));
+  !/\.detail-image[^{]*\{[^}]*zoom-in/.test(leer('css/styles.css')) &&
+  !/cursor = 'zoom-in'/.test(leer('js/pintura.js')));
 
 check('la ficha no abre el visor HD: se pasan las fotos con flechas o deslizando',
   !/zoom-overlay/.test(leer('html/pintura.html')) &&
@@ -740,6 +741,19 @@ ok.push(['las medidas se pueden escribir en pulgadas y se guardan en cm',
   /CM_POR_PULGADA = 2\.54/.test(leer('js/obra-form.js')) &&
   /ancho: medidasEnCm\(\)\.ancho/.test(leer('js/obra-form.js')) &&
   /Equivale a /.test(leer('js/obra-form.js'))]);
+
+ok.push(['el HD se sirve solo al visor, con token y sin caché',
+  /app\.get\('\/api\/zoom\/token\/:id'/.test(leer('server.js')) &&
+  /tokenZoomValido/.test(leer('server.js')) &&
+  /timingSafeEqual/.test(leer('server.js')) &&
+  /no-store, no-cache, must-revalidate/.test(leer('server.js')) &&
+  /_hd\\.\(jpe\?g\|png\|webp\)\$/i.test(leer('server.js'))]);
+ok.push(['la ficha tiene visor de zoom sobre la imagen principal',
+  /id="btn-zoom"/.test(leer('html/pintura.html')) &&
+  /js\/zoom-obra\.js/.test(leer('html/pintura.html')) &&
+  /ZOOM_INICIAL/.test(leer('js/zoom-obra.js')) &&
+  /contextmenu/.test(leer('js/zoom-obra.js')) &&
+  !/createElement\('img'\)/.test(leer('js/zoom-obra.js'))]);
 
 /* ---------- Salida ---------- */
 var fallos = 0;
