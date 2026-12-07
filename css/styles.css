@@ -1355,6 +1355,7 @@ footer .footer-email {
 .pintura-detalle.layout2 .detail-image-container {
   width: 100%;
   min-height: 0;
+  position: relative;   /* ancla el botón de zoom */
 }
 
 .pintura-titulo-detalle.layout2 {
@@ -4082,4 +4083,91 @@ body.con-barra-exportar { padding-bottom: 84px; }
   background: none;
   padding: 0;
   border: none;
+}
+
+/* ===== Zoom público de la imagen principal ===== */
+.btn-zoom-obra {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: rgba(20, 20, 20, 0.55);
+  color: #ffffff;
+  cursor: pointer;
+  z-index: 5;
+  transition: background 0.2s ease;
+}
+.btn-zoom-obra[hidden] { display: none; }
+.btn-zoom-obra:hover { background: rgba(20, 20, 20, 0.8); }
+.btn-zoom-obra svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.zoom-visor {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: rgba(8, 8, 8, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.zoom-visor[hidden] { display: none; }
+
+.zoom-caja { position: relative; }
+
+.zoom-lienzo {
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #0d0d0d;
+  cursor: zoom-in;
+  touch-action: none;
+}
+.zoom-lienzo.arrastrando { cursor: grabbing; }
+
+.zoom-cerrar {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+.zoom-cerrar:hover { background: rgba(255, 255, 255, 0.26); }
+
+.zoom-ayuda {
+  margin: 0.55rem 0 0;
+  text-align: center;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+body.zoom-abierto { overflow: hidden; }
+
+@media (max-width: 899px) {
+  .btn-zoom-obra { right: 10px; bottom: 10px; width: 38px; height: 38px; }
+  .zoom-cerrar { top: 6px; right: 6px; }
+  .zoom-visor { padding: 8px; }
 }
