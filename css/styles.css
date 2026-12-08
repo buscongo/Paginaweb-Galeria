@@ -2200,10 +2200,9 @@ footer .footer-email {
     font-size: var(--hero-texto, 16px);
     position: relative;
     z-index: 2;
-    margin: 0 0 0 50%;            /* arranca en el centro de la sección */
+    margin: 30px 0 0 50%;         /* arranca en el centro y baja 30 px */
     width: 17.857%;               /* el mismo ancho de antes */
     min-height: 36vh;
-    transform: translateY(30px);   /* el bloque de texto baja 30 px */
     padding: 0.8rem 1rem;
     display: flex;
     flex-direction: column;
