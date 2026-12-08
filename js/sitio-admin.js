@@ -77,6 +77,8 @@
       sitio = datos;
       document.getElementById('sitio-nombre').value = datos.hero.nombre || '';
       document.getElementById('sitio-texto-px').value = datos.hero.textoPx || 16;
+      document.getElementById('sitio-titulo-px').value = datos.hero.tituloPx || 12;
+      document.getElementById('sitio-titulo-fuente').value = datos.hero.fuente || 'GFS Didot';
       document.getElementById('sitio-titulo').value = datos.hero.titulo || '';
       document.getElementById('sitio-parrafos').value = (datos.hero.parrafos || []).join('\n');
       if (datos.hero.imagen) previa.src = '../' + datos.hero.imagen.replace(/^\.?\//, '') + '?v=' + (datos.version || Date.now());
@@ -139,6 +141,8 @@
         nombre: document.getElementById('sitio-nombre').value,
         titulo: document.getElementById('sitio-titulo').value,
         textoPx: parseInt(document.getElementById('sitio-texto-px').value, 10) || 16,
+        tituloPx: parseInt(document.getElementById('sitio-titulo-px').value, 10) || 12,
+        fuente: document.getElementById('sitio-titulo-fuente').value,
         parrafos: document.getElementById('sitio-parrafos').value
           .split('\n').map(function (t) { return t.trim(); }).filter(function (t) { return t; })
       },

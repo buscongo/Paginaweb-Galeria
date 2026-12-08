@@ -32,6 +32,8 @@
     /* tamaño del texto del hero: un solo número en px manda sobre todo el bloque */
     var info = document.querySelector('.perfil-info');
     if (info && hero.textoPx) info.style.setProperty('--hero-texto', hero.textoPx + 'px');
+    if (hero.tituloPx) document.documentElement.style.setProperty('--hero-titulo', hero.tituloPx + 'px');
+    if (hero.fuente) document.documentElement.style.setProperty('--hero-fuente', '"' + hero.fuente + '", Georgia, serif');
 
     var bloque = document.querySelector('.perfil-bloque');
     if (bloque && Array.isArray(hero.parrafos) && hero.parrafos.length) {
