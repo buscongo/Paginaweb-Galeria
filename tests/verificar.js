@@ -340,11 +340,11 @@ check('el admin abre sin cargar la galería y la carga al pulsar Editar',
   /async function cargarGaleriaAdmin/.test(leer('js/admin.js')) &&
   /if \(abrir && !datosAdminListos\)/.test(leer('js/admin.js')));
 
-check('el admin tiene las acciones en dos columnas y Solicitudes pequeño',
-  /admin-acciones-izq/.test(leer('html/admin.html')) &&
-  /admin-acciones-der/.test(leer('html/admin.html')) &&
-  /btn-chico/.test(leer('html/admin.html')) &&
-  /\.admin-acciones-izq/.test(leer('css/styles.css')));
+check('el admin tiene todas las acciones en una fila con separadores dobles',
+  /acciones-fila/.test(leer('html/admin.html')) &&
+  (leer('html/admin.html').match(/sep-doble/g) || []).length >= 5 &&
+  /\.sep-doble::before/.test(leer('css/styles.css')) &&
+  /\.sep-doble::after/.test(leer('css/styles.css')));
 
 check('en exportar la marca solo aparece en las obras seleccionadas',
   /color: transparent !important/.test(leer('css/styles.css')) &&
@@ -569,15 +569,11 @@ ok.push(['admin usa la barra nueva',
   /id="filtros-admin"/.test(leer('html/admin.html'))]);
 
 /* ---------- Admin: barra, casillas y sección activa ---------- */
-ok.push(['admin: subir obra y subir estudio a la izquierda',
-  /admin-acciones-izq[\s\S]{0,400}btn-subir-obra[\s\S]{0,300}btn-subir-estudio/.test(leer('html/admin.html'))]);
-ok.push(['admin: Editar al centro',
-  /admin-acciones-centro[\s\S]{0,200}btn-editar/.test(leer('html/admin.html'))]);
-ok.push(['admin: exportar y solicitudes a la derecha',
-  /admin-acciones-der[\s\S]{0,300}btn-exportar[\s\S]{0,300}btn-solicitudes/.test(leer('html/admin.html'))]);
-ok.push(['admin: solicitudes más angosto y pequeño',
-  /\.btn-admin\.btn-solicitudes \{[\s\S]{0,160}max-width: 96px/.test(leer('css/styles.css')) &&
-  /\.btn-admin\.btn-solicitudes \{[\s\S]{0,200}font-size: 0\.64rem/.test(leer('css/styles.css'))]);
+ok.push(['admin: los botones van en el orden de uso, todos iguales',
+  /btn-subir-obra[\s\S]{0,400}btn-subir-estudio[\s\S]{0,400}btn-editar[\s\S]{0,400}btn-sitio[\s\S]{0,400}btn-exportar[\s\S]{0,400}btn-solicitudes/.test(leer('html/admin.html')) &&
+  /\.acciones-fila \.btn-admin \{[\s\S]{0,200}flex: 1 1 0/.test(leer('css/styles.css'))]);
+ok.push(['admin: Editar obra y Editar site se llaman así',
+  />Editar obra</.test(leer('html/admin.html')) && />Editar site</.test(leer('html/admin.html'))]);
 ok.push(['admin: botón activo en verde musgo',
   /\.btn-admin\.activo \{\s*background: #4e5c3a/.test(leer('css/styles.css'))]);
 ok.push(['admin: pulsar el botón activo no retrae la sección',
@@ -774,9 +770,11 @@ check('las flechas de la ficha viven fuera de la imagen',
 check('el pellizco de dos dedos cambia de nivel',
   /touches\.length === 2/.test(leer('js/zoom-obra.js')) && /ratio < 0\.77/.test(leer('js/zoom-obra.js')),
   'en movil el zoom debe ser con dos dedos');
-check('el inicio de dos laterales es reversible',
-  /layout=duo/.test(leer('js/layout-duo.js')) && /layout=clasico/.test(leer('js/layout-duo.js')) && /\.duo-marco/.test(leer('css/styles.css')),
-  'la variante debe activarse solo con ?layout=duo');
+check('el inicio de dos laterales es el diseño definitivo',
+  !/layout=duo/.test(leer('js/layout-duo.js')) && !/layout=clasico/.test(leer('js/layout-duo.js')) &&
+  /\.duo-marco/.test(leer('css/styles.css')) &&
+  /min-width: 1400px/.test(leer('js/layout-duo.js')),
+  'el inicio debe montarse solo, sin parámetros en la dirección');
 check('los laterales se recorren por dentro solo con el cursor encima',
   /\.duo-marco \.obra-lateral-pegajoso:hover \{ overflow-y: auto/.test(leer('css/styles.css')),
   'el scroll interno de los laterales debe requerir el cursor encima');
@@ -814,7 +812,7 @@ check('los dos recuadros laterales arrancan a la misma altura que los filtros',
   /\.obra-lateral-pegajoso > \.lateral-proceso:first-child \{ margin-top: 0/.test(leer('css/styles.css')));
 
 check('portada y textos se abre dentro del admin, junto a exportar y solicitudes',
-  /id="btn-sitio"/.test(leer('html/admin.html')) &&
+  /id="btn-sitio"/.test(leer('html/admin.html')) && /Editar site/.test(leer('html/admin.html')) &&
   /id="panel-sitio"/.test(leer('html/admin.html')) &&
   /marco-sitio/.test(leer('html/admin.html')) &&
   /sitio: \{ seccion: 'panel-sitio', marco: 'marco-sitio' \}/.test(leer('js/admin.js')) &&
