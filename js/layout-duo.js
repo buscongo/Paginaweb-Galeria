@@ -1,9 +1,10 @@
-/* Variante de prueba del inicio: dos laterales.
-   Se activa añadiendo ?layout=duo a la dirección y se desactiva con
-   ?layout=clasico. Sin el parámetro el inicio queda exactamente como estaba:
-   esta variante solo reordena el DOM en memoria, no toca los archivos.
+/* Inicio con dos laterales: es el diseño definitivo.
+   - Hero como franja aparte, arriba, a todo el ancho.
+   - Laterales con obra nueva/proceso y estudios; galería en el centro.
+   - Trayectoria y contacto como pie de las tres columnas.
+   En pantallas angostas se queda la versión apilada.
 
-   Con ?layout=duo:
+   Con este diseño:
    - Izquierda: obra nueva y obras en proceso.
    - Derecha: estudios y bocetos.
    - Los dos arrancan a la altura del retrato y terminan donde termina la
@@ -12,11 +13,6 @@
      la de series debajo de los filtros y con el mismo ancho. */
 (function () {
   'use strict';
-
-  var pedido = new URLSearchParams(location.search).get('layout');
-  if (pedido === 'duo') sessionStorage.setItem('layout-duo', '1');
-  else if (pedido === 'clasico') sessionStorage.removeItem('layout-duo');
-  if (sessionStorage.getItem('layout-duo') !== '1') return;
 
   var ancho = window.matchMedia('(min-width: 1400px)');
   if (!ancho.matches) return;   /* en pantallas angostas se queda el diseño actual */
