@@ -461,9 +461,9 @@ check('la ficha de obra protege las imágenes', /js\/proteger-imagenes\.js/.test
   /@media print[\s\S]{0,120}#imagen-grande/.test(leer('css/styles.css')));
 check('las tarjetas ya no llevan el sello Nuevo',
   !/sello-nuevo/.test(leer('js/gallery.js')) && !/\.sello-nuevo \{/.test(leer('css/styles.css')));
-check('todas las páginas comparten el fondo ciruela plano',
+check('todas las páginas comparten el fondo de página (gris con bordes negros)',
   /background-color: var\(--bg-primary\)/.test(leer('css/styles.css')) &&
-  /background-image: none/.test(leer('css/styles.css')) &&
+  /background-image: linear-gradient\(to right,/.test(leer('css/styles.css')) &&
   /--bg-primary: #343434/.test(leer('css/styles.css')));
 check('la página de exportación tiene la casilla de precios',
   /id="chk-precios"/.test(leer('html/exportar.html')));
@@ -873,6 +873,9 @@ check('hero: 20 % más alto y el bloque de texto 30 px más abajo',
 check('hero: degradé del 40 % por lado con el 10 % exterior transparente',
   /rgba\(0, 0, 0, 0\) 10%,\s*\n\s*#000 40%/.test(leer('css/styles.css')) &&
   /rgba\(0, 0, 0, 0\) 90%/.test(leer('css/styles.css')));
+check('fondo de página: negro en los bordes y gris al centro, 15 % por lado',
+  /#000 0%,\s*\n\s*var\(--bg-primary\) 15%/.test(leer('css/styles.css')) &&
+  /var\(--bg-primary\) 85%,\s*\n\s*#000 100%/.test(leer('css/styles.css')));
 check('hero: sombra del 10 % sólo a la derecha, con el borde izquierdo disuelto',
   /\.duo-marco > \.home-perfil::after/.test(leer('css/styles.css')) &&
   /rgba\(10, 10, 10, \.10\) 62%/.test(leer('css/styles.css')));
