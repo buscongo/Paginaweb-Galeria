@@ -839,10 +839,11 @@ check('el retrato se pide con la version del contenido, sin cache vieja',
 
 check('hero: a todo el ancho, nombre a la izquierda y statement desde el centro',
   /width: 100vw/.test(leer('css/styles.css')) &&
-  /--col-central/.test(leer('css/styles.css')) && /--col-central/.test(leer('js/layout-duo.js')) &&
+  /right: calc\(50% \+ 1rem - 20px\)/.test(leer('css/styles.css')) &&
   /margin: 0 0 0 50%;/.test(leer('css/styles.css')) &&
   /width: 17\.857%;/.test(leer('css/styles.css')) &&
-  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 35%, #000 70%, rgba\(0, 0, 0, 0\) 100%\)/.test(leer('css/styles.css')) &&
+  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 35%, #000 65%, rgba\(0, 0, 0, 0\) 100%\)/.test(leer('css/styles.css')) &&
+  /object-fit: cover; object-position: 50% 50%/.test(leer('css/styles.css')) &&
   /appendChild\(nombre\)/.test(leer('js/layout-duo.js')));
 check('el tamaño del texto del hero se edita en px desde el admin',
   /id="sitio-texto-px"/.test(leer('html/sitio.html')) &&
