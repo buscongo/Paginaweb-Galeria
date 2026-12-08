@@ -62,7 +62,6 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   document.body.classList.add('ver-todo-activo');
   renderizarObras(cacheObras);
-  renderizarTabsHome(cacheObras);
   if (typeof aplicarSitio === 'function') aplicarSitio();
 
   inicializarFiltrosHome();
@@ -521,41 +520,6 @@ function ajustarEspaciadoFiltros() {
 
 // ===== Navegación de series: menú hamburguesa (mobile-first) =====
 // Mobile: hamburguesa + panel desplegable vertical. Desktop (>=700px): pestañas en fila.
-/* Pestañas de la home en el mismo orden que la galería: Nubes primero, luego por cantidad */
-function renderizarTabsHome(obras) {
-  var nav = document.getElementById('series-tabs');
-  if (!nav) return;
-
-  var toggle = nav.querySelector('.series-toggle');
-  nav.innerHTML = '';
-  if (toggle) nav.appendChild(toggle);
-
-  var inicio = document.createElement('a');
-  inicio.href = 'index.html';
-  inicio.className = 'tab active';
-  inicio.textContent = (typeof t === 'function' && t('inicio')) || 'Inicio';
-  nav.appendChild(inicio);
-
-  seriesOrdenadas(cacheSeries, obras).forEach(function (s) {
-    var a = document.createElement('a');
-    a.href = 'serie.html?serie=' + encodeURIComponent(s.id);
-    a.className = 'tab';
-    a.textContent = capitalizar(s.tema);
-    nav.appendChild(a);
-  });
-
-  /* Estudios y En proceso también viven en el menú */
-  var idiomaEn = (typeof IDIOMA !== 'undefined' && IDIOMA === 'en');
-  [['estudios.html', idiomaEn ? 'Studies' : 'Estudios'],
-   ['proceso.html', idiomaEn ? 'In progress' : 'En proceso']].forEach(function (par) {
-    var a = document.createElement('a');
-    a.href = par[0];
-    a.className = 'tab';
-    a.textContent = par[1];
-    nav.appendChild(a);
-  });
-}
-
 function inicializarNav() {
   var nav = document.querySelector('.series-tabs');
   var tgl = document.querySelector('.series-toggle');
