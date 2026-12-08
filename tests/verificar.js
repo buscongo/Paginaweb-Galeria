@@ -752,7 +752,7 @@ ok.push(['la ficha tiene visor de zoom sobre la imagen principal',
   /id="btn-zoom"/.test(leer('html/pintura.html')) &&
   /js\/zoom-obra\.js/.test(leer('html/pintura.html')) &&
   /NIVELES = \[1, 2\.4, 3\.4\]/.test(leer('js/zoom-obra.js')) &&
-  /direccion = -1/.test(leer('js/zoom-obra.js')) &&
+  /direccion = sentidoSiguiente\(\)/.test(leer('js/zoom-obra.js')) &&
   /contextmenu/.test(leer('js/zoom-obra.js')) &&
   !/createElement\('img'\)/.test(leer('js/zoom-obra.js'))]);
 
