@@ -261,34 +261,6 @@ function renderizarDetalle(o) {
   imgGrande.alt = o.titulo;
   imgGrande.style.cursor = 'default';
 
-  /* La foto principal ya no abre un visor aparte: se cambia con las flechas (PC)
-     o deslizando el dedo (teléfono). Solo se usan las versiones publicadas. */
-  (function flechas() {
-    var caja = imgGrande.parentNode;
-    if (!caja || caja.querySelector('.foto-flecha')) return;
-    if (fotos.length < 2) return;
-    var izq = document.createElement('button');
-    izq.type = 'button';
-    izq.className = 'foto-flecha foto-flecha-izq';
-    izq.setAttribute('aria-label', 'Foto anterior');
-    izq.textContent = '‹';
-    izq.addEventListener('click', function (e) {
-      e.stopPropagation();
-      irAFoto(indiceActual - 1);
-    });
-    var der = document.createElement('button');
-    der.type = 'button';
-    der.className = 'foto-flecha foto-flecha-der';
-    der.setAttribute('aria-label', 'Foto siguiente');
-    der.textContent = '›';
-    der.addEventListener('click', function (e) {
-      e.stopPropagation();
-      irAFoto(indiceActual + 1);
-    });
-    caja.appendChild(izq);
-    caja.appendChild(der);
-  })();
-
   // Fotos del proceso: una fila de miniaturas que se abren en el visor principal
   var fotosProceso = (o.fotosProceso || []).filter(Boolean).map(function (f) {
     return { thumb: f.thumb || f.medium || '', view: f.medium || f.thumb || '' };
@@ -317,24 +289,84 @@ function renderizarDetalle(o) {
       cont.appendChild(th);
     });
 
-    /* Flechita para correr la fila hacia la derecha (en el teléfono se desliza) */
-    if (!cont.parentNode.querySelector('.fila-thumbs')) {
-      var fila = document.createElement('div');
-      fila.className = 'fila-thumbs';
-      cont.parentNode.insertBefore(fila, cont);
-      fila.appendChild(cont);
-      var der = document.createElement('button');
-      der.type = 'button';
-      der.className = 'fila-thumb-flecha';
-      der.setAttribute('aria-label', 'Ver más fotos del proceso');
-      der.textContent = '›';
-      der.addEventListener('click', function () {
-        cont.scrollBy({ left: Math.round(cont.clientWidth * 0.8), behavior: 'smooth' });
-      });
-      fila.appendChild(der);
-    }
-
     secProceso.hidden = false;
+  })();
+
+  /* Las dos filas de miniaturas (detalles y proceso) se recorren con ‹ › */
+  function envolverConFlechas(cont) {
+    if (!cont || !cont.parentNode || cont.parentNode.classList.contains('fila-thumbs')) return;
+    var fila = document.createElement('div');
+    fila.className = 'fila-thumbs';
+    cont.parentNode.insertBefore(fila, cont);
+
+    var izq = document.createElement('button');
+    izq.type = 'button';
+    izq.className = 'fila-thumb-nav izq';
+    izq.setAttribute('aria-label', 'Ver fotos anteriores');
+    izq.textContent = '‹';
+
+    var der = document.createElement('button');
+    der.type = 'button';
+    der.className = 'fila-thumb-nav der';
+    der.setAttribute('aria-label', 'Ver más fotos');
+    der.textContent = '›';
+
+    fila.appendChild(izq);
+    fila.appendChild(cont);
+    fila.appendChild(der);
+
+    function correr(signo) {
+      cont.scrollBy({ left: signo * Math.round(cont.clientWidth * 0.8), behavior: 'smooth' });
+    }
+    izq.addEventListener('click', function () { correr(-1); });
+    der.addEventListener('click', function () { correr(1); });
+
+    function estado() {
+      izq.hidden = cont.scrollLeft <= 2;
+      der.hidden = cont.scrollLeft + cont.clientWidth >= cont.scrollWidth - 2;
+    }
+    cont.addEventListener('scroll', estado);
+    window.addEventListener('resize', estado);
+    setTimeout(estado, 150);
+    estado();
+  }
+
+  envolverConFlechas(car);
+  envolverConFlechas(documentoProceso());
+
+  /* Pasar de una foto a otra de corrido: portada, detalles y proceso */
+  function pasoFoto(d) {
+    var i = indiceActual + d;
+    if (i >= 0 && i < secuencia.length) { irAFoto(i); return; }
+    if (d > 0) {
+      if (secuencia === fotos && fotosProceso.length) activar(fotosProceso, documentoProceso(), 0);
+    } else if (secuencia === fotosProceso && fotos.length) {
+      activar(fotos, car, fotos.length - 1);
+    }
+  }
+
+  /* Flechas sobre la imagen grande: aparecen al acercarse a los lados */
+  (function flechasGrandes() {
+    var caja = imgGrande.parentNode;
+    if (!caja || caja.querySelector('.foto-flecha')) return;
+    if (fotos.length + fotosProceso.length < 2) return;
+
+    var izq = document.createElement('button');
+    izq.type = 'button';
+    izq.className = 'foto-flecha foto-flecha-izq';
+    izq.setAttribute('aria-label', 'Foto anterior');
+    izq.textContent = '‹';
+    izq.addEventListener('click', function (e) { e.stopPropagation(); pasoFoto(-1); });
+
+    var der = document.createElement('button');
+    der.type = 'button';
+    der.className = 'foto-flecha foto-flecha-der';
+    der.setAttribute('aria-label', 'Foto siguiente');
+    der.textContent = '›';
+    der.addEventListener('click', function (e) { e.stopPropagation(); pasoFoto(1); });
+
+    caja.appendChild(izq);
+    caja.appendChild(der);
   })();
 
   /* Qué fotos se están recorriendo: los detalles o las del proceso */
@@ -397,7 +429,7 @@ function renderizarDetalle(o) {
     var dy = e.changedTouches[0].clientY - inicioY;
     if (Math.abs(dx) < 40) return;
     if (Math.abs(dy) > Math.abs(dx)) return;
-    if (dx < 0) irAFoto(indiceActual + 1);
+    if (dx < 0) pasoFoto(1);
     else irAFoto(indiceActual - 1);
   }, { passive: true });
 
@@ -410,17 +442,19 @@ function renderizarDetalle(o) {
     b.hidden = !esPortada;
   };
 
-  /* Las flechas aparecen solo cuando el cursor se acerca a los lados */
+  /* Las flechas aparecen cuando el cursor entra en el 25% de cada lado */
   (function zonasFlechas() {
     if (!window.matchMedia('(min-width: 900px)').matches) return;
     var caja = imgGrande.parentNode;
     if (!caja) return;
-    var ESPACIO = 90;   /* px a cada lado donde la flecha se asoma */
     document.addEventListener('mousemove', function (e) {
       var r = caja.getBoundingClientRect();
+      if (!r.width) return;
+      var zona = r.width * 0.25;          /* 25% del ancho a cada lado */
+      var fuera = 160;                    /* margen por fuera, para llegar al boton */
       var dentroVertical = e.clientY >= r.top && e.clientY <= r.bottom;
-      caja.classList.toggle('nav-izq', dentroVertical && e.clientX >= r.left - ESPACIO && e.clientX <= r.left + 40);
-      caja.classList.toggle('nav-der', dentroVertical && e.clientX <= r.right + ESPACIO && e.clientX >= r.right - 40);
+      caja.classList.toggle('nav-izq', dentroVertical && e.clientX >= r.left - fuera && e.clientX <= r.left + zona);
+      caja.classList.toggle('nav-der', dentroVertical && e.clientX <= r.right + fuera && e.clientX >= r.right - zona);
     });
   })();
 }
