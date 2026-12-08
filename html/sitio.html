@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Editar site — Andrés Ramírez Ortíz</title>
   <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261205c">
+  <link rel="stylesheet" href="../css/styles.css?v=20261205d">
 </head>
 <body class="pagina-sitio">
   <script>if (window.self !== window.top) document.body.classList.add('embebido');</script>
@@ -34,6 +34,11 @@
 
       <section class="sitio-bloque">
         <h2>Sobre mi obra</h2>
+        <div class="campo">
+          <label for="sitio-texto-px">Tamaño del texto del hero (px)</label>
+          <input type="number" id="sitio-texto-px" min="12" max="26" step="1" value="16">
+          <small class="ayuda">Ahora está en 16 px. Mueve entre 12 y 26 y los tres textos del hero cambian juntos.</small>
+        </div>
         <div class="campo">
           <label for="sitio-nombre">Nombre</label>
           <input type="text" id="sitio-nombre" maxlength="120">
@@ -93,8 +98,8 @@
     </form>
   </main>
 
-  <script src="../js/admin-gate.js?v=20261205c"></script>
-  <script src="../js/imagenes.js?v=20261205c"></script>
-  <script src="../js/sitio-admin.js?v=20261205c"></script>
+  <script src="../js/admin-gate.js?v=20261205d"></script>
+  <script src="../js/imagenes.js?v=20261205d"></script>
+  <script src="../js/sitio-admin.js?v=20261205d"></script>
 </body>
 </html>

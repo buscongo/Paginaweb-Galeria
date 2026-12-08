@@ -831,6 +831,16 @@ check('el retrato se pide con la version del contenido, sin cache vieja',
   /conVersion\(hero\.imagen, sitio\.version\)/.test(leer('js/sitio.js')) &&
   /editado:/.test(leer('server.js')));
 
+check('hero: imagen a tres cuartos, texto al cuarto restante y difuminado a la izquierda',
+  /grid-template-columns: 75% 25%/.test(leer('css/styles.css')) &&
+  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 25%\)/.test(leer('css/styles.css')) &&
+  /-webkit-mask-image/.test(leer('css/styles.css')));
+check('el tamaño del texto del hero se edita en px desde el admin',
+  /id="sitio-texto-px"/.test(leer('html/sitio.html')) &&
+  /--hero-texto/.test(leer('css/styles.css')) &&
+  /setProperty\('--hero-texto'/.test(leer('js/sitio.js')) &&
+  /textoPx/.test(leer('server.js')));
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);
