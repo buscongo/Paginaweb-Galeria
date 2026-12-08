@@ -860,6 +860,9 @@ check('la franja de detalles no aparece cuando la obra no tiene fotos de detalle
   /o\.detalles && o\.detalles\.length\) && sec/.test(leer('js/pintura.js')) &&
   /sec\.hidden = true/.test(leer('js/pintura.js')));
 
+check('«obras en proceso» empieza justo debajo de la obra nueva, sin hueco',
+  /\.duo-marco \.obra-lateral-pegajoso > \.obra-lateral-lista \{ flex: 0 0 auto; \}/.test(leer('css/styles.css')));
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);
