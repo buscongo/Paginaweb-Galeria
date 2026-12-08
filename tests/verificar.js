@@ -809,6 +809,10 @@ check('los dos laterales comparten el mismo encuadre',
   /\.lateral-proceso \{[\s\S]{0,120}border-top: none/.test(leer('css/styles.css')) &&
   /padding-top: var\(--filtros-espacio/.test(leer('css/styles.css')));
 
+check('los dos recuadros laterales arrancan a la misma altura que los filtros',
+  /\.duo-marco \.obra-lateral-pegajoso \{[\s\S]{0,200}margin-top: var\(--filtros-espacio/.test(leer('css/styles.css')) &&
+  /\.obra-lateral-pegajoso > \.lateral-proceso:first-child \{ margin-top: 0/.test(leer('css/styles.css')));
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);

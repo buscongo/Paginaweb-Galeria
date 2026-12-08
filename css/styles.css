@@ -2112,11 +2112,15 @@ footer .footer-email {
 
   .duo-marco > .obra-lateral { display: block; align-self: stretch; }
   .duo-marco .obra-lateral-pegajoso {
-    padding-top: var(--filtros-espacio, 1.5rem);   /* el título arranca a la altura de los filtros */
+    /* el recuadro arranca a la misma distancia del hero que la barra de filtros */
+    margin-top: var(--filtros-espacio, 1.5rem);
+    padding: 0.7rem 0.8rem 1.6rem;
     min-height: calc(100vh - 56px);   /* los dos laterales terminan a la misma altura */
     max-height: calc(100vh - 56px);
     overflow: hidden;
   }
+  /* el primer bloque de cada lateral no lleva aire de más: los dos empiezan igual */
+  .duo-marco .obra-lateral-pegajoso > .lateral-proceso:first-child { margin-top: 0; }
   .duo-marco .obra-lateral-pegajoso:hover { overflow-y: auto; }
   .duo-marco .obra-lateral-pegajoso::-webkit-scrollbar { width: 4px; }
   .duo-marco .obra-lateral-pegajoso::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); }
