@@ -248,6 +248,13 @@ function renderizarDetalle(o) {
   var sec = document.getElementById('seccion-detalles');
   if (!imgGrande || !car) return;
 
+  /* Si la obra no tiene fotos de detalle, la franja entera (título y tira de
+     miniaturas) no se muestra: con el visor de la imagen principal no hace falta. */
+  if (!(o.detalles && o.detalles.length) && sec) {
+    sec.hidden = true;
+    sec.style.display = 'none';
+  }
+
   if (fotos.length === 0) {
     if (sec) sec.style.display = 'none';
     if (o.imagen) imgGrande.src = o.imagen;

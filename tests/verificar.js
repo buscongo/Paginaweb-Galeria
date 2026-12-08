@@ -837,10 +837,12 @@ check('el retrato se pide con la version del contenido, sin cache vieja',
   /conVersion\(hero\.imagen, sitio\.version\)/.test(leer('js/sitio.js')) &&
   /editado:/.test(leer('server.js')));
 
-check('hero: imagen a tres cuartos, texto al cuarto restante y difuminado a la izquierda',
-  /grid-template-columns: 75% 25%/.test(leer('css/styles.css')) &&
-  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 25%\)/.test(leer('css/styles.css')) &&
-  /-webkit-mask-image/.test(leer('css/styles.css')));
+check('hero: imagen a tres cuartos, texto fijo y velos a los dos lados de la pantalla',
+  /grid-template-columns: 67\.857% 17\.857% 14\.286%/.test(leer('css/styles.css')) &&
+  /--velo-izq/.test(leer('css/styles.css')) && /--velo-der/.test(leer('css/styles.css')) &&
+  /--velo-izq/.test(leer('js/layout-duo.js')) &&
+  /object-position: 50% 50%/.test(leer('css/styles.css')) &&
+  /width: 140%/.test(leer('css/styles.css')));
 check('el tamaño del texto del hero se edita en px desde el admin',
   /id="sitio-texto-px"/.test(leer('html/sitio.html')) &&
   /--hero-texto/.test(leer('css/styles.css')) &&
@@ -852,6 +854,10 @@ check('«Editar site» va en naranja y no se queda pegado en verde',
   /\.btn-ocre:not\(\.activo\)[\s\S]{0,80}background: #a97a54/.test(leer('css/styles.css')) &&
   /\.btn-ocre\.activo \{ background: #4e5c3a/.test(leer('css/styles.css')) &&
   /\.acciones-fila \.btn-admin'\)\s*;?\s*\n?\s*for/.test(leer('js/admin.js')));
+
+check('la franja de detalles no aparece cuando la obra no tiene fotos de detalle',
+  /o\.detalles && o\.detalles\.length\) && sec/.test(leer('js/pintura.js')) &&
+  /sec\.hidden = true/.test(leer('js/pintura.js')));
 
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');

@@ -2077,24 +2077,39 @@ footer .footer-email {
     grid-column: 1 / -1;
     grid-row: 1;
     max-width: none;
-    margin: 0;
-    width: 100%;
+    margin: 0 0 0 -20%;          /* 20 % más de ancho a la izquierda */
+    width: 140%;                 /* el resto del 20 % extra cae al lado derecho */
     height: 30vh;
     min-height: 30vh;
-    grid-template-columns: 75% 25%;   /* la imagen, tres cuartos; el texto, el cuarto restante */
-    /* el fondo sólo existe de la mitad derecha hacia allá: por la izquierda
-       la imagen se disuelve y deja ver el gris de la página */
-    background: linear-gradient(to right, rgba(35, 35, 35, 0) 0%, rgba(35, 35, 35, 0) 19%, #232323 27%);
+    /* el texto y la división quedan donde estaban: la imagen crece sólo hacia
+       la izquierda y el sobrante de la derecha es fondo */
+    grid-template-columns: 67.857% 17.857% 14.286%;
+    /* los velos se miden desde el borde de la pantalla: --velo-izq y --velo-der
+       son los píxeles del hero que quedan fuera de la ventana (los pone el JS) */
+    --velo-izq: 280px;
+    --velo-der: 280px;
+    --velo-largo: 350px;
+    background-image: linear-gradient(to right,
+      rgba(35, 35, 35, 0) 0,
+      #232323 calc(var(--velo-izq) + var(--velo-largo)),
+      #232323 calc(100% - var(--velo-der) - var(--velo-largo)),
+      rgba(35, 35, 35, 0) calc(100% - var(--velo-der)));
     border-bottom: none;
   }
 
   /* el difuminado: 0 % de alfa en el borde izquierdo, opaca a partir del 25 % */
   .duo-marco > .home-perfil .perfil-foto {
     background: transparent;
-    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 25%);
-    mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 25%);
+    -webkit-mask-image: linear-gradient(to right,
+      rgba(0, 0, 0, 0) 0,
+      rgba(0, 0, 0, 0) var(--velo-izq),
+      #000 calc(var(--velo-izq) + var(--velo-largo)));
+    mask-image: linear-gradient(to right,
+      rgba(0, 0, 0, 0) 0,
+      rgba(0, 0, 0, 0) var(--velo-izq),
+      #000 calc(var(--velo-izq) + var(--velo-largo)));
   }
-  .duo-marco > .home-perfil .perfil-foto img { object-position: 35% 40%; }
+  .duo-marco > .home-perfil .perfil-foto img { object-position: 50% 50%; }   /* el centro de la obra */
   /* la franja es baja: el texto se ajusta para caber sin recortarse */
   .duo-marco > .home-perfil .perfil-info {
     /* el tamaño lo manda el admin (px); todo el texto del hero va en em */
