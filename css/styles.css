@@ -2065,26 +2065,38 @@ footer .footer-email {
     padding: 0 1.25rem;
     align-items: start;
   }
-  .duo-marco > .obra-lateral { grid-column: 1; grid-row: 1; }
-  .duo-marco > .duo-centro { grid-column: 2; grid-row: 1; }
-  .duo-marco > .lateral-der { grid-column: 3; grid-row: 1; }
+  .duo-marco > .obra-lateral { grid-column: 1; grid-row: 2; }
+  .duo-marco > .duo-centro { grid-column: 2; grid-row: 2; }
+  .duo-marco > .lateral-der { grid-column: 3; grid-row: 2; }
   .duo-centro { min-width: 0; }
-  .duo-centro .home-perfil {
+  /* el retrato va separado, arriba, con el ancho de las tres columnas */
+  .duo-marco > .home-perfil {
+    grid-column: 1 / -1;
+    grid-row: 1;
     max-width: none;
     margin: 0;
-    padding-left: 0;
-    padding-right: 0;
-    /* el texto necesita algo más de ancho para que el bloque baje al 60%
-       de la ventana en vez de estirarse por la columna del statement */
-    grid-template-columns: 58% 42%;
-    min-height: 60vh;
+    width: 100%;
+    height: 30vh;
+    min-height: 30vh;
+    grid-template-columns: 55% 45%;
   }
-  .duo-centro .perfil-foto img { object-position: 35% 40%; }
+  .duo-marco > .home-perfil .perfil-foto img { object-position: 35% 40%; }
+  /* la franja es baja: el texto se ajusta para caber sin recortarse */
+  .duo-marco > .home-perfil .perfil-info {
+    padding: 0.8rem 1.2rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .duo-marco > .home-perfil .perfil-nombre { font-size: 1.3rem; margin-bottom: 0.35rem; }
+  .duo-marco > .home-perfil .perfil-bloque h2 { font-size: 0.6rem; margin-bottom: 0.2rem; }
+  .duo-marco > .home-perfil .perfil-bloque p { font-size: 0.7rem; line-height: 1.42; margin: 0 0 0.35rem; }
 
   /* el pie ocupa las tres columnas, alineado al borde del lateral izquierdo */
   .duo-marco > .pie-duo {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: 3;
     width: 100%;
     max-width: none;
     margin: 2.5rem 0 0;

@@ -55,8 +55,10 @@
   /* el marco ocupa el lugar que tenía el retrato */
   perfil.parentNode.insertBefore(marco, perfil);
 
-  /* columna central: retrato, filtros, series, galería y pie */
-  centro.appendChild(perfil);
+  /* el retrato va arriba, a lo ancho de las tres columnas */
+  marco.insertBefore(perfil, centro);
+
+  /* columna central: filtros, galería y pie */
   centro.appendChild(franja);
   if (tabs && filtros) franja.insertBefore(tabs, filtros.nextSibling);
 
