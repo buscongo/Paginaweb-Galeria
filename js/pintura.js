@@ -372,6 +372,7 @@ function renderizarDetalle(o) {
     });
     var all = contSecuencia.querySelectorAll('.carousel-thumb');
     for (var k = 0; k < all.length; k++) all[k].classList.remove('activa');
+    if (typeof window.actualizarBotonZoom === 'function') window.actualizarBotonZoom();
     if (all[i]) {
       all[i].classList.add('activa');
       if (all[i].scrollIntoView) {
@@ -399,6 +400,15 @@ function renderizarDetalle(o) {
     if (dx < 0) irAFoto(indiceActual + 1);
     else irAFoto(indiceActual - 1);
   }, { passive: true });
+
+  /* El visor de alta resolucion es solo para la imagen principal:
+     al pasarse a un detalle o a una foto del proceso, el boton desaparece */
+  window.actualizarBotonZoom = function () {
+    var b = document.getElementById('btn-zoom');
+    if (!b) return;
+    var esPortada = window.zoomObraDisponible === true && secuencia === fotos && indiceActual === 0;
+    b.hidden = !esPortada;
+  };
 
   /* Las flechas aparecen solo cuando el cursor se acerca a los lados */
   (function zonasFlechas() {

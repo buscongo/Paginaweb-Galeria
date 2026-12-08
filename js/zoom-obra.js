@@ -281,7 +281,9 @@
   /* ---------- arranque ---------- */
   pedirToken().then(function (datos) {
     if (!datos || !datos.ok) { boton.hidden = true; return; }
-    boton.hidden = false;
+    window.zoomObraDisponible = true;
+    if (typeof window.actualizarBotonZoom === 'function') window.actualizarBotonZoom();
+    else boton.hidden = false;
     boton.addEventListener('click', function (e) { e.stopPropagation(); activar(); });
   });
 })();

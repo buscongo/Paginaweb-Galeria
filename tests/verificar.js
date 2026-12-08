@@ -790,6 +790,13 @@ check('el inicio encaja los laterales con el retrato y deja filtros y series del
   /\.duo-marco > \.duo-centro \{ grid-column: 2; grid-row: 1/.test(leer('css/styles.css')) && /filtros\.nextSibling/.test(leer('js/layout-duo.js')),
   'la variante debe alinear los tres bloques y poner las series debajo de los filtros');
 
+check('el zoom es solo para la imagen principal',
+  /actualizarBotonZoom/.test(leer('js/pintura.js')) && /zoomObraDisponible/.test(leer('js/zoom-obra.js')),
+  'el boton debe desaparecer en detalles y proceso');
+check('el pie de la variante ocupa las tres columnas',
+  /\.duo-marco > \.pie-duo \{[^}]*grid-column: 1 \/ -1/.test(leer('css/styles.css')) && /pie-duo/.test(leer('js/layout-duo.js')),
+  'trayectoria y contacto deben ir a lo ancho del marco');
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);
