@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="tituloAdmin">Admin — Andrés Ramírez Ortíz</title>
   <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261204z">
+  <link rel="stylesheet" href="../css/styles.css?v=20261205a">
 </head>
 <body>
   <!-- Navegación por series (igual que la home) -->
@@ -22,12 +22,12 @@
       <div class="admin-acciones-izq">
         <button type="button" id="btn-subir-obra" class="btn-admin" aria-expanded="false" aria-controls="panel-subir">Subir obra</button>
         <button type="button" id="btn-subir-estudio" class="btn-admin" aria-expanded="false" aria-controls="panel-subir">Subir estudio / boceto</button>
-        <a class="btn-admin" href="sitio.html">Portada y textos</a>
       </div>
       <div class="admin-acciones-centro">
         <button type="button" id="btn-editar" class="btn-admin" aria-expanded="false" aria-controls="panel-editar">Editar</button>
       </div>
       <div class="admin-acciones-der">
+        <button type="button" id="btn-sitio" class="btn-admin btn-chico" aria-expanded="false" aria-controls="panel-sitio">Portada y textos</button>
         <button type="button" id="btn-exportar" class="btn-admin" aria-expanded="false" aria-controls="panel-exportar">Exportar PDF</button>
         <button type="button" id="btn-solicitudes" class="btn-admin btn-solicitudes btn-chico" aria-expanded="false" aria-controls="panel-solicitudes">Solicitudes</button>
       </div>
@@ -61,16 +61,21 @@
       <iframe id="marco-exportar" title="Exportar PDF" loading="lazy"></iframe>
     </section>
 
+    <!-- Portada y textos, dentro del admin -->
+    <section id="panel-sitio" class="panel-admin-iframe" hidden>
+      <iframe id="marco-sitio" title="Portada y textos" loading="lazy"></iframe>
+    </section>
+
     <!-- Solicitudes, dentro del admin -->
     <section id="panel-solicitudes" class="panel-admin-iframe" hidden>
       <iframe id="marco-solicitudes" title="Solicitudes" loading="lazy"></iframe>
     </section>
   </main>
 
-  <script src="../js/data.js?v=20261204z"></script>
-  <script src="../js/admin-gate.js?v=20261204z"></script>
-  <script src="../js/filtros-multi.js?v=20261204z"></script>
-  <script src="../js/admin.js?v=20261204z"></script>
-  <script src="../js/mantener-mediums.js?v=20261204z"></script>
+  <script src="../js/data.js?v=20261205a"></script>
+  <script src="../js/admin-gate.js?v=20261205a"></script>
+  <script src="../js/filtros-multi.js?v=20261205a"></script>
+  <script src="../js/admin.js?v=20261205a"></script>
+  <script src="../js/mantener-mediums.js?v=20261205a"></script>
 </body>
 </html>

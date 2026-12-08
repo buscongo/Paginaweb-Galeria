@@ -855,7 +855,7 @@ app.post('/api/sitio', requiereAdmin, function (req, res) {
     sitio.hero.imagen = limpio(body.hero.imagen, 200) || sitio.hero.imagen;
     sitio.hero.nombre = limpio(body.hero.nombre, 120) || sitio.hero.nombre;
     sitio.hero.titulo = limpio(body.hero.titulo, 120) || sitio.hero.titulo;
-    if (Array.isArray(body.hero.parrafos)) {
+    if (Array.isArray(body.hero.parrafos) && body.hero.parrafos.length) {
       sitio.hero.parrafos = body.hero.parrafos.map(function (t) { return limpio(t, 900); })
         .filter(function (t) { return t.length; });
     }

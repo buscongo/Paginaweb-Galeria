@@ -4225,6 +4225,9 @@ body.con-barra-exportar { padding-bottom: 84px; }
 }
 
 /* ===== Admin: portada y textos del inicio ===== */
+.pagina-sitio.embebido .admin-header-acciones { display: none; }
+.pagina-sitio.embebido .admin-header { padding-left: 0; }
+.pagina-sitio.embebido .sitio-main { padding-top: 0.8rem; }
 .sitio-main {
   max-width: 1100px;
   margin: 0 auto;
