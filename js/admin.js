@@ -60,11 +60,12 @@ function ocultarPaneles() {
     var sec = document.getElementById(PANELES[k].seccion);
     if (sec) sec.hidden = true;
   });
-  ['btn-editar', 'btn-subir-obra', 'btn-subir-estudio', 'btn-exportar', 'btn-solicitudes']
-    .forEach(function (id) {
-      var b = document.getElementById(id);
-      if (b) { b.classList.remove('activo'); b.setAttribute('aria-expanded', 'false'); }
-    });
+  /* se apagan todos los botones de la fila, incluido «Editar site» */
+  var botones = document.querySelectorAll('.acciones-fila .btn-admin');
+  for (var i = 0; i < botones.length; i++) {
+    botones[i].classList.remove('activo');
+    botones[i].setAttribute('aria-expanded', 'false');
+  }
 }
 
 /* Prepara un marco: esconde su menú y cabecera y lo deja del alto justo */

@@ -3952,6 +3952,14 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 .admin-acciones .btn-admin:hover { background: #2a2a2a; }
 
+/* «Editar site» en reposo: naranja claro, desaturado */
+.acciones-fila .btn-admin.btn-ocre:not(.activo) {
+  background: #a97a54;
+  color: #1d1d1d;
+}
+.acciones-fila .btn-admin.btn-ocre:not(.activo):hover { background: #b98a62; }
+.acciones-fila .btn-admin.btn-ocre.activo { background: #4e5c3a; color: #ffffff; }
+
 /* Sección activa en verde musgo (solo el botón pulsado) */
 .admin-acciones .btn-admin.activo {
   background: #4e5c3a;

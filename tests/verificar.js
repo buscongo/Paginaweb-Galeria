@@ -841,6 +841,12 @@ check('el tamaño del texto del hero se edita en px desde el admin',
   /setProperty\('--hero-texto'/.test(leer('js/sitio.js')) &&
   /textoPx/.test(leer('server.js')));
 
+check('«Editar site» va en naranja y no se queda pegado en verde',
+  /btn-admin btn-ocre/.test(leer('html/admin.html')) &&
+  /\.btn-ocre:not\(\.activo\)[\s\S]{0,80}background: #a97a54/.test(leer('css/styles.css')) &&
+  /\.btn-ocre\.activo \{ background: #4e5c3a/.test(leer('css/styles.css')) &&
+  /\.acciones-fila \.btn-admin'\)\s*;?\s*\n?\s*for/.test(leer('js/admin.js')));
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);
