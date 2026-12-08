@@ -813,6 +813,16 @@ check('los dos recuadros laterales arrancan a la misma altura que los filtros',
   /\.duo-marco \.obra-lateral-pegajoso \{[\s\S]{0,200}margin-top: var\(--filtros-espacio/.test(leer('css/styles.css')) &&
   /\.obra-lateral-pegajoso > \.lateral-proceso:first-child \{ margin-top: 0/.test(leer('css/styles.css')));
 
+check('portada y textos se abre dentro del admin, junto a exportar y solicitudes',
+  /id="btn-sitio"/.test(leer('html/admin.html')) &&
+  /id="panel-sitio"/.test(leer('html/admin.html')) &&
+  /marco-sitio/.test(leer('html/admin.html')) &&
+  /sitio: \{ seccion: 'panel-sitio', marco: 'marco-sitio' \}/.test(leer('js/admin.js')) &&
+  !/href="sitio\.html" class="btn-admin"/.test(leer('html/admin.html')));
+check('el formulario del inicio no falla en silencio si la sesion se cerro',
+  /sesionVencida/.test(leer('js/sitio-admin.js')) &&
+  /r\.status === 401/.test(leer('js/sitio-admin.js')));
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);

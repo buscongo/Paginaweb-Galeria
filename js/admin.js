@@ -17,6 +17,7 @@ async function iniciar() {
   document.getElementById('btn-editar').addEventListener('click', alternarPanel);
   document.getElementById('btn-subir-obra').addEventListener('click', function () { abrirPanel('subir-obra', 'subir.html?tipo=obra', this); });
   document.getElementById('btn-subir-estudio').addEventListener('click', function () { abrirPanel('subir-estudio', 'subir.html?tipo=estudio', this); });
+  document.getElementById('btn-sitio').addEventListener('click', function () { abrirPanel('sitio', 'sitio.html', this); });
   document.getElementById('btn-exportar').addEventListener('click', function () { abrirPanel('exportar', 'exportar.html', this); });
   document.getElementById('btn-solicitudes').addEventListener('click', function () { abrirPanel('solicitudes', 'solicitudes.html', this); });
   document.getElementById('btn-salir').addEventListener('click', cerrarSesionAdmin);
@@ -49,6 +50,7 @@ var PANELES = {
   subir: { seccion: 'panel-subir', marco: 'marco-subir' },
   'subir-obra': { seccion: 'panel-subir', marco: 'marco-subir' },
   'subir-estudio': { seccion: 'panel-subir', marco: 'marco-subir' },
+  sitio: { seccion: 'panel-sitio', marco: 'marco-sitio' },
   exportar: { seccion: 'panel-exportar', marco: 'marco-exportar' },
   solicitudes: { seccion: 'panel-solicitudes', marco: 'marco-solicitudes' }
 };
