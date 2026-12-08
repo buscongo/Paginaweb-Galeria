@@ -2069,7 +2069,28 @@ footer .footer-email {
   .duo-marco > .duo-centro { grid-column: 2; grid-row: 1; }
   .duo-marco > .lateral-der { grid-column: 3; grid-row: 1; }
   .duo-centro { min-width: 0; }
-  .duo-centro .home-perfil { max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
+  .duo-centro .home-perfil {
+    max-width: none;
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+    /* el texto necesita algo más de ancho para que el bloque baje al 60%
+       de la ventana en vez de estirarse por la columna del statement */
+    grid-template-columns: 58% 42%;
+    min-height: 60vh;
+  }
+  .duo-centro .perfil-foto img { object-position: 35% 40%; }
+
+  /* el pie ocupa las tres columnas, alineado al borde del lateral izquierdo */
+  .duo-marco > .pie-duo {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+    margin: 2.5rem 0 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
   .duo-centro > .franja-todas { max-width: none; padding-left: 0; padding-right: 0; }
   .duo-centro .home-cuerpo,
   .duo-centro .home-cuerpo.sin-lateral { grid-template-columns: minmax(0, 1fr); row-gap: 0; }

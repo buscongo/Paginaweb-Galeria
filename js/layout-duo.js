@@ -60,6 +60,13 @@
   centro.appendChild(franja);
   if (tabs && filtros) franja.insertBefore(tabs, filtros.nextSibling);
 
+  /* Trayectoria y contacto: pie a lo ancho de las tres columnas */
+  var pie = cuerpo.querySelector('.pie-pagina');
+  if (pie) {
+    pie.classList.add('pie-duo');
+    marco.appendChild(pie);
+  }
+
   /* al cambiar de ancho de ventana se recarga para no dejar el marco a medias */
   if (ancho.addEventListener) {
     ancho.addEventListener('change', function () { location.reload(); });
