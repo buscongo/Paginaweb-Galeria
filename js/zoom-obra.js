@@ -14,8 +14,11 @@
   var visor, lienzo, ctx, imagen, aviso;
   var escala = 1, centroX = 0, centroY = 0, arrastrando = false, ultimo = null;
   var listo = false;
-  var ZOOM_INICIAL = 2.4;   /* al abrir ya se ve recortado */
-  var ZOOM_CLIC = 1.8;      /* cada clic acerca este tanto más */
+  /* Tres pasos: 0 = la obra completa en el marco, 1 = al abrir, 2 = el máximo.
+     Cada clic avanza un paso; al llegar al máximo, los clics retroceden. */
+  var NIVELES = [1, 2.4, 3.4];
+  var nivel = 1;
+  var direccion = 1;      /* +1 acerca, -1 aleja */
 
   /* --- token --- */
   function pedirToken() {
@@ -151,12 +154,29 @@
     return { x: x, y: y };
   }
 
-  function acercarEn(clienteX, clienteY) {
-    var p = puntoEnImagen(clienteX, clienteY);
-    escala = escala * ZOOM_CLIC;
-    centroX = p.x;
-    centroY = p.y;
+  /* Qué haría el próximo clic: en los extremos cambia el sentido */
+  function sentidoSiguiente() {
+    if (nivel >= NIVELES.length - 1) return -1;
+    if (nivel <= 0) return 1;
+    return direccion;
+  }
+
+  function aplicarNivel(punto) {
+    escala = escalaBase() * NIVELES[nivel];
+    if (punto) { centroX = punto.x; centroY = punto.y; }
+    var sentido = sentidoSiguiente();
+    lienzo.classList.toggle('alejando', sentido < 0);
+    aviso.textContent = sentido < 0
+      ? 'Clic para alejar · arrastrá para mover · Esc para cerrar'
+      : 'Clic para acercar · arrastrá para mover · Esc para cerrar';
     dibujar();
+  }
+
+  function siguienteNivel(clienteX, clienteY) {
+    var punto = (clienteX != null) ? puntoEnImagen(clienteX, clienteY) : null;
+    direccion = sentidoSiguiente();
+    nivel = Math.max(0, Math.min(NIVELES.length - 1, nivel + direccion));
+    aplicarNivel(punto);
   }
 
   var movido = 0, temporizadorClic = null;
@@ -187,7 +207,7 @@
       /* se espera un instante para no chocar con el doble clic */
       var x = e.clientX, y = e.clientY;
       clearTimeout(temporizadorClic);
-      temporizadorClic = setTimeout(function () { acercarEn(x, y); }, 230);
+      temporizadorClic = setTimeout(function () { siguienteNivel(x, y); }, 230);
     }
   }
 
@@ -227,9 +247,12 @@
           visor.hidden = false;
           document.body.classList.add('zoom-abierto');
           dimensiones();
-          escala = escalaBase() * ZOOM_INICIAL;
+          nivel = 1;
+          direccion = 1;
+          escala = escalaBase() * NIVELES[1];
           centroX = anchoImagen() / 2;
           centroY = altoImagen() / 2;
+          lienzo.classList.remove('alejando');
           dibujar();
         })
         .catch(function () {
@@ -260,9 +283,8 @@
     if (!visor || visor.hidden) return;
     if (e.target !== lienzo) return;
     clearTimeout(temporizadorClic);
-    escala = escalaBase() * ZOOM_INICIAL;
-    centroX = anchoImagen() / 2;
-    centroY = altoImagen() / 2;
-    dibujar();
+    nivel = 1;
+    direccion = 1;
+    aplicarNivel({ x: anchoImagen() / 2, y: altoImagen() / 2 });
   });
 })();

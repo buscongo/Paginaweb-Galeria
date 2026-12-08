@@ -4138,6 +4138,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
   touch-action: none;
 }
 .zoom-lienzo.arrastrando { cursor: grabbing; }
+.zoom-lienzo.alejando { cursor: zoom-out; }
 
 .zoom-cerrar {
   position: absolute;
