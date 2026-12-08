@@ -32,6 +32,9 @@ var FormObra = (function () {
     '        </select>',
     '      </label>',
     '    </div>',
+    '    <label class="campo campo-medida-guardada">Medidas usadas antes',
+    '      <select id="medidas-guardadas"><option value="">Elegir una medida…</option></select>',
+    '    </label>',
     '    <p class="form-ayuda" id="medidas-cm" hidden></p>',
     '    <div class="campo">',
     '      <label for="campo-serie">Serie</label>',
@@ -46,7 +49,9 @@ var FormObra = (function () {
     '      </div>',
     '    </div>',
     '    <label class="campo">Materiales y técnica',
-    '      <textarea name="materiales" rows="2" required></textarea>',
+    '      <input type="text" name="materiales" list="lista-materiales" autocomplete="off" placeholder="Elegí uno de la lista o escribí uno nuevo" required>',
+    '      <datalist id="lista-materiales"></datalist>',
+    '      <span class="form-ayuda">Elegí una de las que ya usaste o escribí una nueva: se guarda para la próxima.</span>',
     '    </label>',
     '    <div class="campo">',
     '      <span class="campo-etiqueta">Estado de la obra</span>',
@@ -212,6 +217,9 @@ var FormObra = (function () {
     });
     var selUnidad = document.getElementById('unidad-medidas');
     if (selUnidad) selUnidad.addEventListener('change', cambiarUnidad);
+    var selMedidas = document.getElementById('medidas-guardadas');
+    if (selMedidas) selMedidas.addEventListener('change', usarMedidaGuardada);
+    cargarOpciones();
     select.addEventListener('change', actualizarPrecio);
 
     // Crear una serie sin salir del formulario
@@ -308,6 +316,46 @@ var FormObra = (function () {
     el.hidden = false;
     el.textContent = 'Equivale a ' + numeroConComa(cm.ancho) + ' × ' + numeroConComa(cm.alto) +
       ' cm. Se guarda en centímetros.';
+  }
+
+  /* Materiales y medidas que ya se usaron en otras obras: se ofrecen en los
+     desplegables y lo que se escribe queda guardado solo, porque se toma de
+     las obras guardadas. */
+  function cargarOpciones() {
+    if (!window.fetch) return;
+    fetch('/api/opciones', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (datos) {
+        if (!datos) return;
+        var lista = document.getElementById('lista-materiales');
+        if (lista && datos.materiales) {
+          lista.innerHTML = datos.materiales.map(function (m) {
+            return '<option value="' + String(m).replace(/"/g, '&quot;') + '"></option>';
+          }).join('');
+        }
+        var sel = document.getElementById('medidas-guardadas');
+        if (!sel || !datos.medidas) return;
+        var actual = sel.value;
+        sel.innerHTML = '<option value="">Elegir una medida…</option>' + datos.medidas.map(function (m) {
+          return '<option value="' + m.ancho + 'x' + m.alto + '">' + m.texto + '</option>';
+        }).join('');
+        if (actual) sel.value = actual;
+      })
+      .catch(function () { /* sin conexión: se puede escribir igual */ });
+  }
+
+  function usarMedidaGuardada() {
+    var sel = document.getElementById('medidas-guardadas');
+    if (!sel || !sel.value) return;
+    var partes = sel.value.split('x');
+    var ancho = parseFloat(partes[0]);
+    var alto = parseFloat(partes[1]);
+    if (!(ancho > 0) || !(alto > 0)) return;
+    var enPulgadas = unidadActual() === 'in';
+    campo('ancho').value = enPulgadas ? redondear2(ancho / CM_POR_PULGADA) : redondear1(ancho);
+    campo('alto').value = enPulgadas ? redondear2(alto / CM_POR_PULGADA) : redondear1(alto);
+    pintarConversion();
+    actualizarPrecio();
   }
 
   /* Al cambiar de unidad, el número se convierte para que la obra mida lo mismo */

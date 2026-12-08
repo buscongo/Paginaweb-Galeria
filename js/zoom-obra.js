@@ -261,6 +261,76 @@
   /* Permite que la ficha cierre el zoom al cambiar de foto */
   window.cerrarZoomObra = function () { if (activo) desactivar(); };
 
+  /* ---------- móvil: sin visor, la obra entera a pantalla completa ----------
+     En el teléfono el zoom con el visor es redundante: se toca la imagen y se
+     ve en HD a pantalla completa, y con los dedos se amplía la pantalla. */
+  function verCompleta(bmp) {
+    var capa = document.createElement('div');
+    capa.className = 'ver-completa';
+    var cv = document.createElement('canvas');
+    cv.className = 'ver-completa__lienzo';
+    cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    capa.appendChild(cv);
+    var cerrar = document.createElement('button');
+    cerrar.type = 'button';
+    cerrar.className = 'ver-completa__cerrar';
+    cerrar.setAttribute('aria-label', 'Cerrar');
+    cerrar.textContent = '×';
+    capa.appendChild(cerrar);
+    document.body.appendChild(capa);
+    document.documentElement.classList.add('con-ver-completa');
+
+    function pintar() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = capa.clientWidth || window.innerWidth;
+      var h = capa.clientHeight || window.innerHeight;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      cv.style.width = w + 'px';
+      cv.style.height = h + 'px';
+      var c = cv.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, w, h);
+      var iw = bmp.width, ih = bmp.height;
+      var escala = Math.min(w / iw, h / ih);
+      var dw = iw * escala, dh = ih * escala;
+      c.drawImage(bmp, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    }
+    pintar();
+
+    function quitar() {
+      window.removeEventListener('resize', pintar);
+      document.documentElement.classList.remove('con-ver-completa');
+      capa.remove();
+    }
+    window.addEventListener('resize', pintar);
+    capa.addEventListener('click', quitar);
+    cerrar.addEventListener('click', function (e) { e.stopPropagation(); quitar(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') quitar(); }, { once: true });
+  }
+
+  function abrirCompleta() {
+    pedirToken().then(function (datos) {
+      if (!datos || !datos.ok) return;
+      var url = '/api/zoom/' + encodeURIComponent(idObra) + '?t=' + encodeURIComponent(datos.t) + '&e=' + datos.exp;
+      fetch(url, { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('sin imagen'); return r.blob(); })
+        .then(decodificar)
+        .then(verCompleta)
+        .catch(function () { /* si falla, queda la imagen de la página */ });
+    });
+  }
+
+  if (window.matchMedia && window.matchMedia('(max-width: 899px)').matches) {
+    if (boton) boton.hidden = true;          /* en el teléfono no hay visor */
+    var imgMovil = document.querySelector('.detail-image-container img');
+    if (imgMovil) {
+      imgMovil.style.cursor = 'zoom-in';
+      imgMovil.addEventListener('click', function (e) { e.preventDefault(); abrirCompleta(); });
+    }
+    return;
+  }
+
   /* ---------- arranque ---------- */
   pedirToken().then(function (datos) {
     if (!datos || !datos.ok) { boton.hidden = true; return; }

@@ -19,11 +19,12 @@
             '<option value="boceto">Boceto</option>' +
           '</select>' +
         '</label>' +
-        '<label class="campo">Título' +
-          '<input type="text" name="titulo" placeholder="Ej.: Estudio de nubes" required>' +
+        '<label class="campo">Título (opcional)' +
+          '<input type="text" name="titulo" placeholder="Si lo dejás vacío, se ve solo la imagen">' +
         '</label>' +
         '<label class="campo">Técnica y materiales' +
-          '<input type="text" name="tecnica" placeholder="Opcional">' +
+          '<input type="text" name="tecnica" list="lista-materiales-estudio" autocomplete="off" placeholder="Elegí una de la lista o escribí una nueva">' +
+          '<datalist id="lista-materiales-estudio"></datalist>' +
         '</label>' +
         '<label class="campo">Descripción' +
           '<textarea name="descripcion" rows="3" placeholder="Opcional"></textarea>' +
@@ -67,6 +68,20 @@
     estado.imagen = null;
     contenedor.innerHTML = html();
 
+    /* materiales ya usados, para el desplegable */
+    if (window.fetch) {
+      fetch('/api/opciones', { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var lista = document.getElementById('lista-materiales-estudio');
+          if (!lista || !d || !d.materiales) return;
+          lista.innerHTML = d.materiales.map(function (m) {
+            return '<option value="' + String(m).replace(/"/g, '&quot;') + '"></option>';
+          }).join('');
+        })
+        .catch(function () {});
+    }
+
     var h1 = document.querySelector('.admin-header h1');
     if (h1) h1.textContent = es().titulo;
     document.title = es().titulo + ' — Andrés Ramírez Ortiz';
@@ -89,8 +104,7 @@
   async function guardar() {
     if (estado.guardando) return;
     var titulo = (document.querySelector('#form-estudio [name="titulo"]') || {}).value || '';
-    titulo = titulo.trim();
-    if (!titulo) { alert('Poné un título.'); return; }
+    titulo = titulo.trim();   /* el título es opcional: sin título se ve sólo la imagen */
     if (!estado.imagen) { alert('Falta la imagen.'); return; }
 
     estado.guardando = true;
