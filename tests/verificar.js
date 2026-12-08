@@ -898,6 +898,22 @@ check('inicio: al volver a agrandar la ventana se rehace el diseño nuevo',
   /window\.addEventListener\('resize'/.test(leer('js/layout-duo.js')) &&
   leer('js/layout-duo.js').indexOf("addEventListener('resize'") < leer('js/layout-duo.js').indexOf('if (!cuerpo'));
 
+check('admin: materiales y técnica son desplegable con lo ya usado',
+  /app\.get\('\/api\/opciones'/.test(leer('server.js')) &&
+  /list="lista-materiales"/.test(leer('js/obra-form.js')) &&
+  /lista-materiales-estudio/.test(leer('js/estudio-form.js')));
+check('admin: las medidas usadas antes se pueden elegir',
+  /medidas-guardadas/.test(leer('js/obra-form.js')) &&
+  /medidas: medidas/.test(leer('server.js')));
+check('admin: centímetros y pulgadas visibles también en el teléfono',
+  /\.campo-fila \.campo-unidad \{ flex: 1 1 100%; max-width: none; \}/.test(leer('css/styles.css')));
+check('bocetos: el título es opcional',
+  /Título \(opcional\)/.test(leer('js/estudio-form.js')) &&
+  !/Poné un título/.test(leer('js/estudio-form.js')));
+check('ficha en el teléfono: sin visor de zoom y la obra a pantalla completa',
+  /max-width: 899px'\)\.matches/.test(leer('js/zoom-obra.js')) &&
+  /ver-completa/.test(leer('css/styles.css')));
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);

@@ -710,6 +710,39 @@ app.delete('/api/obras/:id', requiereAdmin, function (req, res) {
 
 /* ==== API: SERIES ==== */
 
+/* Valores ya usados en las obras (materiales y medidas): alimentan los
+   desplegables de los formularios del admin, que también aceptan escribir uno
+   nuevo. Se calculan de las obras guardadas, así que lo que se escribe en un
+   formulario aparece en los demás sin mantener listas aparte. */
+app.get('/api/opciones', function (req, res) {
+  var db = cargarDB();
+  var materiales = [];
+  var medidas = [];
+  var vistos = {};
+  var vistas = {};
+  (db.obras || []).forEach(function (o) {
+    var mat = String(o.materiales || o.tecnica || '').trim();
+    if (mat && !vistos[mat.toLowerCase()]) {
+      vistos[mat.toLowerCase()] = true;
+      materiales.push(mat);
+    }
+    var ancho = Number(o.ancho);
+    var alto = Number(o.alto);
+    if (ancho > 0 && alto > 0) {
+      var clave = ancho + 'x' + alto;
+      if (!vistas[clave]) {
+        vistas[clave] = true;
+        medidas.push({ ancho: ancho, alto: alto, texto: fmt(ancho) + ' × ' + fmt(alto) + ' cm' });
+      }
+    }
+  });
+  materiales.sort(function (a, b) { return a.localeCompare(b, 'es'); });
+  medidas.sort(function (a, b) { return b.ancho * b.alto - a.ancho * a.alto; });
+  res.json({ materiales: materiales.slice(0, 80), medidas: medidas.slice(0, 40) });
+
+  function fmt(n) { return String(Math.round(n * 10) / 10).replace('.', ','); }
+});
+
 app.get('/api/series', function (req, res) {
   var db = cargarDB();
   var series = db.series.filter(function (s) { return !s.archivado; });
