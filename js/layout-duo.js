@@ -9,10 +9,15 @@
 (function () {
   'use strict';
 
-  var CORTE = 1000;
+  var CORTE_DUO = 1000;        /* desde acá: tres columnas */
+  var CORTE_COMPACTO = 900;    /* de 900 a 999: una columna a la izquierda */
+                               /* por debajo de 900 sigue el diseño de siempre */
 
   function modoActual() {
-    return window.innerWidth < CORTE ? 'compacto' : 'duo';
+    var w = window.innerWidth;
+    if (w >= CORTE_DUO) return 'duo';
+    if (w >= CORTE_COMPACTO) return 'compacto';
+    return 'clasico';
   }
 
   var modo = modoActual();
@@ -35,6 +40,9 @@
   var izq = document.getElementById('obra-lateral');
   var estudios = document.getElementById('bloque-estudios');
   if (!cuerpo || !franja || !perfil) return;
+
+  /* en pantallas de móvil se deja el diseño de siempre, sin tocar nada */
+  if (modo === 'clasico') return;
 
   var compacto = modo === 'compacto';
 
