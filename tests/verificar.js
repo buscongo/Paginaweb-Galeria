@@ -777,11 +777,18 @@ check('el pellizco de dos dedos cambia de nivel',
   /touches\.length === 2/.test(leer('js/zoom-obra.js')) && /ratio < 0\.77/.test(leer('js/zoom-obra.js')),
   'en movil el zoom debe ser con dos dedos');
 check('el inicio de dos laterales es reversible',
-  /layout=duo/.test(leer('js/layout-duo.js')) && /layout=clasico/.test(leer('js/layout-duo.js')) && /\.home-cuerpo\.duo/.test(leer('css/styles.css')),
+  /layout=duo/.test(leer('js/layout-duo.js')) && /layout=clasico/.test(leer('js/layout-duo.js')) && /\.duo-marco/.test(leer('css/styles.css')),
   'la variante debe activarse solo con ?layout=duo');
 check('los laterales se recorren por dentro solo con el cursor encima',
-  /\.home-cuerpo\.duo \.obra-lateral-pegajoso:hover \{ overflow-y: auto/.test(leer('css/styles.css')),
+  /\.duo-marco \.obra-lateral-pegajoso:hover \{ overflow-y: auto/.test(leer('css/styles.css')),
   'el scroll interno de los laterales debe requerir el cursor encima');
+
+check('cambiar de foto cierra el zoom',
+  /cerrarZoomObra/.test(leer('js/pintura.js')) && /window\.cerrarZoomObra = /.test(leer('js/zoom-obra.js')),
+  'al elegir un detalle debe cerrarse el visor');
+check('el inicio encaja los laterales con el retrato y deja filtros y series del ancho de la galeria',
+  /\.duo-marco > \.duo-centro \{ grid-column: 2; grid-row: 1/.test(leer('css/styles.css')) && /filtros\.nextSibling/.test(leer('js/layout-duo.js')),
+  'la variante debe alinear los tres bloques y poner las series debajo de los filtros');
 
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');

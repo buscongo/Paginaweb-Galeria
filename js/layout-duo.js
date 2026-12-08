@@ -1,50 +1,67 @@
 /* Variante de prueba del inicio: dos laterales.
-   Se activa añadiendo ?layout=duo a la dirección (y ?layout=clasico para
-   volver). La elección se recuerda en esta pestaña. Sin el parámetro, el
-   inicio queda exactamente como estaba. */
+   Se activa añadiendo ?layout=duo a la dirección y se desactiva con
+   ?layout=clasico. Sin el parámetro el inicio queda exactamente como estaba:
+   esta variante solo reordena el DOM en memoria, no toca los archivos.
+
+   Con ?layout=duo:
+   - Izquierda: obra nueva y obras en proceso.
+   - Derecha: estudios y bocetos.
+   - Los dos arrancan a la altura del retrato y terminan donde termina la
+     galería, dejando el espacio del pie.
+   - La barra de filtros y la de series quedan dentro de la columna central,
+     la de series debajo de los filtros y con el mismo ancho. */
 (function () {
   'use strict';
+
   var pedido = new URLSearchParams(location.search).get('layout');
   if (pedido === 'duo') sessionStorage.setItem('layout-duo', '1');
   else if (pedido === 'clasico') sessionStorage.removeItem('layout-duo');
   if (sessionStorage.getItem('layout-duo') !== '1') return;
 
+  var ancho = window.matchMedia('(min-width: 1400px)');
+  if (!ancho.matches) return;   /* en pantallas angostas se queda el diseño actual */
+
   var cuerpo = document.querySelector('.home-cuerpo');
   var franja = document.querySelector('.franja-todas');
+  var perfil = document.querySelector('.home-perfil');
+  var tabs = document.getElementById('series-tabs');
+  var filtros = document.getElementById('filtros-galeria');
+  var izq = document.getElementById('obra-lateral');
   var estudios = document.getElementById('bloque-estudios');
-  if (!cuerpo || !franja || !estudios) return;
+  if (!cuerpo || !franja || !perfil) return;
 
-  var ancho = window.matchMedia('(min-width: 1400px)');
-  var aside = null, pegajoso = null, origen = estudios.parentNode;
+  document.body.classList.add('layout-duo');
 
-  function montar() {
-    if (aside) return;
-    aside = document.createElement('aside');
-    aside.id = 'lateral-der';
-    aside.className = 'obra-lateral lateral-der';
-    aside.setAttribute('aria-label', 'Estudios y bocetos');
-    pegajoso = document.createElement('div');
-    pegajoso.className = 'obra-lateral-pegajoso';
-    aside.appendChild(pegajoso);
-    cuerpo.insertBefore(aside, cuerpo.querySelector('.pie-pagina'));
-    pegajoso.appendChild(estudios);
+  var marco = document.createElement('div');
+  marco.className = 'duo-marco';
+  var centro = document.createElement('div');
+  centro.className = 'duo-centro';
+  marco.appendChild(centro);
+
+  /* lateral izquierdo: se saca del cuerpo de la galería */
+  if (izq) marco.appendChild(izq);
+
+  /* lateral derecho: estudios y bocetos */
+  var der = document.createElement('aside');
+  der.id = 'lateral-der';
+  der.className = 'obra-lateral lateral-der';
+  der.setAttribute('aria-label', 'Estudios y bocetos');
+  var pegajosoDer = document.createElement('div');
+  pegajosoDer.className = 'obra-lateral-pegajoso';
+  der.appendChild(pegajosoDer);
+  if (estudios) pegajosoDer.appendChild(estudios);
+  marco.appendChild(der);
+
+  /* el marco ocupa el lugar que tenía el retrato */
+  perfil.parentNode.insertBefore(marco, perfil);
+
+  /* columna central: retrato, filtros, series, galería y pie */
+  centro.appendChild(perfil);
+  centro.appendChild(franja);
+  if (tabs && filtros) franja.insertBefore(tabs, filtros.nextSibling);
+
+  /* al cambiar de ancho de ventana se recarga para no dejar el marco a medias */
+  if (ancho.addEventListener) {
+    ancho.addEventListener('change', function () { location.reload(); });
   }
-
-  function desmontar() {
-    if (!aside) return;
-    origen.appendChild(estudios);
-    aside.remove();
-    aside = null; pegajoso = null;
-  }
-
-  function aplicar() {
-    var cabe = ancho.matches;
-    document.body.classList.toggle('layout-duo', cabe);
-    cuerpo.classList.toggle('duo', cabe);
-    franja.classList.toggle('duo-ancha', cabe);
-    if (cabe) montar(); else desmontar();
-  }
-
-  aplicar();
-  if (ancho.addEventListener) ancho.addEventListener('change', aplicar);
 })();

@@ -2050,28 +2050,42 @@ footer .footer-email {
 }
 
 /* ===== Variante de prueba: dos laterales (se activa con ?layout=duo) =====
-   Izquierda: obra nueva y obras en proceso. Derecha: estudios y bocetos.
-   Los dos quedan clavados mientras la galería se desplaza y solo se
-   desplazan por dentro cuando el cursor está encima. */
+   Los dos laterales arrancan a la altura del retrato, la columna central
+   lleva el retrato, los filtros, las series y la galería, y el pie queda
+   debajo ocupando solo la columna central. */
+.lateral-der { display: none; }
+
 @media (min-width: 1400px) {
-  .franja-todas.duo-ancha { max-width: 100rem; }
-  .home-cuerpo.duo,
-  .home-cuerpo.duo.sin-lateral { grid-template-columns: 260px minmax(0, 1fr) 260px; column-gap: 1.8rem; }
-  .home-cuerpo.duo > #obra-lateral { grid-column: 1; }
-  .home-cuerpo.duo > #contenido-obras { grid-column: 2; }
-  .home-cuerpo.duo > .lateral-der { grid-column: 3; }
-  .home-cuerpo.duo > .pie-pagina,
-  .home-cuerpo.duo.sin-lateral > .pie-pagina { grid-column: 1 / -1; max-width: none; margin: 2.5rem 0 0; }
-  .home-cuerpo.duo > .lateral-der { display: block; }
-  .home-cuerpo.duo .obra-lateral-pegajoso {
+  .duo-marco {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr) 260px;
+    column-gap: 1.8rem;
+    max-width: 100rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    align-items: start;
+  }
+  .duo-marco > .obra-lateral { grid-column: 1; grid-row: 1; }
+  .duo-marco > .duo-centro { grid-column: 2; grid-row: 1; }
+  .duo-marco > .lateral-der { grid-column: 3; grid-row: 1; }
+  .duo-centro { min-width: 0; }
+  .duo-centro .home-perfil { max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
+  .duo-centro > .franja-todas { max-width: none; padding-left: 0; padding-right: 0; }
+  .duo-centro .home-cuerpo,
+  .duo-centro .home-cuerpo.sin-lateral { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .duo-centro .home-cuerpo > .pie-pagina,
+  .duo-centro .home-cuerpo.sin-lateral > .pie-pagina { grid-column: 1 / -1; }
+  .duo-centro #filtros-galeria .filtros-barra { max-width: none; }
+
+  .duo-marco > .obra-lateral { display: block; align-self: stretch; }
+  .duo-marco .obra-lateral-pegajoso {
     max-height: calc(100vh - 56px);
     overflow: hidden;
   }
-  .home-cuerpo.duo .obra-lateral-pegajoso:hover { overflow-y: auto; }
-  .home-cuerpo.duo .obra-lateral-pegajoso::-webkit-scrollbar { width: 4px; }
-  .home-cuerpo.duo .obra-lateral-pegajoso::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); }
+  .duo-marco .obra-lateral-pegajoso:hover { overflow-y: auto; }
+  .duo-marco .obra-lateral-pegajoso::-webkit-scrollbar { width: 4px; }
+  .duo-marco .obra-lateral-pegajoso::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); }
 }
-.lateral-der { display: none; }
 
 /* En móvil la barra pasa a ser la primera sección, con la obra más nueva */
 @media (max-width: 899px) {
