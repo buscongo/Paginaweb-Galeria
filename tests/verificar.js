@@ -869,7 +869,7 @@ check('hero: el nombre queda 60 px más a la izquierda y 20 px más arriba',
   /top: -20px;/.test(leer('css/styles.css')));
 check('hero: 20 % más alto y el bloque de texto 30 px más abajo',
   /min-height: 36vh/.test(leer('css/styles.css')) &&
-  /transform: translateY\(30px\)/.test(leer('css/styles.css')));
+  /margin: 30px 0 0 50%/.test(leer('css/styles.css')));
 check('hero: degradé del 40 % por lado con el 10 % exterior transparente',
   /rgba\(0, 0, 0, 0\) 10%,\s*\n\s*#000 40%/.test(leer('css/styles.css')) &&
   /rgba\(0, 0, 0, 0\) 90%/.test(leer('css/styles.css')));
