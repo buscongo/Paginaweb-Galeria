@@ -164,6 +164,7 @@
             conectarGestos();
           }
           ctx = lienzo.getContext('2d');
+          lienzo.style.display = 'block';
           activo = true;
           caja.classList.add('zoom-activo');
           boton.innerHTML = ICO_CERRAR;
@@ -185,7 +186,7 @@
     caja.classList.remove('zoom-activo');
     boton.innerHTML = ICO_LUPA;
     boton.setAttribute('aria-label', 'Ver detalle en alta resolución');
-    if (lienzo) lienzo.classList.remove('alejando');
+    if (lienzo) { lienzo.classList.remove('alejando'); lienzo.style.display = 'none'; }
   }
 
   /* ---------- gestos ---------- */
@@ -273,6 +274,9 @@
       if (e.key === 'Escape' && activo) desactivar();
     });
   }
+
+  /* Permite que la ficha cierre el zoom al cambiar de foto */
+  window.cerrarZoomObra = function () { if (activo) desactivar(); };
 
   /* ---------- arranque ---------- */
   pedirToken().then(function (datos) {

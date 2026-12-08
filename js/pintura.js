@@ -359,6 +359,7 @@ function renderizarDetalle(o) {
   });
 
   function irAFoto(i) {
+    if (typeof window.cerrarZoomObra === 'function') window.cerrarZoomObra();
     if (i < 0) i = secuencia.length - 1;
     if (i >= secuencia.length) i = 0;
     imgGrande.src = secuencia[i].view || secuencia[i].thumb;
@@ -377,7 +378,6 @@ function renderizarDetalle(o) {
         try { all[i].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {}
       }
     }
-    pintarContador();
   }
 
   /* Deslizar sobre la imagen grande pasa a los detalles (y vuelve a la portada) */
