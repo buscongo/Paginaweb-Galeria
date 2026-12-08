@@ -2152,7 +2152,7 @@ footer .footer-email {
     margin: 0;
     width: 100vw;                /* todo el ancho de la pantalla */
     margin-left: calc(50% - 50vw);
-    min-height: 30vh;            /* 30 % de la ventana como mínimo; crece si el texto no cabe */
+    min-height: 36vh;            /* 20 % más alto que el 30 % de antes; crece si el texto no cabe */
     height: auto;
     position: relative;
     display: block;              /* la foto manda; el texto flota encima */
@@ -2195,7 +2195,8 @@ footer .footer-email {
     z-index: 2;
     margin: 0 0 0 50%;            /* arranca en el centro de la sección */
     width: 17.857%;               /* el mismo ancho de antes */
-    min-height: 30vh;
+    min-height: 36vh;
+    transform: translateY(30px);   /* el bloque de texto baja 30 px */
     padding: 0.8rem 1rem;
     display: flex;
     flex-direction: column;
@@ -2223,9 +2224,9 @@ footer .footer-email {
     position: absolute;
     left: 0;
     /* el borde derecho del nombre queda en el centro, dejando 20 px hasta el texto */
-    right: calc(50% + 1rem - 20px + 30px);   /* 20 px al texto y 30 px más a la izquierda */
-    top: 0;
-    bottom: 0;
+    right: calc(50% + 1rem - 20px + 60px);   /* 20 px al texto y 60 px más a la izquierda */
+    top: -20px;                              /* 20 px más arriba */
+    bottom: 20px;
     z-index: 3;
     margin: 0;
     padding: 0 1.5rem;
