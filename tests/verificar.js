@@ -840,7 +840,8 @@ check('el retrato se pide con la version del contenido, sin cache vieja',
 check('hero: texto desde el centro sobre un velo que se disuelve a los dos lados',
   /width: 140%/.test(leer('css/styles.css')) &&
   /object-position: 50% 50%/.test(leer('css/styles.css')) &&
-  /left: 50%;                    \/\* arranca en el centro de la sección \*\//.test(leer('css/styles.css')) &&
+  /margin: 0 0 0 50%;/.test(leer('css/styles.css')) &&
+  /min-height: 30vh;             \/\* iguala el alto mínimo del hero \*\//.test(leer('css/styles.css')) &&
   /width: 17\.857%;/.test(leer('css/styles.css')) &&
   /rgba\(35, 35, 35, 0\) 50%,[\s\S]{0,40}#232323 75%/.test(leer('css/styles.css')) &&
   /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 25%\)/.test(leer('css/styles.css')));

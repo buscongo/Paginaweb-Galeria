@@ -2079,8 +2079,8 @@ footer .footer-email {
     max-width: none;
     margin: 0 0 0 -20%;          /* 20 % más de ancho a la izquierda */
     width: 140%;                 /* el resto del 20 % extra cae al lado derecho */
-    height: 30vh;
-    min-height: 30vh;
+    min-height: 30vh;            /* 30 % de la ventana como mínimo; crece si el texto no cabe */
+    height: auto;
     position: relative;
     display: block;              /* la foto manda; el texto flota encima */
     background: none;
@@ -2119,14 +2119,12 @@ footer .footer-email {
   .duo-marco > .home-perfil .perfil-info {
     /* el tamaño lo manda el admin (px); todo el texto del hero va en em */
     font-size: var(--hero-texto, 16px);
-    position: absolute;
-    top: 50%;
-    left: 50%;                    /* arranca en el centro de la sección */
-    transform: translateY(-50%);
-    width: 17.857%;               /* el mismo ancho de antes */
+    position: relative;
     z-index: 2;
+    margin: 0 0 0 50%;            /* arranca en el centro de la sección */
+    width: 17.857%;               /* el mismo ancho de antes */
+    min-height: 30vh;             /* iguala el alto mínimo del hero */
     padding: 0.8rem 1rem;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: center;
