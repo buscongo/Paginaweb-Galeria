@@ -1962,8 +1962,8 @@ footer .footer-email {
   gap: 0.5rem;
   width: 100%;
   padding: 0.7rem 0.8rem 1.6rem;
-  background: #303030;   /* 10% más claro */
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #2b2b2b;   /* 10% más oscuro que el marco anterior */
+  border: none;          /* solo quedan las líneas divisorias blancas */
   color: #ffffff;
 }
 
@@ -2112,6 +2112,7 @@ footer .footer-email {
 
   .duo-marco > .obra-lateral { display: block; align-self: stretch; }
   .duo-marco .obra-lateral-pegajoso {
+    padding-top: var(--filtros-espacio, 1.5rem);   /* el título arranca a la altura de los filtros */
     min-height: calc(100vh - 56px);   /* los dos laterales terminan a la misma altura */
     max-height: calc(100vh - 56px);
     overflow: hidden;
@@ -3178,9 +3179,9 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 /* ==== Obras en proceso ==== */
 .lateral-proceso {
-  margin-top: 1.6rem;
-  border-top: 1px solid var(--border);
-  padding-top: 1rem;
+  margin-top: 1.4rem;    /* solo el aire entre un bloque y el siguiente */
+  border-top: none;
+  padding-top: 0;
 }
 
 .proceso-intro {
@@ -4218,3 +4219,61 @@ body.con-barra-exportar { padding-bottom: 84px; }
 @media (max-width: 899px) {
   .btn-zoom-obra { right: 10px; bottom: 10px; width: 38px; height: 38px; }
 }
+
+/* ===== Admin: portada y textos del inicio ===== */
+.sitio-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+.sitio-form { display: flex; flex-direction: column; gap: 1.5rem; }
+.sitio-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+.sitio-bloque h2 {
+  margin: 0 0 0.2rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.sitio-foto { display: flex; gap: 1.2rem; align-items: flex-start; flex-wrap: wrap; }
+.sitio-foto img { width: 220px; height: 150px; object-fit: cover; background: #1a1a1a; display: block; }
+.sitio-filas { display: flex; flex-direction: column; gap: 0.4rem; }
+.sitio-fila { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2rem; gap: 0.4rem; align-items: center; }
+.sitio-fila input {
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+.sitio-bloque .btn-admin {
+  align-self: flex-start;
+  width: auto;
+  min-height: 0;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.7rem;
+}
+.sitio-quitar {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: #ffffff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.sitio-quitar:hover { background: rgba(255, 255, 255, 0.08); }
+.sitio-acciones { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.sitio-estado { font-size: 0.85rem; }
+.sitio-estado.error { color: #d2544c; }
