@@ -750,6 +750,140 @@ app.delete('/api/series/:id', requiereAdmin, function (req, res) {
   res.json({ id: req.params.id });
 });
 
+
+/* ==== API: CONTENIDO DEL INICIO (hero, trayectoria y contacto) ==== */
+
+var SITIO_DEFECTO = {
+  "hero": {
+    "imagen": "img/retrato_hero_medium.jpg",
+    "nombre": "Andrés Ramírez Ortíz",
+    "titulo": "Sobre mi obra.",
+    "parrafos": [
+      "Mi interés por la pintura surge de una búsqueda interior dicotómica.",
+      "Por un lado, busco mostrar y expresar, por medio de la ficción, lo que percibo del contexto socioeconómico y ecológico que me está tocando vivir.",
+      "Por el otro lado, busco compartir mi devoción por la belleza de nuestra ecología, desde los paisajes nubosos hasta la figura humana.",
+      "En ambos casos, la práctica misma y la dedicación al proceso, me sirven como fuentes de salud, meditación y esperanza."
+    ]
+  },
+  "trayectoria": {
+    "titulo": "Trayectoria, 2021 al presente.",
+    "items": [
+      {
+        "anio": "2021",
+        "texto": "Residencia Salita Temporal."
+      },
+      {
+        "anio": "2021",
+        "texto": "Exposición colectiva en Casa Temporal. Espacio de investigación y producción artística."
+      },
+      {
+        "anio": "2023-2025",
+        "texto": "Beneficiario de 3 fondos anuales del Ministerio de Cultura por medio del Museo de Costa Rica. Fondos Concursables para apoyo por la pandemia."
+      },
+      {
+        "anio": "2023",
+        "texto": "Exposición individual en Galería Nacional. Serie: Vestigio."
+      },
+      {
+        "anio": "2023",
+        "texto": "Exposición colectiva en Playa Islita."
+      },
+      {
+        "anio": "2024",
+        "texto": "Exposición individual en Edificio Steinvorth, San José."
+      },
+      {
+        "anio": "2024",
+        "texto": "Exposición colectiva en Estudio Rambar, ART GALLERY, San José."
+      },
+      {
+        "anio": "2024",
+        "texto": "Exposición colectiva y Certamen Bienal Croma."
+      },
+      {
+        "anio": "2025",
+        "texto": "Exposición individual en Galería Talentum."
+      },
+      {
+        "anio": "2025",
+        "texto": "Exposición colectiva en Abra Espacio."
+      },
+      {
+        "anio": "2026",
+        "texto": "Exposición colectiva en Estudio Rambar, ART GALLERY, las Catalinas."
+      },
+      {
+        "anio": "2026",
+        "texto": "Feria Viví Vitrina."
+      }
+    ]
+  },
+  "contacto": {
+    "titulo": "Contacto",
+    "etiquetaTelefono": "Consultas y encargos",
+    "correo": "buscongo@gmail.com",
+    "instagram": "buscongo_fineart",
+    "telefono": "50683487471",
+    "telefonoTexto": "(506) 8348 7471"
+  }
+};
+
+function cargarSitio() {
+  var db = cargarDB();
+  var guardado = db.config && db.config.sitio ? db.config.sitio : {};
+  var sitio = JSON.parse(JSON.stringify(SITIO_DEFECTO));
+  ['hero', 'trayectoria', 'contacto'].forEach(function (k) {
+    if (guardado && guardado[k] && typeof guardado[k] === 'object') {
+      Object.keys(guardado[k]).forEach(function (c) { sitio[k][c] = guardado[k][c]; });
+    }
+  });
+  return sitio;
+}
+
+app.get('/api/sitio', function (req, res) {
+  res.json(cargarSitio());
+});
+
+app.post('/api/sitio', requiereAdmin, function (req, res) {
+  var body = req.body || {};
+  var sitio = cargarSitio();
+  var limpio = function (v, max) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 200);
+  };
+
+  if (body.hero) {
+    sitio.hero.imagen = limpio(body.hero.imagen, 200) || sitio.hero.imagen;
+    sitio.hero.nombre = limpio(body.hero.nombre, 120) || sitio.hero.nombre;
+    sitio.hero.titulo = limpio(body.hero.titulo, 120) || sitio.hero.titulo;
+    if (Array.isArray(body.hero.parrafos)) {
+      sitio.hero.parrafos = body.hero.parrafos.map(function (t) { return limpio(t, 900); })
+        .filter(function (t) { return t.length; });
+    }
+  }
+  if (body.trayectoria) {
+    sitio.trayectoria.titulo = limpio(body.trayectoria.titulo, 160) || sitio.trayectoria.titulo;
+    if (Array.isArray(body.trayectoria.items)) {
+      sitio.trayectoria.items = body.trayectoria.items
+        .map(function (it) { return { anio: limpio(it && it.anio, 40), texto: limpio(it && it.texto, 400) }; })
+        .filter(function (it) { return it.anio || it.texto; });
+    }
+  }
+  if (body.contacto) {
+    sitio.contacto.titulo = limpio(body.contacto.titulo, 80) || sitio.contacto.titulo;
+    sitio.contacto.etiquetaTelefono = limpio(body.contacto.etiquetaTelefono, 80) || sitio.contacto.etiquetaTelefono;
+    sitio.contacto.correo = limpio(body.contacto.correo, 120) || sitio.contacto.correo;
+    sitio.contacto.instagram = limpio(body.contacto.instagram, 120).replace(/^@/, '') || sitio.contacto.instagram;
+    sitio.contacto.telefono = limpio(body.contacto.telefono, 40).replace(/[^0-9]/g, '') || sitio.contacto.telefono;
+    sitio.contacto.telefonoTexto = limpio(body.contacto.telefonoTexto, 60) || sitio.contacto.telefonoTexto;
+  }
+
+  var db = cargarDB();
+  db.config = db.config || {};
+  db.config.sitio = sitio;
+  guardarDB(db);
+  res.json({ ok: true, sitio: sitio });
+});
+
 /* ==== API: CONFIG ==== */
 
 app.get('/api/config/:clave', function (req, res) {
@@ -757,7 +891,7 @@ app.get('/api/config/:clave', function (req, res) {
   res.json({ valor: db.config[req.params.clave] || null });
 });
 
-app.post('/api/config/:clave', function (req, res) {
+app.post('/api/config/:clave', requiereAdmin, function (req, res) {
   var db = cargarDB();
   db.config[req.params.clave] = req.body.valor;
   guardarDB(db);

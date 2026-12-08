@@ -588,9 +588,10 @@ ok.push(['admin: casilla única de 24 px igual a la de exportar',
   /\.tarjeta-admin\.marcada \.chk-seleccion::after/.test(leer('css/styles.css'))]);
 
 /* ---------- Portada ---------- */
-ok.push(['dúo de móvil y lateral un 10% más claros',
+ok.push(['el marco del lateral va 10% más oscuro y sin contorno',
   /\.duo-caja \{[\s\S]{0,80}background: #303030/.test(leer('css/styles.css')) &&
-  /\.obra-lateral-pegajoso \{[\s\S]{0,300}background: #303030/.test(leer('css/styles.css'))]);
+  /\.obra-lateral-pegajoso \{[\s\S]{0,300}background: #2b2b2b/.test(leer('css/styles.css')) &&
+  /\.obra-lateral-pegajoso \{[\s\S]{0,400}border: none/.test(leer('css/styles.css'))]);
 ok.push(['los títulos del lateral llevan a su sección',
   /obra-lateral-titulo" href="nuevo.html"/.test(leer('html/index.html')) &&
   /obra-lateral-titulo" href="estudios.html"/.test(leer('html/index.html')) &&
@@ -793,6 +794,20 @@ check('el zoom es solo para la imagen principal',
 check('el pie de la variante ocupa las tres columnas',
   /\.duo-marco > \.pie-duo \{[^}]*grid-column: 1 \/ -1/.test(leer('css/styles.css')) && /pie-duo/.test(leer('js/layout-duo.js')),
   'trayectoria y contacto deben ir a lo ancho del marco');
+
+check('el contenido del inicio se edita desde el admin',
+  /app.get\('\/api\/sitio'/.test(servidor) &&
+  /app.post\('\/api\/sitio', requiereAdmin/.test(servidor) &&
+  existe('html/sitio.html') && existe('js/sitio-admin.js') &&
+  /sitio\.js/.test(leer('html/index.html')) &&
+  /Portada y textos/.test(leer('html/admin.html')),
+  'retrato, statement, trayectoria y contacto deben guardarse desde /api/sitio');
+check('la configuracion ya no se puede escribir sin sesion',
+  /app\.post\('\/api\/config\/:clave', requiereAdmin/.test(servidor));
+check('los dos laterales comparten el mismo encuadre',
+  /background: #2b2b2b/.test(leer('css/styles.css')) &&
+  /\.lateral-proceso \{[\s\S]{0,120}border-top: none/.test(leer('css/styles.css')) &&
+  /padding-top: var\(--filtros-espacio/.test(leer('css/styles.css')));
 
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');

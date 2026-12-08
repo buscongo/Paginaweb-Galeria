@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portada y textos — Andrés Ramírez Ortíz</title>
+  <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css?v=20261204y">
+</head>
+<body class="pagina-sitio">
+  <header class="admin-header">
+    <h1>Portada y textos</h1>
+    <div class="admin-header-acciones">
+      <a class="btn btn-cancelar" href="admin.html">Volver al admin</a>
+      <button type="button" id="btn-salir-sitio" class="btn btn-cancelar">Salir</button>
+    </div>
+  </header>
+
+  <main class="admin-main sitio-main">
+    <form id="form-sitio" class="sitio-form" autocomplete="off">
+
+      <section class="sitio-bloque">
+        <h2>Retrato del inicio</h2>
+        <div class="sitio-foto">
+          <img id="sitio-hero-previa" src="../img/retrato_hero_medium.jpg" alt="Retrato del inicio">
+          <div class="campo">
+            <label for="sitio-hero-archivo">Cambiar la foto</label>
+            <input type="file" id="sitio-hero-archivo" accept="image/*">
+            <small class="ayuda">Se recorta y reescala sola; se guarda como imagen del inicio.</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="sitio-bloque">
+        <h2>Sobre mi obra</h2>
+        <div class="campo">
+          <label for="sitio-nombre">Nombre</label>
+          <input type="text" id="sitio-nombre" maxlength="120">
+        </div>
+        <div class="campo">
+          <label for="sitio-titulo">Título de la sección</label>
+          <input type="text" id="sitio-titulo" maxlength="120">
+        </div>
+        <div class="campo">
+          <label for="sitio-parrafos">Párrafos (uno por línea)</label>
+          <textarea id="sitio-parrafos" rows="8"></textarea>
+        </div>
+      </section>
+
+      <section class="sitio-bloque">
+        <h2>Trayectoria</h2>
+        <div class="campo">
+          <label for="sitio-tar-titulo">Título</label>
+          <input type="text" id="sitio-tar-titulo" maxlength="160">
+        </div>
+        <div id="sitio-tar-filas" class="sitio-filas"></div>
+        <button type="button" id="sitio-tar-agregar" class="btn-admin">Añadir una línea</button>
+      </section>
+
+      <section class="sitio-bloque">
+        <h2>Contacto</h2>
+        <div class="campo">
+          <label for="sitio-con-titulo">Título</label>
+          <input type="text" id="sitio-con-titulo" maxlength="80">
+        </div>
+        <div class="campo">
+          <label for="sitio-correo">Correo</label>
+          <input type="text" id="sitio-correo" maxlength="120">
+        </div>
+        <div class="campo">
+          <label for="sitio-instagram">Instagram (usuario, sin @)</label>
+          <input type="text" id="sitio-instagram" maxlength="120">
+        </div>
+        <div class="campo">
+          <label for="sitio-tel-etiqueta">Etiqueta del teléfono</label>
+          <input type="text" id="sitio-tel-etiqueta" maxlength="80">
+        </div>
+        <div class="campo">
+          <label for="sitio-tel">Teléfono</label>
+          <input type="text" id="sitio-tel" maxlength="40">
+        </div>
+        <div class="campo">
+          <label for="sitio-tel-texto">Cómo se muestra el teléfono</label>
+          <input type="text" id="sitio-tel-texto" maxlength="60">
+        </div>
+      </section>
+
+      <div class="sitio-acciones">
+        <button type="submit" id="sitio-guardar" class="btn btn-guardar">Guardar cambios</button>
+        <span id="sitio-estado" class="sitio-estado" role="status"></span>
+      </div>
+    </form>
+  </main>
+
+  <script src="../js/admin-gate.js?v=20261204y"></script>
+  <script src="../js/imagenes.js?v=20261204y"></script>
+  <script src="../js/sitio-admin.js?v=20261204y"></script>
+</body>
+</html>
