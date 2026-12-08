@@ -170,7 +170,7 @@ check('la tarjeta se acerca en z al pasar el mouse (escala, no desplazamiento)',
 check('en móvil los filtros se abren con un botón «Filtrar»',
   /filtros-toggle/.test(leer('js/filtros-multi.js')) &&
   /\.filtros-selects\.abierto/.test(leer('css/styles.css')) &&
-  /filtros-multi\.js/.test(leer('html/index.html')) && /filtros-multi\.js/.test(leer('html/serie.html')));
+  /filtros-multi\.js/.test(leer('html/index.html')) && /filtros-multi\.js/.test(leer('html/estudios.html')));
 check('los filtros de exportación permiten elegir varias series, años y tamaños',
   /filtro-multi-panel/.test(leer('html/exportar.html')) &&
   /id="multi-serie"/.test(leer('html/exportar.html')) &&
@@ -181,7 +181,6 @@ check('los filtros de exportación permiten elegir varias series, años y tamañ
 check('las obras en proceso no salen en las series y tienen su propia página',
   /estado === 'proceso'/.test(leer('js/data.js')) &&
   /esObraDeGaleria/.test(leer('js/home.js')) &&
-  /esObraDeGaleria/.test(leer('js/serie.js')) &&
   /esObraDeGaleria/.test(leer('js/exportar.js')) &&
   /id="galeria-proceso"/.test(leer('html/proceso.html')) &&
   /esObraEnProceso/.test(leer('js/proceso.js')));
@@ -440,7 +439,7 @@ check('las tarjetas usan el degradado y todo el fondo es gris sin hue',
 check('el pie de página lleva los datos de contacto en las tres páginas públicas',
   /buscongo@gmail\.com/.test(leer('html/index.html')) && /buscongo_fineart/.test(leer('html/index.html')) &&
   /\(506\) 8348 7471/.test(leer('html/index.html')) && /\.pie-pagina \{/.test(leer('css/styles.css')) &&
-  /pie-pagina/.test(leer('html/serie.html')) && /pie-pagina/.test(leer('html/pintura.html')));
+  /pie-pagina/.test(leer('html/estudios.html')) && /pie-pagina/.test(leer('html/pintura.html')));
 check('en móvil la barra lateral es la sección Nueva Obra con una sola obra',
   /max-width: 899px\)[\s\S]{0,200}\.obra-lateral \{\s*position: static/.test(leer('css/styles.css')) &&
   /matchMedia\('\(max-width: 899px\)'\)/.test(leer('js/obra-lateral.js')) &&
@@ -489,8 +488,6 @@ check('el PDF trae una hoja de perfil antes del índice',
   !/perfil-foto-pdf/.test(leer('js/exportar.js')));   // sin foto ni nombre, solo los dos textos
 check('las series se ordenan con Nubes primero y luego por cantidad',
   /function seriesOrdenadas/.test(leer('js/data.js')) &&
-  /Nubes/.test(leer('html/index.html')) &&
-  leer('html/index.html').indexOf('serie_nubes') < leer('html/index.html').indexOf('serie_vestigio') &&
   /seriesOrdenadas\(cacheSeries/.test(leer('js/home.js')) &&
   /seriesOrdenadas\(cacheSeries/.test(leer('js/admin.js')) &&
   /seriesOrdenadas\(cacheSeries/.test(leer('js/exportar.js')));
@@ -512,7 +509,7 @@ check('editar.html carga el formulario', /js\/obra-form\.js/.test(leer('html/edi
 var css = leer('css/styles.css');
 check('CSS balanceado', (css.match(/{/g) || []).length === (css.match(/}/g) || []).length);
 
-['data.js', 'gallery.js', 'home.js', 'pintura.js', 'serie.js', 'admin.js', 'admin-gate.js',
+['data.js', 'gallery.js', 'home.js', 'pintura.js', 'admin.js', 'admin-gate.js',
  'obra-form.js', 'imagenes.js', 'subir.js', 'editar.js', 'obra-lateral.js', 'exportar.js',
  'galeria-util.js'].forEach(function (f) {
   check('existe js/' + f, existe('js/' + f));
@@ -558,9 +555,9 @@ ok.push(['filtros-multi: cuatro filtros con casillas',
 ok.push(['galería usa la barra nueva',
   /crearBarraFiltros\(caja/.test(leer('js/gallery.js')) &&
   /id="filtros-galeria"/.test(leer('html/index.html'))]);
-ok.push(['serie usa la barra nueva',
-  /crearBarraFiltros\(caja/.test(leer('js/serie.js')) &&
-  /id="filtros-serie"/.test(leer('html/serie.html'))]);
+ok.push(['ya no hay páginas por serie: las series son un filtro',
+  !existe('html/serie.html') && !existe('js/serie.js') &&
+  /id="filtros-galeria"/.test(leer('html/index.html'))]);
 ok.push(['estudios usa la barra nueva',
   /crearBarraFiltros\(caja/.test(leer('js/estudios.js')) &&
   /id="filtros-estudios"/.test(leer('html/estudios.html'))]);
@@ -625,9 +622,9 @@ ok.push(['las tarjetas llevan una sombra leve en todas las secciones',
 ok.push(['el desplegable de los filtros no queda recortado',
   /\.filtros-selects \{[\s\S]{0,200}overflow: visible/.test(leer('css/styles.css')) &&
   /\.filtros-barra \{[\s\S]{0,120}z-index: 40/.test(leer('css/styles.css'))]);
-ok.push(['en la página de una serie no se repite el filtro de serie',
-  /campos: \['ano', 'disponibilidad', 'tamano'\]/.test(leer('js/serie.js')) &&
-  /opt\.campos/.test(leer('js/filtros-multi.js'))]);
+ok.push(['el filtro de serie se puede ocultar cuando sobra',
+  /opt\.campos/.test(leer('js/filtros-multi.js')) &&
+  !/serie\.html/.test(leer('js/home.js'))]);
 ok.push(['subir obra y subir estudio cambian de formulario',
   /abrirPanel\('subir-obra'/.test(leer('js/admin.js')) &&
   /abrirPanel\('subir-estudio'/.test(leer('js/admin.js')) &&
