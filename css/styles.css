@@ -197,6 +197,13 @@ h3 { font-size: 1.25rem; }
   body.layout-duo .duo-marco > .duo-filtros { grid-column: 1 / -1; grid-row: 2; }
   body.layout-duo .duo-marco > .duo-unico { grid-column: 1; grid-row: 3; min-width: 0; }
   body.layout-duo .duo-marco > .duo-centro { grid-column: 2; grid-row: 3; min-width: 0; }
+  /* la galería ocupa todo el ancho de su columna, sin la franja vacía del
+     lateral que reservaba el diseño clásico */
+  body.layout-duo .duo-centro .home-cuerpo,
+  body.layout-duo .duo-centro .home-cuerpo.sin-lateral {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
   body.layout-duo .duo-marco > .pie-duo { grid-column: 1 / -1; grid-row: 4; }
   /* la columna izquierda con su propio scroll */
   body.layout-duo .duo-unico .obra-lateral-pegajoso {
@@ -2149,7 +2156,7 @@ footer .footer-email {
     height: auto;
     position: relative;
     display: block;              /* la foto manda; el texto flota encima */
-    background: none;
+    background: #343434;         /* el gris de la página en los márgenes del degradé */
     border-bottom: none;
     overflow: hidden;
   }
