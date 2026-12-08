@@ -837,12 +837,13 @@ check('el retrato se pide con la version del contenido, sin cache vieja',
   /conVersion\(hero\.imagen, sitio\.version\)/.test(leer('js/sitio.js')) &&
   /editado:/.test(leer('server.js')));
 
-check('hero: imagen a tres cuartos, texto fijo y velos a los dos lados de la pantalla',
-  /grid-template-columns: 67\.857% 17\.857% 14\.286%/.test(leer('css/styles.css')) &&
-  /--velo-izq/.test(leer('css/styles.css')) && /--velo-der/.test(leer('css/styles.css')) &&
-  /--velo-izq/.test(leer('js/layout-duo.js')) &&
+check('hero: texto desde el centro sobre un velo que se disuelve a los dos lados',
+  /width: 140%/.test(leer('css/styles.css')) &&
   /object-position: 50% 50%/.test(leer('css/styles.css')) &&
-  /width: 140%/.test(leer('css/styles.css')));
+  /left: 50%;                    \/\* arranca en el centro de la sección \*\//.test(leer('css/styles.css')) &&
+  /width: 17\.857%;/.test(leer('css/styles.css')) &&
+  /rgba\(35, 35, 35, 0\) 50%,[\s\S]{0,40}#232323 75%/.test(leer('css/styles.css')) &&
+  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 25%\)/.test(leer('css/styles.css')));
 check('el tamaño del texto del hero se edita en px desde el admin',
   /id="sitio-texto-px"/.test(leer('html/sitio.html')) &&
   /--hero-texto/.test(leer('css/styles.css')) &&
