@@ -837,14 +837,13 @@ check('el retrato se pide con la version del contenido, sin cache vieja',
   /conVersion\(hero\.imagen, sitio\.version\)/.test(leer('js/sitio.js')) &&
   /editado:/.test(leer('server.js')));
 
-check('hero: texto desde el centro sobre un velo que se disuelve a los dos lados',
-  /width: 140%/.test(leer('css/styles.css')) &&
-  /object-position: 50% 50%/.test(leer('css/styles.css')) &&
+check('hero: a todo el ancho, nombre a la izquierda y statement desde el centro',
+  /width: 100vw/.test(leer('css/styles.css')) &&
+  /--col-central/.test(leer('css/styles.css')) && /--col-central/.test(leer('js/layout-duo.js')) &&
   /margin: 0 0 0 50%;/.test(leer('css/styles.css')) &&
-  /min-height: 30vh;             \/\* iguala el alto mínimo del hero \*\//.test(leer('css/styles.css')) &&
   /width: 17\.857%;/.test(leer('css/styles.css')) &&
-  /rgba\(35, 35, 35, 0\) 50%,[\s\S]{0,40}#232323 75%/.test(leer('css/styles.css')) &&
-  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 25%\)/.test(leer('css/styles.css')));
+  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 35%, #000 70%, rgba\(0, 0, 0, 0\) 100%\)/.test(leer('css/styles.css')) &&
+  /appendChild\(nombre\)/.test(leer('js/layout-duo.js')));
 check('el tamaño del texto del hero se edita en px desde el admin',
   /id="sitio-texto-px"/.test(leer('html/sitio.html')) &&
   /--hero-texto/.test(leer('css/styles.css')) &&
