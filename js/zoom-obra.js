@@ -1,11 +1,11 @@
 /* Zoom dentro del recuadro de la imagen principal (sin ventana aparte).
    - El HD se pide con un token de corta vida y se dibuja en un canvas.
-   - Tres pasos: 0 = obra completa, 1 = al abrir, 2 = máximo. Al llegar al
-     máximo, los clics y los gestos retroceden.
-   - Escritorio: clic para avanzar, arrastrar para mover, doble clic cierra.
-   - Teléfono: un dedo arrastra la imagen, dos dedos (pellizco) acercan o
-     alejan un paso, doble toque cierra. Fuera de la imagen la página sigue
-     desplazándose normal. */
+   - Un solo nivel de zoom, 3x: se abre con la obra completa, un clic (o un
+     toque) acerca a 3x y otro clic vuelve a la obra completa.
+   - Escritorio: el cursor es la lupa al estar completa y la manita al estar
+     acercada; se arrastra para moverse por la obra.
+   - Teléfono: un toque acerca o aleja, mantener el dedo sobre la imagen y
+     arrastrar la mueve; fuera de la imagen la página se desplaza normal. */
 (function () {
   'use strict';
 
@@ -18,9 +18,9 @@
   if (!idObra) { boton.hidden = true; return; }
 
   var lienzo = null, ctx = null, imagen = null, activo = false;
-  var nivel = 1, direccion = 1, escala = 1, centroX = 0, centroY = 0;
-  var arrastrando = false, ultimo = null, movido = 0, temporizadorClic = null;
-  var NIVELES = [1, 2.4, 3.4];
+  var nivel = 0, escala = 1, centroX = 0, centroY = 0;
+  var arrastrando = false, ultimo = null, movido = 0, desdeLienzo = false;
+  var NIVELES = [1, 3];          /* completo y el único zoom: 3x */
   var ICO_LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>';
   var ICO_CERRAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>';
 
@@ -116,20 +116,20 @@
     ctx.drawImage(imagen, -x * escala, -y * escala, anchoImagen() * escala, altoImagen() * escala);
   }
 
+  /* el único nivel: si está completa se acerca, si está acercada se aleja */
   function sentidoSiguiente() {
-    if (nivel >= NIVELES.length - 1) return -1;
-    if (nivel <= 0) return 1;
-    return direccion;
+    return nivel >= NIVELES.length - 1 ? -1 : 1;
   }
 
   function aplicarNivel(punto) {
     escala = escalaBase() * NIVELES[nivel];
     if (punto) { centroX = punto.x; centroY = punto.y; }
-    lienzo.classList.toggle('alejando', sentidoSiguiente() < 0);
+    /* la manita sólo cuando la obra está acercada: si está completa, la lupa */
+    lienzo.classList.toggle('acercado', nivel > 0);
     dibujar();
   }
 
-  function cambiarNivel(delta, clienteX, clienteY) {
+  function cambiarNivel(clienteX, clienteY) {
     var punto = null;
     if (clienteX != null) {
       var r = lienzo.getBoundingClientRect();
@@ -138,8 +138,7 @@
         y: (clienteY - r.top - r.height / 2) / escala + centroY
       };
     }
-    direccion = sentidoSiguiente();
-    nivel = Math.max(0, Math.min(NIVELES.length - 1, nivel + delta));
+    nivel = nivel > 0 ? 0 : 1;
     aplicarNivel(punto);
   }
 
@@ -170,11 +169,11 @@
           boton.innerHTML = ICO_CERRAR;
           boton.setAttribute('aria-label', 'Cerrar el detalle');
           medir();
-          nivel = 1; direccion = 1;
-          escala = escalaBase() * NIVELES[1];
+          nivel = 0;                       /* se abre con la obra completa */
+          escala = escalaBase();
           centroX = anchoImagen() / 2;
           centroY = altoImagen() / 2;
-          dibujar();
+          aplicarNivel(null);
         })
         .catch(function () { /* si falla, queda la imagen normal */ });
     }).finally(function () { boton.disabled = false; });
@@ -186,13 +185,16 @@
     caja.classList.remove('zoom-activo');
     boton.innerHTML = ICO_LUPA;
     boton.setAttribute('aria-label', 'Ver detalle en alta resolución');
-    if (lienzo) { lienzo.classList.remove('alejando'); lienzo.style.display = 'none'; }
+    if (lienzo) { lienzo.classList.remove('acercado', 'arrastrando'); lienzo.style.display = 'none'; }
   }
 
   /* ---------- gestos ---------- */
   function conectarGestos() {
     lienzo.addEventListener('mousedown', function (e) {
-      arrastrando = true; movido = 0;
+      movido = 0;
+      desdeLienzo = true;
+      if (nivel === 0) return;           /* completa: el clic acerca, no arrastra */
+      arrastrando = true;
       ultimo = { x: e.clientX, y: e.clientY };
       lienzo.classList.add('arrastrando');
       e.preventDefault();
@@ -206,67 +208,48 @@
       dibujar();
     });
     window.addEventListener('mouseup', function (e) {
-      var fueClic = arrastrando && movido < 6;
+      if (!desdeLienzo) return;          /* el clic tiene que empezar en la imagen */
+      desdeLienzo = false;
+      var fueClic = movido < 6;
       arrastrando = false;
       lienzo.classList.remove('arrastrando');
-      if (fueClic && e && e.clientX != null) {
-        var x = e.clientX, y = e.clientY;
-        clearTimeout(temporizadorClic);
-        temporizadorClic = setTimeout(function () { cambiarNivel(sentidoSiguiente(), x, y); }, 230);
-      }
+      if (fueClic && e && e.clientX != null) cambiarNivel(e.clientX, e.clientY);
     });
     lienzo.addEventListener('dblclick', function (e) {
-      clearTimeout(temporizadorClic);
       e.preventDefault();
       desactivar();
     });
 
-    var pinchInicio = 0, pinchHecho = false, ultimoToque = 0;
-
-    function distancia(a, b) {
-      var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
-      return Math.sqrt(dx * dx + dy * dy);
-    }
+    var inicioTiempo = 0;
 
     lienzo.addEventListener('touchstart', function (e) {
-      if (e.touches.length === 2) {
-        pinchInicio = distancia(e.touches[0], e.touches[1]);
-        pinchHecho = false;
-        e.preventDefault();
-        return;
-      }
+      if (e.touches.length !== 1) return;   /* dos dedos: se ignora */
       var t = e.touches[0];
-      if (!t) return;
-      var ahora = Date.now();
-      if (ahora - ultimoToque < 280) { desactivar(); ultimoToque = 0; e.preventDefault(); return; }
-      ultimoToque = ahora;
-      arrastrando = true; movido = 0;
+      inicioTiempo = Date.now();
+      arrastrando = true;
+      movido = 0;
       ultimo = { x: t.clientX, y: t.clientY };
-      e.preventDefault();
-    }, { passive: false });
+    }, { passive: true });
 
     lienzo.addEventListener('touchmove', function (e) {
-      if (e.touches.length === 2) {
-        if (pinchHecho || !pinchInicio) { e.preventDefault(); return; }
-        var d = distancia(e.touches[0], e.touches[1]);
-        var ratio = d / pinchInicio;
-        if (ratio > 1.3) { cambiarNivel(1); pinchHecho = true; }
-        else if (ratio < 0.77) { cambiarNivel(-1); pinchHecho = true; }
-        e.preventDefault();
-        return;
-      }
       if (!arrastrando) return;
       var t = e.touches[0];
       if (!t) return;
-      centroX -= (t.clientX - ultimo.x) / escala;
-      centroY -= (t.clientY - ultimo.y) / escala;
+      var dx = t.clientX - ultimo.x, dy = t.clientY - ultimo.y;
+      movido += Math.abs(dx) + Math.abs(dy);
+      if (nivel === 0) return;              /* completa: la página hace scroll */
+      centroX -= dx / escala;
+      centroY -= dy / escala;
       ultimo = { x: t.clientX, y: t.clientY };
       dibujar();
       e.preventDefault();
     }, { passive: false });
 
     lienzo.addEventListener('touchend', function (e) {
-      if (e.touches.length === 0) { arrastrando = false; pinchInicio = 0; pinchHecho = false; }
+      if (e.touches.length > 0) return;
+      var fueToque = arrastrando && movido < 12 && (Date.now() - inicioTiempo) < 500;
+      arrastrando = false;
+      if (fueToque) cambiarNivel(null, null);   /* un toque acerca, otro aleja */
     });
 
     window.addEventListener('resize', function () { if (activo) { medir(); aplicarNivel(null); } });

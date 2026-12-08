@@ -62,6 +62,9 @@ h3 { font-size: 1.25rem; }
 .hero-header {
   position: relative;
   width: 100%;
+  /* el mismo difuminado del inicio: se disuelve 30 % a cada lado y el centro queda a full */
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 30%, #000 70%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 30%, #000 70%, rgba(0, 0, 0, 0) 100%);
   aspect-ratio: 9 / 6;
   max-height: 10vh;      /* un tercio menos que antes (era 15vh) */
   margin-top: 44px;
@@ -335,7 +338,7 @@ h3 { font-size: 1.25rem; }
   inset: 0;
   background-size: cover;
   background-position: center;
-  background-color: var(--bg-secondary);
+  background-color: transparent;   /* si no, los lados difuminados se ven negros */
   filter: blur(5px);
   transform: scale(1.08);
 }
@@ -4208,13 +4211,15 @@ body.con-barra-exportar { padding-bottom: 84px; }
   display: block;
   background: #0d0d0d;
   cursor: zoom-in;
-  touch-action: none;         /* el dedo mueve la imagen, no la página */
+  touch-action: auto;         /* con la obra completa, el dedo desplaza la página */
   user-select: none;
   -webkit-user-select: none;
   z-index: 4;
 }
 .zoom-inline.arrastrando { cursor: grabbing; }
-.zoom-inline.alejando { cursor: zoom-out; }
+/* al estar acercada la obra, el cursor es la manita para moverla */
+.zoom-inline.acercado { cursor: grab; touch-action: none; }
+.zoom-inline.acercado.arrastrando { cursor: grabbing; }
 
 @media (max-width: 899px) {
   .btn-zoom-obra { right: 10px; bottom: 10px; width: 38px; height: 38px; }

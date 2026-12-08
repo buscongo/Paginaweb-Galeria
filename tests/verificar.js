@@ -745,10 +745,16 @@ ok.push(['el HD se sirve solo al visor, con token y sin caché',
 ok.push(['la ficha tiene visor de zoom sobre la imagen principal',
   /id="btn-zoom"/.test(leer('html/pintura.html')) &&
   /js\/zoom-obra\.js/.test(leer('html/pintura.html')) &&
-  /NIVELES = \[1, 2\.4, 3\.4\]/.test(leer('js/zoom-obra.js')) &&
-  /direccion = sentidoSiguiente\(\)/.test(leer('js/zoom-obra.js')) &&
+  /NIVELES = \[1, 3\]/.test(leer('js/zoom-obra.js')) &&
+  /acercado/.test(leer('js/zoom-obra.js')) &&
   /contextmenu/.test(leer('js/zoom-obra.js')) &&
   !/createElement\('img'\)/.test(leer('js/zoom-obra.js'))]);
+ok.push(['el zoom es uno solo, de 3x, con un toque para acercar y otro para alejar',
+  /nivel > 0 \? 0 : 1/.test(leer('js/zoom-obra.js')) &&
+  !/distancia\(e\.touches/.test(leer('js/zoom-obra.js')) &&
+  /\.zoom-inline\.acercado \{[\s\S]{0,60}cursor: grab/.test(leer('css/styles.css'))]);
+ok.push(['el hero de la ficha se difumina a los lados, 30 % por lado',
+  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 30%, #000 70%, rgba\(0, 0, 0, 0\) 100%\)/.test(leer('css/styles.css'))]);
 
 /* ---------- Salida ---------- */
 var fallos = 0;
