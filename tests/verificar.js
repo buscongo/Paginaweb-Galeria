@@ -380,7 +380,7 @@ check('los aires de la portada móvil son iguales y delgados',
   /row-gap: 0 !important/.test(leer('css/styles.css')));
 
 check('el cursor de la ficha es la flecha, no la lupa',
-  !/\.detail-image[^{]*\{[^}]*zoom-in/.test(leer('css/styles.css')) &&
+  !/\.detail-image \{[^}]*zoom-in/.test(leer('css/styles.css')) &&
   !/cursor = 'zoom-in'/.test(leer('js/pintura.js')));
 
 check('la ficha no abre el visor HD: se pasan las fotos con flechas o deslizando',

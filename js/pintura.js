@@ -400,14 +400,19 @@ function renderizarDetalle(o) {
     else irAFoto(indiceActual - 1);
   }, { passive: true });
 
-  function pintarContador() {
-    var c = document.getElementById('zoom-indice');
-    if (!c) return;
-    c.textContent = (indiceActual + 1) + ' / ' + secuencia.length;
-    c.hidden = false;
-  }
-
-  pintarContador();
+  /* Las flechas aparecen solo cuando el cursor se acerca a los lados */
+  (function zonasFlechas() {
+    if (!window.matchMedia('(min-width: 900px)').matches) return;
+    var caja = imgGrande.parentNode;
+    if (!caja) return;
+    var ESPACIO = 90;   /* px a cada lado donde la flecha se asoma */
+    document.addEventListener('mousemove', function (e) {
+      var r = caja.getBoundingClientRect();
+      var dentroVertical = e.clientY >= r.top && e.clientY <= r.bottom;
+      caja.classList.toggle('nav-izq', dentroVertical && e.clientX >= r.left - ESPACIO && e.clientX <= r.left + 40);
+      caja.classList.toggle('nav-der', dentroVertical && e.clientX <= r.right + ESPACIO && e.clientX >= r.right - 40);
+    });
+  })();
 }
 
 // ===== Navegación de series: menú hamburguesa (mobile-first) =====
