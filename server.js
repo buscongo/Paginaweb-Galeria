@@ -832,6 +832,15 @@ function cargarSitio() {
   var db = cargarDB();
   var guardado = db.config && db.config.sitio ? db.config.sitio : {};
   var sitio = JSON.parse(JSON.stringify(SITIO_DEFECTO));
+  sitio.version = (guardado && guardado.version) || 1;
+  /* qué partes editó el dueño: esas ya no se traducen, su texto manda */
+  var d = SITIO_DEFECTO;
+  var igual = function (a, b) { return JSON.stringify(a || null) === JSON.stringify(b || null); };
+  sitio.editado = {
+    heroTitulo: !!(guardado.hero && !!guardado.hero.titulo && guardado.hero.titulo !== d.hero.titulo),
+    heroParrafos: !!(guardado.hero && !!guardado.hero.parrafos && !igual(guardado.hero.parrafos, d.hero.parrafos)),
+    trayectoria: !!(guardado.trayectoria && !!guardado.trayectoria.items && !igual(guardado.trayectoria.items, d.trayectoria.items))
+  };
   ['hero', 'trayectoria', 'contacto'].forEach(function (k) {
     if (guardado && guardado[k] && typeof guardado[k] === 'object') {
       Object.keys(guardado[k]).forEach(function (c) { sitio[k][c] = guardado[k][c]; });
@@ -879,6 +888,7 @@ app.post('/api/sitio', requiereAdmin, function (req, res) {
 
   var db = cargarDB();
   db.config = db.config || {};
+  sitio.version = Date.now();
   db.config.sitio = sitio;
   guardarDB(db);
   res.json({ ok: true, sitio: sitio });

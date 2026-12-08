@@ -4,6 +4,13 @@
 (function () {
   'use strict';
 
+  /* el retrato conserva el nombre de archivo al reemplazarse: se le añade la
+     versión del contenido para que el navegador no muestre la foto vieja */
+  function conVersion(ruta, v) {
+    if (!ruta || !v) return ruta;
+    return ruta + (ruta.indexOf('?') >= 0 ? '&' : '?') + 'v=' + v;
+  }
+
   function texto(nodo, valor) {
     if (nodo && valor) nodo.textContent = valor;
   }
@@ -18,7 +25,7 @@
     var img = document.querySelector('.perfil-foto img');
     if (img && hero.imagen) {
       img.removeAttribute('srcset');
-      img.src = hero.imagen;
+      img.src = conVersion(hero.imagen, sitio.version);
     }
     texto(document.querySelector('.perfil-nombre'), hero.nombre);
 
@@ -92,7 +99,14 @@
   function arrancar() {
     fetch('/api/sitio', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(pintar)
+      .then(function (sitio) {
+        if (!sitio) return;
+        /* lo editado en el admin manda: traduccion-sitio lo respeta y lo
+           vuelve a pintar al cambiar de idioma */
+        window.CONTENIDO_SITIO = sitio;
+        window.pintarSitioPublico = pintar;
+        pintar(sitio);
+      })
       .catch(function () { /* se queda el contenido del HTML */ });
   }
 

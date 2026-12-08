@@ -78,7 +78,7 @@
       document.getElementById('sitio-nombre').value = datos.hero.nombre || '';
       document.getElementById('sitio-titulo').value = datos.hero.titulo || '';
       document.getElementById('sitio-parrafos').value = (datos.hero.parrafos || []).join('\n');
-      if (datos.hero.imagen) previa.src = '../' + datos.hero.imagen.replace(/^\.?\//, '');
+      if (datos.hero.imagen) previa.src = '../' + datos.hero.imagen.replace(/^\.?\//, '') + '?v=' + (datos.version || Date.now());
 
       document.getElementById('sitio-tar-titulo').value = datos.trayectoria.titulo || '';
       filas.innerHTML = '';
@@ -120,7 +120,7 @@
       return r.json();
     }).then(function (res) {
       var ruta = res.medium || 'img/retrato_hero_medium.jpg';
-      previa.src = '../' + ruta;
+      previa.src = '../' + ruta + '?v=' + Date.now();   /* sin esto se ve la foto anterior */
       sitio.hero.imagen = ruta;
       aviso('Retrato actualizado. Guardá para publicarlo.');
     }).catch(function (e) {

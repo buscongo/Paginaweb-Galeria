@@ -68,12 +68,15 @@
       else if (href.indexOf('estudios.html') === 0) ponerSimple(a, F.estudios);
     });
 
-    /* --- hero y perfil --- */
+    /* --- hero y perfil ---
+       Si el inicio trae el contenido del admin, no se pisa: el texto editado
+       manda en los dos idiomas. */
+    var ed = (window.CONTENIDO_SITIO || {}).editado || {};
     var h2 = document.querySelector('.perfil-bloque h2');
-    ponerSimple(h2, F.sobreMiObra);
+    if (!ed.heroTitulo) ponerSimple(h2, F.sobreMiObra);
 
     var parrafos = document.querySelectorAll('.perfil-bloque p');
-    parrafos.forEach(function (p, i) {
+    if (!ed.heroParrafos) parrafos.forEach(function (p, i) {
       guardar(p);
       if (lang === 'en' && T.statement && T.statement[i]) {
         p.textContent = T.statement[i];
@@ -84,10 +87,10 @@
 
     /* --- trayectoria --- */
     var tituloTray = document.querySelector('.pie-trayectoria .pie-titulo');
-    ponerSimple(tituloTray, F.trayectoria);
+    if (!ed.trayectoria) ponerSimple(tituloTray, F.trayectoria);
 
     var items = document.querySelectorAll('.pie-trayectoria .perfil-lista li');
-    items.forEach(function (li, i) {
+    if (!ed.trayectoria) items.forEach(function (li, i) {
       var anio = li.querySelector('.perfil-anio');
       var texto = li.querySelector('.perfil-texto');
       if (texto) {
@@ -217,6 +220,13 @@
       ponerSimple(s, F.verGaleria);
     });
   }
+
+  /* al cambiar de idioma se vuelve a pintar lo editado en el admin */
+  window.repintarSitio = function () {
+    if (window.CONTENIDO_SITIO && window.pintarSitioPublico) {
+      window.pintarSitioPublico(window.CONTENIDO_SITIO);
+    }
+  };
 
   window.aplicarSitio = aplicarSitio;
 })();

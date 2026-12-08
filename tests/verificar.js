@@ -821,6 +821,16 @@ check('el formulario del inicio no falla en silencio si la sesion se cerro',
   /sesionVencida/.test(leer('js/sitio-admin.js')) &&
   /r\.status === 401/.test(leer('js/sitio-admin.js')));
 
+check('lo editado en el admin no lo pisa la traduccion',
+  /ed\.heroTitulo/.test(leer('js/traduccion-sitio.js')) &&
+  /ed\.heroParrafos/.test(leer('js/traduccion-sitio.js')) &&
+  /ed\.trayectoria/.test(leer('js/traduccion-sitio.js')) &&
+  /CONTENIDO_SITIO/.test(leer('js/sitio.js')));
+check('el retrato se pide con la version del contenido, sin cache vieja',
+  /sitio\.version = Date\.now\(\)/.test(leer('server.js')) &&
+  /conVersion\(hero\.imagen, sitio\.version\)/.test(leer('js/sitio.js')) &&
+  /editado:/.test(leer('server.js')));
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);
