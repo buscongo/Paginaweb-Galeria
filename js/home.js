@@ -86,9 +86,7 @@ function aplicarTextosI18n() {
   });
 }
 
-function capitalizar(txt) {
-  return txt ? txt.charAt(0).toUpperCase() + txt.slice(1) : txt;
-}
+function capitalizar(txt) { return Util.capitalizar(txt); }
 
 // --- Render: vista única (carousels O secciones) ---
 
@@ -113,7 +111,7 @@ function renderizarSeriesColapsablesConFiltros(obras) {
   contenedor.innerHTML = '';
 
   /* En móvil la galería va corrida, sin divisiones por serie */
-  if (window.matchMedia('(max-width: 899px)').matches) {
+  if (window.matchMedia('(max-width: 900px)').matches) {
     var viejo = document.querySelector('.duo-movil');
     if (viejo) viejo.remove();
     duoMovil();
@@ -233,7 +231,7 @@ function duoMovil() {
 /* Al cambiar de ancho se vuelve a pintar la galería: si se cruza el corte de
    móvil/escritorio, el diseño se reacomoda en vez de quedar con el anterior. */
 (function () {
-  var CORTE = 899;
+  var CORTE = 900;
   var eraMovil = window.matchMedia('(max-width: ' + CORTE + 'px)').matches;
   var temporizador = null;
 
@@ -506,7 +504,7 @@ function ajustarEspaciadoFiltros() {
   function aplicar() {
     /* En móvil el menú de filtros crece al abrirse: con un margen fijo la barra
        queda pegada al resto en vez de dejar un hueco enorme arriba y abajo. */
-    var movil = window.matchMedia('(max-width: 899px)').matches;
+    var movil = window.matchMedia('(max-width: 900px)').matches;
     var h = movil ? 16 : Math.round(barra.offsetHeight || 0);
     if (h > 0) document.documentElement.style.setProperty('--filtros-espacio', h + 'px');
   }

@@ -305,9 +305,7 @@ function render() {
   });
 }
 
-function capitalizar(txt) {
-  return txt ? txt.charAt(0).toUpperCase() + txt.slice(1) : txt;
-}
+function capitalizar(txt) { return Util.capitalizar(txt); }
 
 /* ===== Selección múltiple y filtros que sobreviven ===== */
 

@@ -12,16 +12,9 @@ function tamanoObra(o) {
   return 'grande';
 }
 
-function capitalizar(txt) {
-  return txt ? txt.charAt(0).toUpperCase() + txt.slice(1) : txt;
-}
+function capitalizar(txt) { return Util.capitalizar(txt); }
 
-function textoTamanoObra(o) {
-  var a = Number(o.ancho) || 0;
-  var b = Number(o.alto) || 0;
-  if (!a || !b) return '';
-  return a + ' × ' + b + ' cm';
-}
+function textoTamanoObra(o) { return Util.textoTamanoObra(o); }
 
 function poblarSelectTamano(s) {
   if (!s) return;

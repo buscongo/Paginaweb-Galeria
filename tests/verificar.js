@@ -441,8 +441,8 @@ check('el pie de página lleva los datos de contacto en las tres páginas públi
   /\(506\) 8348 7471/.test(leer('html/index.html')) && /\.pie-pagina \{/.test(leer('css/styles.css')) &&
   /pie-pagina/.test(leer('html/estudios.html')) && /pie-pagina/.test(leer('html/pintura.html')));
 check('en móvil la barra lateral es la sección Nueva Obra con una sola obra',
-  /max-width: 899px\)[\s\S]{0,200}\.obra-lateral \{\s*position: static/.test(leer('css/styles.css')) &&
-  /matchMedia\('\(max-width: 899px\)'\)/.test(leer('js/obra-lateral.js')) &&
+  /max-width: 900px\)[\s\S]{0,200}\.obra-lateral \{\s*position: static/.test(leer('css/styles.css')) &&
+  /matchMedia\('\(max-width: 900px\)'\)/.test(leer('js/obra-lateral.js')) &&
   /var tope = esMovil \? 1 : 3/.test(leer('js/obra-lateral.js')));
 
 check('los filtros llevan título y la disponibilidad ofrece Disponible, Vendido y Ambos',
@@ -710,7 +710,7 @@ ok.push(['el volver es cuadrado, gris al 50 % y sin texto',
   /color: #ffffff/.test(leer('css/styles.css')) &&
   !/>\s*← Volver/.test(leer('html/pintura.html'))]);
 ok.push(['el volver se alinea con el recuadro de las imágenes',
-  /@media \(min-width: 1280px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(calc\(-100% - 20px\)\);[^\n]*\n\s*top: 24px;/.test(leer('css/styles.css'))]);
+  /@media \(min-width: 1281px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(calc\(-100% - 20px\)\);[^\n]*\n\s*top: 24px;/.test(leer('css/styles.css'))]);
 
 ok.push(['la solicitud no espera al correo externo',
   !/formsubmit/i.test(leer('js/pintura.js')) &&
@@ -886,10 +886,10 @@ check('hero: el título tiene tamaño y tipografía editables',
 check('inicio: el diseño nuevo vale desde 1000 px',
   /@media \(min-width: 1000px\)/.test(leer('css/styles.css')) &&
   /CORTE_DUO = 1000/.test(leer('js/layout-duo.js')));
-check('inicio: en móvil (menos de 900 px) queda el diseño de siempre',
-  /CORTE_COMPACTO = 900/.test(leer('js/layout-duo.js')) &&
+check('inicio: en móvil (900 px o menos) queda el diseño de siempre',
+  /CORTE_COMPACTO = 901/.test(leer('js/layout-duo.js')) &&
   /if \(modo === 'clasico'\) return/.test(leer('js/layout-duo.js')) &&
-  /@media \(min-width: 900px\) and \(max-width: 999px\)/.test(leer('css/styles.css')));
+  /@media \(min-width: 901px\) and \(max-width: 999px\)/.test(leer('css/styles.css')));
 check('inicio: por debajo de 1000 px hay una sola columna a la izquierda',
   /body\.layout-duo \.duo-marco > \.duo-unico \{ grid-column: 1; grid-row: 3/.test(leer('css/styles.css')) &&
   /duo-unico/.test(leer('js/layout-duo.js')) &&

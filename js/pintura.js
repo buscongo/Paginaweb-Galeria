@@ -18,10 +18,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 });
 
 /* El HD no se publica: su versión pública es el medium del mismo nombre */
-function capitalizarSerie(txt) {
-  var v = String(txt == null ? '' : txt);
-  return v ? v.charAt(0).toUpperCase() + v.slice(1) : v;
-}
+function capitalizarSerie(txt) { return Util.capitalizar(txt); }
 
 function versionMedium(ruta) {
   return String(ruta || '').replace(/_hd\.(jpe?g|png|webp)$/i, '_medium.$1');
@@ -40,7 +37,7 @@ function renderizarDetalle(o) {
   var tituloD = document.getElementById('pintura-titulo-detalle');
   if (titulo) titulo.textContent = o.titulo;
   if (tituloD) tituloD.textContent = o.titulo;
-  document.title = o.titulo + ' — Andrés Ramírez Ortíz';
+  document.title = o.titulo + ' — Andrés Ramírez Ortiz';
 
   // Hero detalle: fondo 2k de la obra (efecto frost vía .hero-overlay)
   var heroFondo = document.getElementById('hero-fondo');

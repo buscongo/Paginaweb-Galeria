@@ -10,7 +10,7 @@
   'use strict';
 
   var CORTE_DUO = 1000;        /* desde acá: tres columnas */
-  var CORTE_COMPACTO = 900;    /* de 900 a 999: una columna a la izquierda */
+  var CORTE_COMPACTO = 901;    /* de 900 a 999: una columna a la izquierda */
                                /* por debajo de 900 sigue el diseño de siempre */
 
   function modoActual() {

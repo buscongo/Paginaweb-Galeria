@@ -321,7 +321,7 @@
     });
   }
 
-  if (window.matchMedia && window.matchMedia('(max-width: 899px)').matches) {
+  if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
     if (boton) boton.hidden = true;          /* en el teléfono no hay visor */
     var imgMovil = document.querySelector('.detail-image-container img');
     if (imgMovil) {
