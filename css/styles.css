@@ -2162,6 +2162,11 @@ footer .footer-email {
     max-height: calc(100vh - 56px);
     overflow: hidden;
   }
+  /* la lista de obra nueva no se estira: «obras en proceso» va justo debajo,
+     sin el hueco enorme que dejaba al rellenar todo el alto del lateral */
+  .duo-marco .obra-lateral-pegajoso > .obra-lateral-lista { flex: 0 0 auto; }
+  .duo-marco .obra-lateral-pegajoso > .lateral-proceso { margin-top: 1.1rem; }
+
   /* el primer bloque de cada lateral no lleva aire de más: los dos empiezan igual */
   .duo-marco .obra-lateral-pegajoso > .lateral-proceso:first-child { margin-top: 0; }
   .duo-marco .obra-lateral-pegajoso:hover { overflow-y: auto; }
