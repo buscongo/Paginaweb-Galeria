@@ -56,7 +56,7 @@ function textoTamano(obra) {
 
 function pintarLateral(lista) {
   /* En móvil la barra se convierte en la primera sección y muestra solo lo último subido */
-  var esMovil = window.matchMedia('(max-width: 899px)').matches;
+  var esMovil = window.matchMedia('(max-width: 900px)').matches;
   /* Solo las más nuevas: tres en escritorio, una en móvil */
   var tope = esMovil ? 1 : 3;
   if (lista && lista.length > tope) lista = lista.slice(0, tope);
@@ -102,7 +102,7 @@ function actualizarVisibilidadLateral() {
   var caja = document.getElementById('obra-lateral');
   if (!caja) return;
   var cuerpo = caja.closest('.home-cuerpo');
-  var movil = window.matchMedia('(max-width: 899px)').matches;
+  var movil = window.matchMedia('(max-width: 900px)').matches;
   var nuevas = caja.querySelectorAll('#obra-lateral-lista .tarjeta-obra').length;
   var proceso = document.querySelectorAll('#obra-proceso-lista .tarjeta-obra').length;
   var estudios = document.querySelectorAll('#obra-estudios-lista .tarjeta-obra').length;
@@ -199,7 +199,7 @@ function pintarEstudios(obras) {
 function ubicarBloqueProceso() {
   var bloque = document.getElementById('bloque-proceso');
   if (!bloque) return;
-  var movil = window.matchMedia('(max-width: 899px)').matches;
+  var movil = window.matchMedia('(max-width: 900px)').matches;
   var pie = document.querySelector('.pie-pagina');
   var lista = document.getElementById('obra-lateral-lista');
 

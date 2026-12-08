@@ -14,10 +14,7 @@ function filtrosSeriesOrdenadas(series, obras) {
   return lista;
 }
 
-function capitalizarFiltro(txt) {
-  var t = String(txt == null ? '' : txt);
-  return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
-}
+function capitalizarFiltro(txt) { return Util.capitalizar(txt); }
 
 /* Crea la barra dentro del contenedor y devuelve un controlador */
 function crearBarraFiltros(contenedor, opciones) {

@@ -86,12 +86,63 @@ function sembrarDatos() {
   }
 }
 
+/* Corrección de erratas ya guardadas (nombre del artista y materiales).
+   Se aplica al leer la base: es idempotente y deja rastro en el log. */
+var ERRATAS = { 'Ortíz': 'Ortiz', 'Tínta': 'Tinta', 'Lapiz': 'Lápiz' };
+
+function corregirErratas(texto) {
+  var salida = String(texto);
+  Object.keys(ERRATAS).forEach(function (mal) {
+    if (salida.indexOf(mal) >= 0) salida = salida.split(mal).join(ERRATAS[mal]);
+  });
+  return salida;
+}
+
+function limpiarErratas(db) {
+  var cambios = 0;
+  function arreglar(obj, campos) {
+    campos.forEach(function (c) {
+      if (typeof obj[c] === 'string') {
+        var nuevo = corregirErratas(obj[c]);
+        if (nuevo !== obj[c]) { obj[c] = nuevo; cambios++; }
+      }
+    });
+  }
+  (db.obras || []).forEach(function (o) {
+    arreglar(o, ['titulo', 'materiales', 'tecnica', 'descripcion', 'areaEstudio']);
+  });
+  /* el contenido del sitio vive en db.config.sitio (y antes en db.sitio) */
+  [db.sitio, db.config && db.config.sitio].forEach(function (sitio) {
+    if (!sitio) return;
+    arreglar(sitio.hero || {}, ['nombre', 'titular']);
+    if (Array.isArray((sitio.hero || {}).parrafos)) {
+      var antes = sitio.hero.parrafos.join('|');
+      sitio.hero.parrafos = sitio.hero.parrafos.map(corregirErratas);
+      if (sitio.hero.parrafos.join('|') !== antes) cambios++;
+    }
+    arreglar(sitio.trayectoria || {}, ['texto', 'titulo']);
+    arreglar(sitio.contacto || {}, ['texto', 'titulo']);
+  });
+  if (db.series) db.series.forEach(function (s) { arreglar(s, ['nombre', 'tema', 'proceso', 'reflexiones']); });
+  if (cambios) console.log('Erratas corregidas en ' + cambios + ' campos.');
+  return cambios;
+}
+
 function cargarDB() {
   if (!fs.existsSync(DB_PATH)) {
     return { series: [], obras: [], config: {} };
   }
   try {
-    return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+    var db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+    if (limpiarErratas(db)) {
+      try {
+        var carpeta = path.join(DATA_DIR, 'backups');
+        if (!fs.existsSync(carpeta)) fs.mkdirSync(carpeta, { recursive: true });
+        fs.copyFileSync(DB_PATH, path.join(carpeta, 'db-antes-de-erratas.json'));
+      } catch (e) { /* si no se puede respaldar, se guarda igual */ }
+      fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+    }
+    return db;
   } catch (e) {
     console.error('Error leyendo db.json:', e.message);
     return { series: [], obras: [], config: {} };
@@ -208,6 +259,8 @@ function normalizarImagenesObras(db) {
 }
 
 /* ---- Middleware ---- */
+/* detrás de Render el TLS lo termina el proxy: sin esto req.secure siempre da false */
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '200mb' }));
 
 // Archivos estáticos: html/, css/, js/
@@ -290,7 +343,8 @@ app.post('/api/login', function (req, res) {
   INTENTOS.delete(ip);
   var token = crypto.randomBytes(24).toString('hex');
   SESIONES.set(token, ahora);
-  res.setHeader('Set-Cookie', 'admin=' + token + '; Path=/; HttpOnly; SameSite=Lax');
+  var seguro = req.secure || req.get('x-forwarded-proto') === 'https';
+  res.setHeader('Set-Cookie', 'admin=' + token + '; Path=/; HttpOnly; SameSite=Lax' + (seguro ? '; Secure' : ''));
   res.json({ ok: true, minutos: SESION_TTL / 60000 });
 });
 
@@ -789,7 +843,7 @@ app.delete('/api/series/:id', requiereAdmin, function (req, res) {
 var SITIO_DEFECTO = {
   "hero": {
     "imagen": "img/retrato_hero_medium.jpg",
-    "nombre": "Andrés Ramírez Ortíz",
+    "nombre": "Andrés Ramírez Ortiz",
     "titulo": "Sobre mi obra.",
     "textoPx": 16,
     "tituloPx": 12,
@@ -960,6 +1014,11 @@ app.get(['/admin', '/subir', '/editar', '/exportar'], function (req, res) {
 
 /* ==== Servir SPA en rutas desconocidas ==== */
 app.use(function (req, res) {
+  /* Si piden un archivo que no existe (.js, .json, .map…), 404 de verdad:
+     antes devolvía el inicio y confundía a la hora de depurar. */
+  if (/\.[a-z0-9]{2,5}$/i.test(req.path.split('/').pop() || '')) {
+    return res.status(404).type('text/plain').send('No encontrado');
+  }
   res.sendFile(path.join(__dirname, 'html', 'index.html'));
 });
 

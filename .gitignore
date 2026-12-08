@@ -5,3 +5,7 @@ npm-debug.log*
 *.log
 
 nul
+
+# notas y herramientas del desarrollo, fuera del sitio publicado
+docs/MEMORY.md
+docs/USER.md

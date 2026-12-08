@@ -176,7 +176,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
 
 /* ===== Inicio por debajo de 1000 px: hero al 50 %, filtros debajo y una
    sola columna a la izquierda (nueva obra, proceso y estudios) ===== */
-@media (min-width: 900px) and (max-width: 999px) {
+@media (min-width: 901px) and (max-width: 999px) {
   body.layout-duo .duo-marco {
     display: grid;
     grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
@@ -246,7 +246,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .perfil-bloque p { max-width: none; line-height: 1.7; }
 }
 
@@ -291,7 +291,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
 
 /* En pantallas anchas el curriculum va en varias columnas: con tantos puntos
    en una sola columna la lista ya no cabe en el alto de la pantalla. */
-@media (min-width: 900px) {
+@media (min-width: 901px) {
   .perfil-lista {
     columns: 2;
     column-gap: 2rem;
@@ -310,7 +310,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
 }
 
 /* Móvil: foto arriba y la información debajo */
-@media (max-width: 699px) {
+@media (max-width: 700px) {
   .home-perfil {
     grid-template-columns: 1fr;
     min-height: 0;
@@ -411,7 +411,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
 }
 
 /* Desktop: pestañas extendidas en fila, sin hamburguesa */
-@media (min-width: 700px) {
+@media (min-width: 701px) {
   .series-toggle { display: none; }
   .series-tabs {
     flex-direction: row;
@@ -475,7 +475,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
   overflow: visible;
 }
 
-@media (max-width: 699px) {
+@media (max-width: 700px) {
   .hero-contenido h1 { font-size: 1.5rem; }
 }
 
@@ -545,7 +545,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
   display: none;              /* ocultas por defecto: nunca se ven en mobile */
 }
 
-@media (min-width: 700px) and (hover: hover) {
+@media (min-width: 701px) and (hover: hover) {
   .fila-nav {
     display: flex;
     position: absolute;
@@ -646,7 +646,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
 
 .filtros-exportar .filtro-campo { min-width: 9.5rem; }
 
-@media (max-width: 599px) {
+@media (max-width: 600px) {
   .filtros-exportar .filtros-selects { overflow: visible; }
   .filtros-exportar .filtro-campo { min-width: 100%; }
 }
@@ -709,7 +709,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
   width: 0.8rem;
 }
 
-@media (max-width: 699px) {
+@media (max-width: 700px) {
   .filtros-barra .filtro-buscar { width: 7.5rem; }
 }
 
@@ -723,7 +723,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
 .filtros-acciones .btn-ver-todo { flex: 1; }
 .filtros-acciones .btn-cancelar { flex: 0 0 auto; }
 
-@media (min-width: 700px) {
+@media (min-width: 701px) {
   .filtros-barra { flex-wrap: nowrap; padding: 0.4rem 1.25rem; }
   .filtros-selects { flex: 0 1 auto; }
   .filtros-acciones { flex: 0 0 auto; margin-left: auto; }
@@ -854,7 +854,7 @@ html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
 
 /* Escritorio: la tarjeta es solo la imagen; al pasar el mouse se levanta y
    aparece el marco con los datos de la obra ya cargados. */
-@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
   .tarjeta-obra {
     position: relative;
     background: none;
@@ -1994,7 +1994,7 @@ footer .footer-email {
 /* En el teléfono la unidad y la medida guardada van en su propia fila, bien
    visibles: antes quedaban apretadas al lado del ancho y el alto. */
 .campo-medida-guardada { display: block; }
-@media (max-width: 699px) {
+@media (max-width: 700px) {
   .campo-fila { gap: 0.6rem; }
   .campo-fila .campo { flex: 1 1 calc(50% - 0.3rem); min-width: 0; }
   .campo-fila .campo-unidad { flex: 1 1 100%; max-width: none; }
@@ -2159,7 +2159,7 @@ footer .footer-email {
 }
 
 /* La barra lateral solo cabe en la columna central desde 900 px */
-@media (min-width: 900px) {
+@media (min-width: 901px) {
   .home-cuerpo { grid-template-columns: 260px minmax(0, 1fr); column-gap: 1.8rem; row-gap: 3.5rem; }
 }
 
@@ -2321,7 +2321,7 @@ footer .footer-email {
 }
 
 /* En móvil la barra pasa a ser la primera sección, con la obra más nueva */
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .obra-lateral {
     position: static;
     max-height: none;
@@ -2630,7 +2630,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
   columns: 1;
 }
 
-@media (min-width: 700px) {
+@media (min-width: 701px) {
   .pie-trayectoria .perfil-lista { columns: 2; column-gap: 2rem; }
   .pie-trayectoria .perfil-lista li { break-inside: avoid; }
 }
@@ -2639,12 +2639,12 @@ body.con-barra-exportar { padding-bottom: 84px; }
   .pie-trayectoria .perfil-lista { columns: 3; column-gap: 2rem; }
 }
 
-@media (min-width: 700px) {
+@media (min-width: 701px) {
   .pie-datos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
 }
 
 /* En la home el pie ocupa solo la columna central, alineado con las obras */
-@media (min-width: 900px) {
+@media (min-width: 901px) {
   /* el pie cubre el ancho del sidebar y del contenido y queda al ras de las columnas */
   .home-cuerpo > .pie-pagina {
     grid-column: 1 / -1;
@@ -2656,7 +2656,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 }
 
 /* ===== En móvil caben tres tarjetas a lo ancho ===== */
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .serie-section { padding: 0.9rem 0.75rem; margin-bottom: 0.9rem; }
   .serie-section .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -2666,7 +2666,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
   .series-title { font-size: 0.85rem; }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .galeria-serie {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem;
@@ -2759,7 +2759,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 /* ===== En móvil los filtros son un menú desplegable ===== */
 .filtros-toggle { display: none; }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .filtros-barra {
     flex-direction: column;
     align-items: stretch;
@@ -2827,7 +2827,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .perfil-anio {
     display: block;
     min-width: 0;
@@ -3166,7 +3166,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 /* ==== Home en escritorio: las pestañas de series van debajo del hero,
    justo encima de los filtros. En móvil se quedan fijas arriba. ==== */
-@media (min-width: 900px) {
+@media (min-width: 901px) {
   body.home { margin-top: 0; }
 
   .series-tabs.en-flujo {
@@ -3335,7 +3335,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
   max-width: none;
 }
 
-@media (max-width: 599px) {
+@media (max-width: 600px) {
   .serie-grilla { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -3429,7 +3429,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
   display: block;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .proceso-galeria { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -3597,7 +3597,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
   background: #3a3a3a;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .barra-idioma {
     position: sticky;
     top: 0;
@@ -3614,7 +3614,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
   border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .filtros-selects .filtro-campo + .filtro-campo {
     border-left: 0;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -3631,7 +3631,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 }
 
 /* En móvil el menú de series va debajo del hero, como en PC (sin hamburguesa) */
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   body.home { margin-top: 0; }
 
   body.home .series-tabs,
@@ -3721,7 +3721,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 .btn-exportar-final { width: 100%; }
 
 /* ==== Portada móvil: Nueva Obra y Estudios lado a lado ==== */
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   body.home .obra-lateral { display: none !important; }
 
   /* Un mismo aire delgado entre filtros, dúo, galería y trayectoria */
@@ -3912,7 +3912,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 .detail-image-container.zoom-activo .foto-flecha { opacity: 0 !important; pointer-events: none; }
 .foto-flecha:hover { background: rgba(0, 0, 0, 0.68); }
 
-@media (min-width: 900px) {
+@media (min-width: 901px) {
   .detail-image-container { position: relative; }
   .foto-flecha { display: flex; }
 }
@@ -3959,7 +3959,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 
 .btn-exito:hover { background: #37923b; border-color: #37923b; }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .form-acciones-archivo {
     margin-left: 0;
     padding-left: 0;
@@ -4233,7 +4233,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 /* Fuera de la columna: la flecha queda a la izquierda del recuadro de las
    imágenes, con su borde derecho pegado a ese recuadro y el tope alineado
    (la columna tiene 24 px de relleno arriba y 20 px a los lados). */
-@media (min-width: 1280px) {
+@media (min-width: 1281px) {
   .volver-sticky .btn-volver-mini {
     transform: translateX(calc(-100% - 20px));   /* 20 px de aire con la columna */
     top: 24px;
@@ -4241,7 +4241,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 }
 
 /* En pantallas angostas no hay sitio fuera: el botón ocupa su propia franja */
-@media (max-width: 1279px) {
+@media (max-width: 1280px) {
   .volver-sticky {
     height: auto;
     padding: 0.35rem 1.25rem;
@@ -4327,7 +4327,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 .fila-thumb-nav:hover { background: rgba(255, 255, 255, 0.14); }
 .fila-thumb-nav[hidden] { display: none; }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .fila-thumb-nav { display: none; }   /* en el teléfono se desliza con el dedo */
 }
 
@@ -4398,7 +4398,7 @@ body.con-barra-exportar { padding-bottom: 84px; }
 .zoom-inline.acercado { cursor: grab; touch-action: none; }
 .zoom-inline.acercado.arrastrando { cursor: grabbing; }
 
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .btn-zoom-obra { right: 10px; bottom: 10px; width: 38px; height: 38px; }
 }
 

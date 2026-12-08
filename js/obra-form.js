@@ -119,10 +119,7 @@ var FormObra = (function () {
     if (!isNaN(valor) && valor >= 0 && valor < total) sel.value = String(valor);
     caja.hidden = false;
   }
-  function capitalizar(txt) {
-    var t = String(txt == null ? '' : txt);
-    return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
-  }
+  function capitalizar(txt) { return Util.capitalizar(txt); }
 
   function campo(nombre) { return document.querySelector('#form-obra [name="' + nombre + '"]'); }
 
