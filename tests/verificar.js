@@ -866,10 +866,12 @@ check('«obras en proceso» empieza justo debajo de la obra nueva, sin hueco',
 
 check('hero: el nombre queda 30 px más a la izquierda',
   /right: calc\(50% \+ 1rem - 20px \+ 30px\)/.test(leer('css/styles.css')));
-check('hero: el degradé se mide con los bordes de las tres columnas',
-  /#000 var\(--borde-izq, 0px\)/.test(leer('css/styles.css')) &&
-  /--borde-der/.test(leer('css/styles.css')) &&
-  /medirBordes/.test(leer('js/layout-duo.js')));
+check('hero: degradé del 40 % por lado con el 10 % exterior transparente',
+  /rgba\(0, 0, 0, 0\) 10%,\s*\n\s*#000 40%/.test(leer('css/styles.css')) &&
+  /rgba\(0, 0, 0, 0\) 90%/.test(leer('css/styles.css')));
+check('hero: sombra del 10 % sólo a la derecha, con el borde izquierdo disuelto',
+  /\.duo-marco > \.home-perfil::after/.test(leer('css/styles.css')) &&
+  /rgba\(10, 10, 10, \.10\) 62%/.test(leer('css/styles.css')));
 check('hero: el título tiene tamaño y tipografía editables',
   /tituloPx/.test(leer('server.js')) && /sitio-titulo-px/.test(leer('html/sitio.html')) &&
   /sitio-titulo-fuente/.test(leer('html/sitio.html')) &&
