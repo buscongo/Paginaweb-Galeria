@@ -66,17 +66,6 @@
     marco.appendChild(pie);
   }
 
-  /* el hero sobresale de la ventana: sus velos se miden desde el borde de la
-     pantalla, así que se le dice cuánto queda fuera por cada lado */
-  function medirVelos() {
-    var vw = document.documentElement.clientWidth;
-    var r = perfil.getBoundingClientRect();
-    perfil.style.setProperty('--velo-izq', Math.max(0, Math.round(-r.left)) + 'px');
-    perfil.style.setProperty('--velo-der', Math.max(0, Math.round(r.right - vw)) + 'px');
-  }
-  medirVelos();
-  window.addEventListener('resize', medirVelos);
-
   /* al cambiar de ancho de ventana se recarga para no dejar el marco a medias */
   if (ancho.addEventListener) {
     ancho.addEventListener('change', function () { location.reload(); });
