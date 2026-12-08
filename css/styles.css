@@ -33,9 +33,16 @@ html {
 body {
   font-family: 'GFS Didot', Georgia, 'Times New Roman', serif;
   background-color: var(--bg-primary);
-  background-image: none;
+  /* el fondo de la página: negro en los dos bordes y el gris al centro; el
+     degradé ocupa el 15 % del ancho a cada lado */
+  background-image: linear-gradient(to right,
+    #000 0%,
+    var(--bg-primary) 15%,
+    var(--bg-primary) 85%,
+    #000 100%);
   background-repeat: no-repeat;
   background-attachment: fixed;
+  background-size: 100% 100%;
   color: #ffffff;              /* texto sobre el gris de la página */
   line-height: 1.6;
   -webkit-tap-highlight-color: transparent;
@@ -2156,7 +2163,7 @@ footer .footer-email {
     height: auto;
     position: relative;
     display: block;              /* la foto manda; el texto flota encima */
-    background: #343434;         /* el gris de la página en los márgenes del degradé */
+    background: transparent;     /* en los márgenes se ve el fondo de la página */
     border-bottom: none;
     overflow: hidden;
   }
