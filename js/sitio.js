@@ -29,6 +29,10 @@
     }
     texto(document.querySelector('.perfil-nombre'), hero.nombre);
 
+    /* tamaño del texto del hero: un solo número en px manda sobre todo el bloque */
+    var info = document.querySelector('.perfil-info');
+    if (info && hero.textoPx) info.style.setProperty('--hero-texto', hero.textoPx + 'px');
+
     var bloque = document.querySelector('.perfil-bloque');
     if (bloque && Array.isArray(hero.parrafos) && hero.parrafos.length) {
       bloque.innerHTML = '';

@@ -76,6 +76,7 @@
       if (!datos) { aviso('No se pudo cargar el contenido.', true); return; }
       sitio = datos;
       document.getElementById('sitio-nombre').value = datos.hero.nombre || '';
+      document.getElementById('sitio-texto-px').value = datos.hero.textoPx || 16;
       document.getElementById('sitio-titulo').value = datos.hero.titulo || '';
       document.getElementById('sitio-parrafos').value = (datos.hero.parrafos || []).join('\n');
       if (datos.hero.imagen) previa.src = '../' + datos.hero.imagen.replace(/^\.?\//, '') + '?v=' + (datos.version || Date.now());
@@ -137,6 +138,7 @@
         imagen: sitio ? sitio.hero.imagen : '',
         nombre: document.getElementById('sitio-nombre').value,
         titulo: document.getElementById('sitio-titulo').value,
+        textoPx: parseInt(document.getElementById('sitio-texto-px').value, 10) || 16,
         parrafos: document.getElementById('sitio-parrafos').value
           .split('\n').map(function (t) { return t.trim(); }).filter(function (t) { return t; })
       },

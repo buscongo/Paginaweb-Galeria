@@ -2078,20 +2078,34 @@ footer .footer-email {
     width: 100%;
     height: 30vh;
     min-height: 30vh;
-    grid-template-columns: 55% 45%;
+    grid-template-columns: 75% 25%;   /* la imagen, tres cuartos; el texto, el cuarto restante */
+    /* el fondo sólo existe de la mitad derecha hacia allá: por la izquierda
+       la imagen se disuelve y deja ver el gris de la página */
+    background: linear-gradient(to right, rgba(35, 35, 35, 0) 0%, rgba(35, 35, 35, 0) 19%, #232323 27%);
+    border-bottom: none;
+  }
+
+  /* el difuminado: 0 % de alfa en el borde izquierdo, opaca a partir del 25 % */
+  .duo-marco > .home-perfil .perfil-foto {
+    background: transparent;
+    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 25%);
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 25%);
   }
   .duo-marco > .home-perfil .perfil-foto img { object-position: 35% 40%; }
   /* la franja es baja: el texto se ajusta para caber sin recortarse */
   .duo-marco > .home-perfil .perfil-info {
-    padding: 0.8rem 1.2rem;
+    /* el tamaño lo manda el admin (px); todo el texto del hero va en em */
+    font-size: var(--hero-texto, 16px);
+    padding: 0.8rem 1rem;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    gap: 0.5em;
   }
-  .duo-marco > .home-perfil .perfil-nombre { font-size: 1.3rem; margin-bottom: 0.35rem; }
-  .duo-marco > .home-perfil .perfil-bloque h2 { font-size: 0.6rem; margin-bottom: 0.2rem; }
-  .duo-marco > .home-perfil .perfil-bloque p { font-size: 0.7rem; line-height: 1.42; margin: 0 0 0.35rem; }
+  .duo-marco > .home-perfil .perfil-nombre { font-size: 1.3em; margin-bottom: 0.2em; }
+  .duo-marco > .home-perfil .perfil-bloque h2 { font-size: 0.6em; margin-bottom: 0.25em; }
+  .duo-marco > .home-perfil .perfil-bloque p { font-size: 0.7em; line-height: 1.42; margin: 0 0 0.4em; max-width: none; }
 
   /* el pie ocupa las tres columnas, alineado al borde del lateral izquierdo */
   .duo-marco > .pie-duo {
