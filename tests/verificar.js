@@ -762,6 +762,27 @@ ok.forEach(function (par) {
   console.log((par[1] ? '✅ ' : '❌ ') + par[0]);
   if (!par[1]) fallos++;
 });
+
+/* --- Zoom dentro del recuadro y variante de dos laterales --- */
+check('el zoom vive dentro del recuadro de la imagen',
+  /\.zoom-inline/.test(leer('css/styles.css')) && /zoom-inline/.test(leer('js/zoom-obra.js')) && !/zoom-visor/.test(leer('js/zoom-obra.js')),
+  'el visor debe ser un canvas dentro de .detail-image-container');
+check('el visor no muestra contador de fotos',
+  !/zoom-indice/.test(leer('html/pintura.html')) && !/pintarContador/.test(leer('js/pintura.js')),
+  'debe haberse quitado el contador "1 / N"');
+check('las flechas de la ficha viven fuera de la imagen',
+  /\.foto-flecha-izq \{ left: -3rem/.test(leer('css/styles.css')) && /nav-izq/.test(leer('js/pintura.js')),
+  'las flechas deben aparecer al acercarse a los lados');
+check('el pellizco de dos dedos cambia de nivel',
+  /touches\.length === 2/.test(leer('js/zoom-obra.js')) && /ratio < 0\.77/.test(leer('js/zoom-obra.js')),
+  'en movil el zoom debe ser con dos dedos');
+check('el inicio de dos laterales es reversible',
+  /layout=duo/.test(leer('js/layout-duo.js')) && /layout=clasico/.test(leer('js/layout-duo.js')) && /\.home-cuerpo\.duo/.test(leer('css/styles.css')),
+  'la variante debe activarse solo con ?layout=duo');
+check('los laterales se recorren por dentro solo con el cursor encima',
+  /\.home-cuerpo\.duo \.obra-lateral-pegajoso:hover \{ overflow-y: auto/.test(leer('css/styles.css')),
+  'el scroll interno de los laterales debe requerir el cursor encima');
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);

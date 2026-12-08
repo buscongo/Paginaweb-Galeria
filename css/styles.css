@@ -2049,6 +2049,30 @@ footer .footer-email {
   .home-cuerpo { grid-template-columns: 260px minmax(0, 1fr); column-gap: 1.8rem; row-gap: 3.5rem; }
 }
 
+/* ===== Variante de prueba: dos laterales (se activa con ?layout=duo) =====
+   Izquierda: obra nueva y obras en proceso. Derecha: estudios y bocetos.
+   Los dos quedan clavados mientras la galería se desplaza y solo se
+   desplazan por dentro cuando el cursor está encima. */
+@media (min-width: 1400px) {
+  .franja-todas.duo-ancha { max-width: 100rem; }
+  .home-cuerpo.duo,
+  .home-cuerpo.duo.sin-lateral { grid-template-columns: 260px minmax(0, 1fr) 260px; column-gap: 1.8rem; }
+  .home-cuerpo.duo > #obra-lateral { grid-column: 1; }
+  .home-cuerpo.duo > #contenido-obras { grid-column: 2; }
+  .home-cuerpo.duo > .lateral-der { grid-column: 3; }
+  .home-cuerpo.duo > .pie-pagina,
+  .home-cuerpo.duo.sin-lateral > .pie-pagina { grid-column: 1 / -1; max-width: none; margin: 2.5rem 0 0; }
+  .home-cuerpo.duo > .lateral-der { display: block; }
+  .home-cuerpo.duo .obra-lateral-pegajoso {
+    max-height: calc(100vh - 56px);
+    overflow: hidden;
+  }
+  .home-cuerpo.duo .obra-lateral-pegajoso:hover { overflow-y: auto; }
+  .home-cuerpo.duo .obra-lateral-pegajoso::-webkit-scrollbar { width: 4px; }
+  .home-cuerpo.duo .obra-lateral-pegajoso::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); }
+}
+.lateral-der { display: none; }
+
 /* En móvil la barra pasa a ser la primera sección, con la obra más nueva */
 @media (max-width: 899px) {
   .obra-lateral {
