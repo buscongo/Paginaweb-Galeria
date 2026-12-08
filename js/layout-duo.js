@@ -113,15 +113,4 @@
   /* el nombre sale del bloque de texto y queda solo, a la izquierda del hero */
   var nombre = document.querySelector('.duo-marco > .home-perfil .perfil-nombre');
   if (nombre) perfil.appendChild(nombre);
-
-  /* el degradé del hero se mide con la columna de las tres columnas: la foto
-     queda opaca justo de borde a borde y se disuelve en los márgenes */
-  function medirBordes() {
-    var rHero = perfil.getBoundingClientRect();
-    var rMarco = marco.getBoundingClientRect();
-    perfil.style.setProperty('--borde-izq', Math.max(0, Math.round(rMarco.left - rHero.left)) + 'px');
-    perfil.style.setProperty('--borde-der', Math.max(0, Math.round(rHero.right - rMarco.right)) + 'px');
-  }
-  medirBordes();
-  window.addEventListener('resize', medirBordes);
 })();
