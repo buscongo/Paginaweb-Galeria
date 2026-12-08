@@ -751,7 +751,8 @@ ok.push(['el HD se sirve solo al visor, con token y sin caché',
 ok.push(['la ficha tiene visor de zoom sobre la imagen principal',
   /id="btn-zoom"/.test(leer('html/pintura.html')) &&
   /js\/zoom-obra\.js/.test(leer('html/pintura.html')) &&
-  /ZOOM_INICIAL/.test(leer('js/zoom-obra.js')) &&
+  /NIVELES = \[1, 2\.4, 3\.4\]/.test(leer('js/zoom-obra.js')) &&
+  /direccion = -1/.test(leer('js/zoom-obra.js')) &&
   /contextmenu/.test(leer('js/zoom-obra.js')) &&
   !/createElement\('img'\)/.test(leer('js/zoom-obra.js'))]);
 
