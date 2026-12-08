@@ -152,7 +152,7 @@ h3 { font-size: 1.25rem; }
 /* En móvil el texto usa todo el ancho disponible */
 /* ===== Inicio por debajo de 1000 px: hero al 50 %, filtros debajo y una
    sola columna a la izquierda (nueva obra, proceso y estudios) ===== */
-@media (max-width: 999px) {
+@media (min-width: 900px) and (max-width: 999px) {
   body.layout-duo .duo-marco {
     display: grid;
     grid-template-columns: minmax(0, 34%) minmax(0, 1fr);

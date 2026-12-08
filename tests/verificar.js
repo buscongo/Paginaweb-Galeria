@@ -885,7 +885,11 @@ check('hero: el título tiene tamaño y tipografía editables',
   /--hero-titulo/.test(leer('js/sitio.js')) && /--hero-fuente/.test(leer('js/sitio.js')));
 check('inicio: el diseño nuevo vale desde 1000 px',
   /@media \(min-width: 1000px\)/.test(leer('css/styles.css')) &&
-  /CORTE = 1000/.test(leer('js/layout-duo.js')));
+  /CORTE_DUO = 1000/.test(leer('js/layout-duo.js')));
+check('inicio: en móvil (menos de 900 px) queda el diseño de siempre',
+  /CORTE_COMPACTO = 900/.test(leer('js/layout-duo.js')) &&
+  /if \(modo === 'clasico'\) return/.test(leer('js/layout-duo.js')) &&
+  /@media \(min-width: 900px\) and \(max-width: 999px\)/.test(leer('css/styles.css')));
 check('inicio: por debajo de 1000 px hay una sola columna a la izquierda',
   /body\.layout-duo \.duo-marco > \.duo-unico \{ grid-column: 1; grid-row: 3/.test(leer('css/styles.css')) &&
   /duo-unico/.test(leer('js/layout-duo.js')) &&
