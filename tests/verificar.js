@@ -864,6 +864,27 @@ check('la franja de detalles no aparece cuando la obra no tiene fotos de detalle
 check('«obras en proceso» empieza justo debajo de la obra nueva, sin hueco',
   /\.duo-marco \.obra-lateral-pegajoso > \.obra-lateral-lista \{ flex: 0 0 auto; \}/.test(leer('css/styles.css')));
 
+check('hero: el nombre queda 30 px más a la izquierda',
+  /right: calc\(50% \+ 1rem - 20px \+ 30px\)/.test(leer('css/styles.css')));
+check('hero: el degradé se mide con los bordes de las tres columnas',
+  /#000 var\(--borde-izq, 0px\)/.test(leer('css/styles.css')) &&
+  /--borde-der/.test(leer('css/styles.css')) &&
+  /medirBordes/.test(leer('js/layout-duo.js')));
+check('hero: el título tiene tamaño y tipografía editables',
+  /tituloPx/.test(leer('server.js')) && /sitio-titulo-px/.test(leer('html/sitio.html')) &&
+  /sitio-titulo-fuente/.test(leer('html/sitio.html')) &&
+  /--hero-titulo/.test(leer('js/sitio.js')) && /--hero-fuente/.test(leer('js/sitio.js')));
+check('inicio: el diseño nuevo vale desde 1000 px',
+  /@media \(min-width: 1000px\)/.test(leer('css/styles.css')) &&
+  /CORTE = 1000/.test(leer('js/layout-duo.js')));
+check('inicio: por debajo de 1000 px hay una sola columna a la izquierda',
+  /body\.layout-duo \.duo-marco > \.duo-unico \{ grid-column: 1; grid-row: 3/.test(leer('css/styles.css')) &&
+  /duo-unico/.test(leer('js/layout-duo.js')) &&
+  /duo-filtros/.test(leer('js/layout-duo.js')));
+check('inicio: al volver a agrandar la ventana se rehace el diseño nuevo',
+  /window\.addEventListener\('resize'/.test(leer('js/layout-duo.js')) &&
+  leer('js/layout-duo.js').indexOf("addEventListener('resize'") < leer('js/layout-duo.js').indexOf('if (!cuerpo'));
+
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');
 process.exit(fallos ? 1 : 0);

@@ -143,6 +143,71 @@ h3 { font-size: 1.25rem; }
 .perfil-bloque p:last-child { margin-bottom: 0; }
 
 /* En móvil el texto usa todo el ancho disponible */
+/* ===== Inicio por debajo de 1000 px: hero al 50 %, filtros debajo y una
+   sola columna a la izquierda (nueva obra, proceso y estudios) ===== */
+@media (max-width: 999px) {
+  body.layout-duo .duo-marco {
+    display: grid;
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    column-gap: 0.7rem;
+    row-gap: 0.7rem;
+    max-width: none;
+    padding: 0 0.8rem;
+  }
+  /* hero: 50 % de la pantalla, foto a la izquierda y texto a la derecha,
+     sin degradé */
+  body.layout-duo .duo-marco > .home-perfil {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    margin: 0;
+    height: 50vh;
+    min-height: 50vh;
+    max-height: 60vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48%;
+    overflow: hidden;
+  }
+  body.layout-duo .duo-marco > .home-perfil .perfil-foto {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  body.layout-duo .duo-marco > .home-perfil .perfil-info {
+    position: relative;
+    inset: auto;
+    transform: none;
+    margin: 0;
+    width: auto;
+    min-height: 0;
+    padding: 0.9rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+  body.layout-duo .duo-marco > .home-perfil .perfil-nombre {
+    font-size: 1.15em;
+    margin-bottom: 0.35em;
+  }
+  body.layout-duo .duo-marco > .duo-filtros { grid-column: 1 / -1; grid-row: 2; }
+  body.layout-duo .duo-marco > .duo-unico { grid-column: 1; grid-row: 3; min-width: 0; }
+  body.layout-duo .duo-marco > .duo-centro { grid-column: 2; grid-row: 3; min-width: 0; }
+  body.layout-duo .duo-marco > .pie-duo { grid-column: 1 / -1; grid-row: 4; }
+  /* la columna izquierda con su propio scroll */
+  body.layout-duo .duo-unico .obra-lateral-pegajoso {
+    position: sticky;
+    top: 0.6rem;
+    max-height: calc(100vh - 1.2rem);
+    overflow-y: auto;
+    display: block;
+  }
+}
+
 @media (max-width: 899px) {
   .perfil-bloque p { max-width: none; line-height: 1.7; }
 }
@@ -2058,7 +2123,7 @@ footer .footer-email {
    debajo ocupando solo la columna central. */
 .lateral-der { display: none; }
 
-@media (min-width: 1400px) {
+@media (min-width: 1000px) {
   .duo-marco {
     display: grid;
     grid-template-columns: 260px minmax(0, 1fr) 260px;
@@ -2096,9 +2161,18 @@ footer .footer-email {
     width: 100%;
     height: 100%;
     background: transparent;
-    /* simétrico: 0 % de alfa en cada borde y plena a partir del 35 % por lado */
-    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 35%, #000 65%, rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 35%, #000 65%, rgba(0, 0, 0, 0) 100%);
+    /* opaca justo de borde a borde de las tres columnas y transparente en los
+       márgenes de la pantalla (--borde-izq y --borde-der los mide el JS) */
+    -webkit-mask-image: linear-gradient(to right,
+      rgba(0, 0, 0, 0) 0,
+      #000 var(--borde-izq, 0px),
+      #000 calc(100% - var(--borde-der, 0px)),
+      rgba(0, 0, 0, 0) 100%);
+    mask-image: linear-gradient(to right,
+      rgba(0, 0, 0, 0) 0,
+      #000 var(--borde-izq, 0px),
+      #000 calc(100% - var(--borde-der, 0px)),
+      rgba(0, 0, 0, 0) 100%);
   }
   /* cubre el ancho sin deformarse; el recorte es el mínimo que permite una
      franja tan ancha (con «contain» la imagen quedaría como una tira al centro) */
@@ -2125,7 +2199,7 @@ footer .footer-email {
     position: absolute;
     left: 0;
     /* el borde derecho del nombre queda en el centro, dejando 20 px hasta el texto */
-    right: calc(50% + 1rem - 20px);
+    right: calc(50% + 1rem - 20px + 30px);   /* 20 px al texto y 30 px más a la izquierda */
     top: 0;
     bottom: 0;
     z-index: 3;
@@ -2138,7 +2212,11 @@ footer .footer-email {
     text-align: right;
   }
   .duo-marco > .home-perfil .perfil-nombre { font-size: 1.3em; margin-bottom: 0.2em; }
-  .duo-marco > .home-perfil .perfil-bloque h2 { font-size: 0.6em; margin-bottom: 0.25em; }
+  .duo-marco > .home-perfil .perfil-bloque h2 {
+    font-size: var(--hero-titulo, 12px);      /* tamaño editable desde el admin */
+    font-family: var(--hero-fuente, inherit); /* tipografía editable desde el admin */
+    margin-bottom: 0.25em;
+  }
   .duo-marco > .home-perfil .perfil-bloque p { font-size: 0.7em; line-height: 1.42; margin: 0 0 0.4em; max-width: none; }
 
   /* el pie ocupa las tres columnas, alineado al borde del lateral izquierdo */

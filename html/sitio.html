@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Editar site — Andrés Ramírez Ortíz</title>
   <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/styles.css?v=20261205l">
+  <link rel="stylesheet" href="../css/styles.css?v=20261205m">
 </head>
 <body class="pagina-sitio">
   <script>if (window.self !== window.top) document.body.classList.add('embebido');</script>
@@ -38,6 +38,21 @@
           <label for="sitio-texto-px">Tamaño del texto del hero (px)</label>
           <input type="number" id="sitio-texto-px" min="12" max="26" step="1" value="16">
           <small class="ayuda">Ahora está en 16 px. Mueve entre 12 y 26 y los tres textos del hero cambian juntos.</small>
+        </div>
+        <div class="campo">
+          <label for="sitio-titulo-px">Tamaño del título «Lo que me llama» (px)</label>
+          <input type="number" id="sitio-titulo-px" min="8" max="30" step="1" value="12">
+          <small class="ayuda">Ahora está en 12 px. Es el título pequeño que va encima del texto.</small>
+        </div>
+        <div class="campo">
+          <label for="sitio-titulo-fuente">Tipografía del título</label>
+          <select id="sitio-titulo-fuente">
+            <option value="GFS Didot">GFS Didot (la del sitio)</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Helvetica">Helvetica / Arial</option>
+            <option value="system-ui">La del sistema</option>
+          </select>
         </div>
         <div class="campo">
           <label for="sitio-nombre">Nombre</label>
@@ -98,8 +113,8 @@
     </form>
   </main>
 
-  <script src="../js/admin-gate.js?v=20261205l"></script>
-  <script src="../js/imagenes.js?v=20261205l"></script>
-  <script src="../js/sitio-admin.js?v=20261205l"></script>
+  <script src="../js/admin-gate.js?v=20261205m"></script>
+  <script src="../js/imagenes.js?v=20261205m"></script>
+  <script src="../js/sitio-admin.js?v=20261205m"></script>
 </body>
 </html>

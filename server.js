@@ -759,6 +759,8 @@ var SITIO_DEFECTO = {
     "nombre": "Andrés Ramírez Ortíz",
     "titulo": "Sobre mi obra.",
     "textoPx": 16,
+    "tituloPx": 12,
+    "fuente": "GFS Didot",
     "parrafos": [
       "Mi interés por la pintura surge de una búsqueda interior dicotómica.",
       "Por un lado, busco mostrar y expresar, por medio de la ficción, lo que percibo del contexto socioeconómico y ecológico que me está tocando vivir.",
@@ -867,6 +869,10 @@ app.post('/api/sitio', requiereAdmin, function (req, res) {
     sitio.hero.titulo = limpio(body.hero.titulo, 120) || sitio.hero.titulo;
     var px = parseInt(body.hero.textoPx, 10);
     if (px >= 12 && px <= 26) sitio.hero.textoPx = px;
+    var tpx = parseInt(body.hero.tituloPx, 10);
+    if (tpx >= 8 && tpx <= 30) sitio.hero.tituloPx = tpx;
+    var FUENTES = ['GFS Didot', 'Georgia', 'Times New Roman', 'Helvetica', 'system-ui'];
+    if (FUENTES.indexOf(body.hero.fuente) >= 0) sitio.hero.fuente = body.hero.fuente;
     if (Array.isArray(body.hero.parrafos) && body.hero.parrafos.length) {
       sitio.hero.parrafos = body.hero.parrafos.map(function (t) { return limpio(t, 900); })
         .filter(function (t) { return t.length; });
