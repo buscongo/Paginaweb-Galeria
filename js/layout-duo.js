@@ -66,6 +66,18 @@
     marco.appendChild(pie);
   }
 
+  /* el nombre sale del bloque de texto y queda solo, a la izquierda del hero */
+  var nombre = document.querySelector('.duo-marco > .home-perfil .perfil-nombre');
+  if (nombre) perfil.appendChild(nombre);
+
+  /* el nombre del hero se mide con el ancho de la columna central */
+  function medirColumna() {
+    var ancho = franja.getBoundingClientRect().width;
+    perfil.style.setProperty('--col-central', Math.round(ancho) + 'px');
+  }
+  medirColumna();
+  window.addEventListener('resize', medirColumna);
+
   /* al cambiar de ancho de ventana se recarga para no dejar el marco a medias */
   if (ancho.addEventListener) {
     ancho.addEventListener('change', function () { location.reload(); });
