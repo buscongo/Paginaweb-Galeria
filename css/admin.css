@@ -1,0 +1,512 @@
+/* Cabecera del admin, secciones, filtros, modales de precio y formularios.
+   Parte 3 de 6. El orden de carga importa: se enlazan en este mismo orden
+   (base → galeria → admin → ficha → pagina → admin-avanzado) para que las
+   reglas se pisen igual que cuando todo estaba en un solo archivo. */
+
+/* ===== Header admin ===== */
+.header-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: 'GFS Didot', Georgia, 'Times New Roman', serif;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Language toggle */
+/* Dark mode toggle */
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--border-hover);
+  color: var(--text-primary);
+}
+
+/* ===== Secciones (Admin) ===== */
+.seccion {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1.25rem 1rem;
+}
+
+.seccion + .seccion {
+  margin-top: 1.5rem;
+}
+
+.seccion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.seccion-header h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: 'GFS Didot', Georgia, 'Times New Roman', serif;
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  padding: 0.25rem;
+  transition: color 0.2s ease;
+}
+
+.toggle-btn:hover {
+  color: var(--text-primary);
+}
+
+.toggle-icon {
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.seccion-content {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.4s ease, opacity 0.3s ease;
+}
+
+.seccion-content.expandida {
+  max-height: 5000px;
+  opacity: 1;
+}
+
+/* ===== Filtro discreto ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 25, 27, 0.55);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  z-index: 1200;          /* por encima de la barra fija de exportar */
+}
+
+.modal-overlay.activo {
+  display: flex;
+}
+
+.modal {
+  color: #ffffff;
+  position: relative;
+  background: var(--bg-card);
+  border-radius: 0;
+  max-width: 700px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  margin: 0 auto;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--border);
+}
+
+.modal-cerrar {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.9rem;
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.2rem;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.modal-cerrar:hover {
+  color: var(--text-primary);
+}
+
+.modal-content {
+  padding: 1.5rem;
+}
+
+.modal-imagen {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 0;
+  margin-bottom: 1rem;
+  background: var(--bg-secondary);
+}
+
+.modal-imagen.placeholder-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+
+.modal-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.4rem 1rem;
+  font-size: 0.9rem;
+}
+
+.modal-info-grid dt {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.modal-info-grid dd {
+  color: var(--text-primary);
+  font-weight: 400;
+}
+
+.modal-info-grid dd.serie-nombre {
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.modal-precio {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* TODO: restaurar el botón cuando ZOHO esté configurado (quitar esta regla). */
+#btn-consultar-precio {
+  display: none;
+}
+
+/* TODO: restaurar el botón cuando ZOHO esté configurado (quitar esta regla). */
+#btn-consultar-precio {
+  display: none;
+}
+
+.precio-revelado {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.8rem;
+  background: rgba(108, 108, 111, 0.08);
+  border-radius: 0;
+  font-size: 0.95rem;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* ===== Botones admin en modal ===== */
+.modal-botones {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.btn-editar {
+  background: var(--accent-orange);
+  color: #ffffff;
+}
+
+.btn-editar:hover {
+  background: #2d2d2d;
+  transform: translateY(-1px);
+}
+
+.btn-archivar {
+  background: #989898;
+  color: var(--text-primary);
+}
+
+.btn-archivar:hover {
+  background: #7b7b7b;
+}
+
+/* ===== Consulta de precios (modal) ===== */
+.precio-consulta-header {
+  margin-bottom: 1rem;
+}
+
+.precio-consulta-header h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: 'GFS Didot', Georgia, 'Times New Roman', serif;
+  margin-bottom: 0.3rem;
+}
+
+.precio-consulta-header .serie-nombre {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.precio-obra-selector {
+  margin-bottom: 1.5rem;
+}
+
+.precio-obra-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  margin-bottom: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg-secondary);
+}
+
+.precio-obra-item:last-child {
+  margin-bottom: 0;
+}
+
+.precio-obra-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #ffffff;
+}
+
+.precio-obra-item label {
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+/* ===== Formularios ===== */
+.campo-grupo {
+  margin-bottom: 1.1rem;
+}
+
+.campo-grupo label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 0.35rem;
+}
+
+.campo-grupo label[for]:not(.checkbox-label)::after {
+  content: ' *';
+  color: #989898;
+}
+
+.campo-grupo input[type="text"],
+.campo-grupo input[type="number"],
+.campo-grupo textarea,
+.campo-grupo select {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campo-grupo input:focus,
+.campo-grupo textarea:focus,
+.campo-grupo select:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 0 3px rgba(108, 108, 111, 0.15);
+}
+
+.campo-grupo textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.campo-grupo small.ayuda {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 0.3rem;
+}
+
+/* Grid interno de formulario */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Checkbox estilizado */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+.checkbox-label input[type="checkbox"] {
+  display: none;
+}
+
+.checkmark {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(108, 108, 111, 0.4);
+  border-radius: 0;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.checkbox-label input:checked + .checkmark {
+  background: var(--accent);
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.checkmark::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 6px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+
+.checkbox-label input:checked + .checkmark::after {
+  opacity: 1;
+}
+
+/* Link para crear serie */
+.link-boton {
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.2rem 0;
+  text-align: left;
+}
+
+.link-boton:hover {
+  text-decoration: underline;
+}
+
+/* Vista previa de imagen */
+#imagen-preview-container {
+  margin-top: 0.7rem;
+}
+
+.imagen-preview {
+  max-width: 100%;
+  max-height: 160px;
+  border-radius: 0;
+  border: 1px solid var(--border);
+  object-fit: cover;
+  display: block;
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.7rem 1.4rem;
+  transition: all 0.2s ease;
+}
+
+.btn-primario {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-primario:hover {
+  background: #2d2d2d;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(108, 108, 111, 0.3);
+}
+
+.btn-precio {
+  background: var(--bg-secondary);
+  color: #ffffff;
+  margin-top: 0.75rem;
+  font-weight: 500;
+}
+
+.btn-precio:hover {
+  background: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.btn-cancelar {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.btn-cancelar:hover {
+  background: var(--border-hover);
+  color: var(--text-primary);
+}
+
+/* ===== Footer ===== */
+footer {
+  text-align: center;
+  padding: 2rem 1.25rem;
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+}
+
+footer .precio-so-consulta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  opacity: 0.7;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
+footer .footer-email {
+  display: inline-block;
+  margin-top: 0.4rem;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 500;
+}

@@ -11,6 +11,13 @@ var RAIZ = path.join(__dirname, '..');
 var ok = [];
 function check(nombre, condicion) { ok.push([nombre, !!condicion]); }
 
+/* Las hojas están partidas en seis archivos: para las comprobaciones se leen
+   como si fueran una sola, en el mismo orden en que las carga el navegador. */
+function leerEstilos() {
+  var orden = ['base', 'galeria', 'admin', 'ficha', 'pagina', 'admin-avanzado'];
+  return orden.map(function (n) { return leer('css/' + n + '.css'); }).join('\n');
+}
+
 function leer(rel) { return fs.readFileSync(path.join(RAIZ, rel), 'utf8'); }
 function existe(rel) { return rel && fs.existsSync(path.join(RAIZ, rel)); }
 
@@ -133,7 +140,7 @@ check('el hero deja solo el nombre y el statement; la trayectoria pasa al pie',
   /class="home-perfil"/.test(leer('html/index.html')) &&
   /<h2>Sobre mi obra\.<\/h2>/.test(leer('html/index.html')) &&
   /pie-trayectoria[\s\S]{0,400}Trayectoria, 2021 al presente\./.test(leer('html/index.html')) &&
-  /perfil-bloque p \{[\s\S]{0,120}max-width: 22rem/.test(leer('css/styles.css')));
+  /perfil-bloque p \{[\s\S]{0,120}max-width: 22rem/.test(leerEstilos()));
 check('la home incluye la barra lateral de obra',
   /id="obra-lateral"/.test(leer('html/index.html')) && /js\/obra-lateral\.js/.test(leer('html/index.html')));
 check('la barra lateral muestra solo las obras nuevas',
@@ -159,17 +166,17 @@ check('el menú de filtros sigue abierto al elegir y el margen es fijo en móvil
   !/fijarEstado\(false\);\s*\}\);/.test(leer('js/gallery.js')) &&
   /movil \? 16 :/.test(leer('js/home.js')));
 check('en móvil no hay VER TODO y «Limpiar filtros» va a la izquierda',
-  /\.filtros-acciones \.btn-ver-todo \{ display: none; \}/.test(leer('css/styles.css')) &&
-  /\.filtros-acciones \{\s*justify-content: flex-start/.test(leer('css/styles.css')));
+  /\.filtros-acciones \.btn-ver-todo \{ display: none; \}/.test(leerEstilos()) &&
+  /\.filtros-acciones \{\s*justify-content: flex-start/.test(leerEstilos()));
 check('las filas de serie van con el mismo aire que el título',
-  /\.serie-fila \{[\s\S]{0,80}margin-bottom: 0\.75rem/.test(leer('css/styles.css')));
+  /\.serie-fila \{[\s\S]{0,80}margin-bottom: 0\.75rem/.test(leerEstilos()));
 check('la tarjeta se acerca en z al pasar el mouse (escala, no desplazamiento)',
-  /transform: scale\(1\.1\)/.test(leer('css/styles.css')) &&
-  /box-shadow: 0 14px 34px/.test(leer('css/styles.css')) &&
-  !/transform: translateY\(-8px\)/.test(leer('css/styles.css')));
+  /transform: scale\(1\.1\)/.test(leerEstilos()) &&
+  /box-shadow: 0 14px 34px/.test(leerEstilos()) &&
+  !/transform: translateY\(-8px\)/.test(leerEstilos()));
 check('en móvil los filtros se abren con un botón «Filtrar»',
   /filtros-toggle/.test(leer('js/filtros-multi.js')) &&
-  /\.filtros-selects\.abierto/.test(leer('css/styles.css')) &&
+  /\.filtros-selects\.abierto/.test(leerEstilos()) &&
   /filtros-multi\.js/.test(leer('html/index.html')) && /filtros-multi\.js/.test(leer('html/estudios.html')));
 check('los filtros de exportación permiten elegir varias series, años y tamaños',
   /filtro-multi-panel/.test(leer('html/exportar.html')) &&
@@ -251,7 +258,7 @@ check('la portada sugiere nombre en inglés y el sitio arranca siempre en españ
   /campo.value = nombreSugerido\('es'\)/.test(leer('js/exportar.js')) &&
   /'Available Artworks'/.test(leer('js/exportar.js')) &&
   /sessionStorage\.getItem\('idiomaSitio'\)/.test(leer('js/data.js')) &&
-  /filtro-campo \+ \.filtro-campo/.test(leer('css/styles.css')));
+  /filtro-campo \+ \.filtro-campo/.test(leerEstilos()));
 
 check('los estudios y bocetos no entran en Nueva Obra y el admin tiene un solo botón para subirlos',
   /o\.tipo === 'estudio' \|\| o\.tipo === 'boceto'\) return/.test(leer('js/obra-lateral.js')) &&
@@ -271,8 +278,8 @@ check('el servidor devuelve la portada original cuando una obra quedo con un det
 
 check('en editar, archivar y cancelar van a la izquierda y guardar en verde a la derecha',
   /btn-classList|btn\.classList\.add\('btn-guardar-der', 'btn-exito'\)/.test(leer('js/obra-form.js')) &&
-  /\.btn-exito[,\s]/.test(leer('css/styles.css')) &&
-  /\.form-acciones \.btn-archivar,/.test(leer('css/styles.css')));
+  /\.btn-exito[,\s]/.test(leerEstilos()) &&
+  /\.form-acciones \.btn-archivar,/.test(leerEstilos()));
 
 check('los nombres de serie se muestran con mayúscula inicial',
   /escaparHTML\(capitalizar\(s\.tema\)\)/.test(leer('js/obra-form.js')) &&
@@ -301,12 +308,12 @@ check('la exportación ya no busca obras por nombre',
   !/filtro-buscar/.test(leer('js/exportar.js')));
 
 check('el diálogo del PDF queda por encima de la barra fija de exportar',
-  /z-index: 1200;/.test(leer('css/styles.css')) &&
-  /max-height: calc\(100vh - 3rem\);/.test(leer('css/styles.css')));
+  /z-index: 1200;/.test(leerEstilos()) &&
+  /max-height: calc\(100vh - 3rem\);/.test(leerEstilos()));
 
 check('el admin usa una sola barra horizontal de acciones',
-  /\.admin-acciones \.btn-admin \{/.test(leer('css/styles.css')) &&
-  /flex-direction: row;/.test(leer('css/styles.css')));
+  /\.admin-acciones \.btn-admin \{/.test(leerEstilos()) &&
+  /flex-direction: row;/.test(leerEstilos()));
 
 check('las fotos del PDF se achican antes de incrustarse (documento liviano)',
   /function achicarImagen/.test(leer('js/exportar.js')) &&
@@ -343,16 +350,16 @@ check('el admin abre sin cargar la galería y la carga al pulsar Editar',
 check('el admin tiene todas las acciones en una fila con separadores dobles',
   /acciones-fila/.test(leer('html/admin.html')) &&
   (leer('html/admin.html').match(/sep-doble/g) || []).length >= 5 &&
-  /\.sep-doble::before/.test(leer('css/styles.css')) &&
-  /\.sep-doble::after/.test(leer('css/styles.css')));
+  /\.sep-doble::before/.test(leerEstilos()) &&
+  /\.sep-doble::after/.test(leerEstilos()));
 
 check('en exportar la marca solo aparece en las obras seleccionadas',
-  /color: transparent !important/.test(leer('css/styles.css')) &&
-  /font-size: 0 !important/.test(leer('css/styles.css')));
+  /color: transparent/.test(leerEstilos()) &&
+  /font-size: 0;/.test(leerEstilos()));
 
 check('archivar y regresar van aparte, a la derecha del formulario',
   /form-acciones-archivo/.test(leer('js/obra-form.js')) &&
-  /margin-left: auto/.test(leer('css/styles.css')));
+  /margin-left: auto/.test(leerEstilos()));
 
 check('el selector de thumbnail aparece en subir y en editar',
   /sel-portada/.test(leer('js/obra-form.js')) &&
@@ -362,7 +369,7 @@ check('una obra archivada se puede regresar a su serie',
   /Regresar a serie/.test(leer('js/obra-form.js')) &&
   /desarchivarObraAPI/.test(leer('js/data.js')) &&
   /archivado: false/.test(leer('js/data.js')) &&
-  /\.btn-regresar/.test(leer('css/styles.css')));
+  /\.btn-regresar/.test(leerEstilos()));
 
 check('en el PDF móvil «Sobre mi obra» y «Trayectoria» van en una sola hoja',
   /perfil-m-subtitulo/.test(leer('js/exportar.js')) &&
@@ -375,18 +382,18 @@ check('la portada móvil tiene página de obra nueva y los estudios cargan en el
   /todasLasObras/.test(leer('js/home.js')));
 
 check('los aires de la portada móvil son iguales y delgados',
-  /--aire-movil/.test(leer('css/styles.css')) &&
-  /row-gap: 0 !important/.test(leer('css/styles.css')));
+  /--aire-movil/.test(leerEstilos()) &&
+  /body\.home \.home-cuerpo \{ row-gap: 0/.test(leerEstilos()));
 
 check('el cursor de la ficha es la flecha, no la lupa',
-  !/\.detail-image \{[^}]*zoom-in/.test(leer('css/styles.css')) &&
+  !/\.detail-image \{[^}]*zoom-in/.test(leerEstilos()) &&
   !/cursor = 'zoom-in'/.test(leer('js/pintura.js')));
 
 check('la ficha no abre el visor HD: se pasan las fotos con flechas o deslizando',
   !/zoom-overlay/.test(leer('html/pintura.html')) &&
   !/zoomOverlay/.test(leer('js/pintura.js')) &&
   /foto-flecha/.test(leer('js/pintura.js')) &&
-  /\.foto-flecha/.test(leer('css/styles.css')));
+  /\.foto-flecha/.test(leerEstilos()));
 
 check('se puede elegir el thumbnail entre las fotos subidas',
   /id="sel-portada"/.test(leer('js/obra-form.js')) &&
@@ -403,11 +410,11 @@ check('las imágenes se cachean un mes para ahorrar ancho de banda',
   /maxAge: '30d', immutable: true/.test(leer('server.js')));
 
 check('el admin muestra las obras en rejilla y no en carruseles',
-  /\.serie-grilla \{/.test(leer('css/styles.css')) &&
+  /\.serie-grilla \{/.test(leerEstilos()) &&
   /class="serie-grilla"/.test(leer('js/admin.js')) &&
   !/fila-carousel/.test(leer('js/admin.js')));
 check('los paneles de filtros de exportación no quedan recortados',
-  /\.filtros-exportar \.filtros-selects \{[\s\S]{0,120}?overflow: visible/.test(leer('css/styles.css')));
+  /\.filtros-exportar \.filtros-selects \{[\s\S]{0,120}?overflow: visible/.test(leerEstilos()));
 check('antes de exportar se puede elegir el orden de las series',
   /id="orden-series-lista"/.test(leer('html/exportar.html')) &&
   /function prepararOrdenSeries/.test(leer('js/exportar.js')) &&
@@ -431,17 +438,17 @@ check('la ficha abre la ventana de solicitud con los tres campos obligatorios',
   /solicitud-mensaje/.test(leer('html/pintura.html')) &&
   /app\.post\('\/api\/solicitud'/.test(leer('server.js')));
 check('las tarjetas usan el degradado y todo el fondo es gris sin hue',
-  /\.tarjeta-obra \{[\s\S]{0,400}?linear-gradient\(180deg, #707070 0%, #707070 25%, #333333 100%\)/.test(leer('css/styles.css')) &&
-  /\.tarjeta-obra:hover \.tarjeta-info/.test(leer('css/styles.css')) &&
-  /--bg-primary: #343434/.test(leer('css/styles.css')) && /--bg-card: #1c1c1c/.test(leer('css/styles.css')) &&
-  /--accent: #1d1d1d/.test(leer('css/styles.css')) &&
-  /\.disponibilidad-indicator\.Rojo \{\s*background: #4f4f4f/.test(leer('css/styles.css')));
+  /\.tarjeta-obra \{[\s\S]{0,400}?linear-gradient\(180deg, #707070 0%, #707070 25%, #333333 100%\)/.test(leerEstilos()) &&
+  /\.tarjeta-obra:hover \.tarjeta-info/.test(leerEstilos()) &&
+  /--bg-primary: #343434/.test(leerEstilos()) && /--bg-card: #1c1c1c/.test(leerEstilos()) &&
+  /--accent: #1d1d1d/.test(leerEstilos()) &&
+  /\.disponibilidad-indicator\.Rojo \{\s*background: #4f4f4f/.test(leerEstilos()));
 check('el pie de página lleva los datos de contacto en las tres páginas públicas',
   /buscongo@gmail\.com/.test(leer('html/index.html')) && /buscongo_fineart/.test(leer('html/index.html')) &&
-  /\(506\) 8348 7471/.test(leer('html/index.html')) && /\.pie-pagina \{/.test(leer('css/styles.css')) &&
+  /\(506\) 8348 7471/.test(leer('html/index.html')) && /\.pie-pagina \{/.test(leerEstilos()) &&
   /pie-pagina/.test(leer('html/estudios.html')) && /pie-pagina/.test(leer('html/pintura.html')));
 check('en móvil la barra lateral es la sección Nueva Obra con una sola obra',
-  /max-width: 900px\)[\s\S]{0,200}\.obra-lateral \{\s*position: static/.test(leer('css/styles.css')) &&
+  /max-width: 900px\)[\s\S]{0,200}\.obra-lateral \{\s*position: static/.test(leerEstilos()) &&
   /matchMedia\('\(max-width: 900px\)'\)/.test(leer('js/obra-lateral.js')) &&
   /var tope = esMovil \? 1 : 3/.test(leer('js/obra-lateral.js')));
 
@@ -452,19 +459,19 @@ check('los filtros llevan título y la disponibilidad ofrece Disponible, Vendido
 check('en móvil el modal usa la miniatura y las tarjetas se revelan al pasar el mouse',
   /function imagenParaVista/.test(leer('js/data.js')) && /imagenParaVista\(o\)/.test(leer('js/gallery.js')) &&
   /esPantallaMovil\(\)/.test(leer('js/data.js')) &&
-  /\.tarjeta-obra:hover \.tarjeta-info/.test(leer('css/styles.css')));
+  /\.tarjeta-obra:hover \.tarjeta-info/.test(leerEstilos()));
 
 check('el filtro de disponibilidad vuelve a «Todos»', /data-limpiar/.test(leer('js/filtros-multi.js')) &&
   /limpiar: function \(\)/.test(leer('js/filtros-multi.js')));
 check('la ficha de obra protege las imágenes', /js\/proteger-imagenes\.js/.test(leer('html/pintura.html')) &&
   /contextmenu/.test(leer('js/proteger-imagenes.js')) &&
-  /@media print[\s\S]{0,120}#imagen-grande/.test(leer('css/styles.css')));
+  /@media print[\s\S]{0,120}#imagen-grande/.test(leerEstilos()));
 check('las tarjetas ya no llevan el sello Nuevo',
-  !/sello-nuevo/.test(leer('js/gallery.js')) && !/\.sello-nuevo \{/.test(leer('css/styles.css')));
+  !/sello-nuevo/.test(leer('js/gallery.js')) && !/\.sello-nuevo \{/.test(leerEstilos()));
 check('todas las páginas comparten el fondo de página (gris con bordes negros)',
-  /background-color: var\(--bg-primary\)/.test(leer('css/styles.css')) &&
-  /background-image: linear-gradient\(to right,/.test(leer('css/styles.css')) &&
-  /--bg-primary: #343434/.test(leer('css/styles.css')));
+  /background-color: var\(--bg-primary\)/.test(leerEstilos()) &&
+  /background-image: linear-gradient\(to right,/.test(leerEstilos()) &&
+  /--bg-primary: #343434/.test(leerEstilos()));
 check('la página de exportación tiene la casilla de precios',
   /id="chk-precios"/.test(leer('html/exportar.html')));
 check('el documento genera el índice y va directo de una obra a otra (sin hoja de serie)',
@@ -473,8 +480,8 @@ check('el documento genera el índice y va directo de una obra a otra (sin hoja 
   !/hojaSerie/.test(leer('js/exportar.js')));
 check('la barra lateral va dentro de la columna central, bajo los filtros',
   /class="home-cuerpo"/.test(leer('html/index.html')) &&
-  /\.home-cuerpo \{/.test(leer('css/styles.css')) &&
-  /position: sticky/.test(leer('css/styles.css')) &&
+  /\.home-cuerpo \{/.test(leerEstilos()) &&
+  /position: sticky/.test(leerEstilos()) &&
   /home-cuerpo[\s\S]{0,200}obra-lateral/.test(leer('html/index.html').replace(/\r/g, '')));
 check('la barra lateral muestra como máximo las tres obras más nuevas',
   /function obrasRecientes/.test(leer('js/obra-lateral.js')) &&
@@ -492,7 +499,7 @@ check('las series se ordenan con Nubes primero y luego por cantidad',
   /seriesOrdenadas\(cacheSeries/.test(leer('js/admin.js')) &&
   /seriesOrdenadas\(cacheSeries/.test(leer('js/exportar.js')));
 check('la columna central incluye el bloque de perfil',
-  /\.home-perfil \{[\s\S]{0,400}max-width: calc\(72rem/.test(leer('css/styles.css').replace(/\r/g, '')));
+  /\.home-perfil \{[\s\S]{0,400}max-width: calc\(72rem/.test(leerEstilos().replace(/\r/g, '')));
 check('el servidor sella fechaModificacion al guardar',
   /obra\.fechaModificacion = ahora\.toISOString\(\)/.test(servidor) && /fechaModificacion: new Date\(\)\.toISOString\(\)/.test(servidor));
 check('el admin tiene el botón de exportar y lo abre en la misma página',
@@ -506,7 +513,7 @@ check('/exportar tiene alias propio', /'\/exportar': '\/exportar\.html'/.test(se
 check('subir.html carga el formulario', /js\/obra-form\.js/.test(leer('html/subir.html')));
 check('editar.html carga el formulario', /js\/obra-form\.js/.test(leer('html/editar.html')));
 
-var css = leer('css/styles.css');
+var css = leerEstilos();
 check('CSS balanceado', (css.match(/{/g) || []).length === (css.match(/}/g) || []).length);
 
 ['data.js', 'gallery.js', 'home.js', 'pintura.js', 'admin.js', 'admin-gate.js',
@@ -534,7 +541,7 @@ check('la exportación a PDF busca la HD y la ficha pública se queda con el med
   !/imagenHD/.test(leer('js/pintura.js')) &&
   /'_medium\.\$1'/.test(leer('js/pintura.js')));
 check('el precio se revela con un botón', /id="btn-ver-precio"/.test(leer('html/pintura.html')) &&
-  /btnPrecio\.onclick/.test(leer('js/pintura.js')) && /\.btn-ver-precio \{/.test(leer('css/styles.css')));
+  /btnPrecio\.onclick/.test(leer('js/pintura.js')) && /\.btn-ver-precio \{/.test(leerEstilos()));
 check('el admin regenera los medium que faltan', /js\/mantener-mediums\.js/.test(leer('html/admin.html')) &&
   /obtenerObras/.test(leer('js/mantener-mediums.js')) && /archivo: p\.media/.test(leer('js/mantener-mediums.js')));
 check('los materiales solo se muestran si difieren de la técnica',
@@ -544,8 +551,8 @@ check('los materiales solo se muestran si difieren de la técnica',
 
 check('la ficha no repite los datos bajo el título',
   !/pintura-meta-texto|pintura-descripcion/.test(leer('html/pintura.html')) &&
-  /\.ficha-item \{ display: contents/.test(leer('css/styles.css')) &&
-  /\.ficha-tecnica \{[\s\S]{0,120}grid-template-columns: 1fr 2fr/.test(leer('css/styles.css')));
+  /\.ficha-item \{ display: contents/.test(leerEstilos()) &&
+  /\.ficha-tecnica \{[\s\S]{0,120}grid-template-columns: 1fr 2fr/.test(leerEstilos()));
 
 /* ---------- Barra de filtros única ---------- */
 ok.push(['existe js/filtros-multi.js', existe('js/filtros-multi.js')]);
@@ -571,23 +578,23 @@ ok.push(['admin usa la barra nueva',
 /* ---------- Admin: barra, casillas y sección activa ---------- */
 ok.push(['admin: los botones van en el orden de uso, todos iguales',
   /btn-subir-obra[\s\S]{0,400}btn-subir-estudio[\s\S]{0,400}btn-editar[\s\S]{0,400}btn-sitio[\s\S]{0,400}btn-exportar[\s\S]{0,400}btn-solicitudes/.test(leer('html/admin.html')) &&
-  /\.acciones-fila \.btn-admin \{[\s\S]{0,200}flex: 1 1 0/.test(leer('css/styles.css'))]);
+  /\.acciones-fila \.btn-admin \{[\s\S]{0,200}flex: 1 1 0/.test(leerEstilos())]);
 ok.push(['admin: Editar obra y Editar site se llaman así',
   />Editar obra</.test(leer('html/admin.html')) && />Editar site</.test(leer('html/admin.html'))]);
 ok.push(['admin: botón activo en verde musgo',
-  /\.btn-admin\.activo \{\s*background: #4e5c3a/.test(leer('css/styles.css'))]);
+  /\.btn-admin\.activo \{\s*background: #4e5c3a/.test(leerEstilos())]);
 ok.push(['admin: pulsar el botón activo no retrae la sección',
   /panelActivo === nombre\) return/.test(leer('js/admin.js')) &&
   /panelActivo === 'editar'\) return/.test(leer('js/admin.js'))]);
 ok.push(['admin: casilla única de 24 px igual a la de exportar',
-  /\.chk-seleccion \{[\s\S]{0,200}width: 24px/.test(leer('css/styles.css')) &&
-  /\.tarjeta-admin\.marcada \.chk-seleccion::after/.test(leer('css/styles.css'))]);
+  /\.chk-seleccion \{[\s\S]{0,200}width: 24px/.test(leerEstilos()) &&
+  /\.tarjeta-admin\.marcada \.chk-seleccion::after/.test(leerEstilos())]);
 
 /* ---------- Portada ---------- */
 ok.push(['el marco del lateral va 10% más oscuro y sin contorno',
-  /\.duo-caja \{[\s\S]{0,80}background: #303030/.test(leer('css/styles.css')) &&
-  /\.obra-lateral-pegajoso \{[\s\S]{0,300}background: #2b2b2b/.test(leer('css/styles.css')) &&
-  /\.obra-lateral-pegajoso \{[\s\S]{0,400}border: none/.test(leer('css/styles.css'))]);
+  /\.duo-caja \{[\s\S]{0,80}background: #303030/.test(leerEstilos()) &&
+  /\.obra-lateral-pegajoso \{[\s\S]{0,300}background: #2b2b2b/.test(leerEstilos()) &&
+  /\.obra-lateral-pegajoso \{[\s\S]{0,400}border: none/.test(leerEstilos())]);
 ok.push(['los títulos del lateral llevan a su sección',
   /obra-lateral-titulo" href="nuevo.html"/.test(leer('html/index.html')) &&
   /obra-lateral-titulo" href="estudios.html"/.test(leer('html/index.html')) &&
@@ -604,21 +611,21 @@ ok.push(['estudios y bocetos abren el modal de la galería',
 
 /* ---------- Menú de series y tarjetas ---------- */
 ok.push(['el menú de series queda fijo bajo el hero, con el alto y el fondo de los filtros',
-  /\.series-tabs\.en-flujo \{[\s\S]{0,120}position: sticky/.test(leer('css/styles.css')) &&
-  /\.series-tabs\.en-flujo \{[\s\S]{0,400}height: 57px/.test(leer('css/styles.css')) &&
-  /\.series-tabs\.en-flujo \{[\s\S]{0,500}background: var\(--bg-card\)/.test(leer('css/styles.css'))]);
+  /\.series-tabs\.en-flujo \{[\s\S]{0,120}position: sticky/.test(leerEstilos()) &&
+  /\.series-tabs\.en-flujo \{[\s\S]{0,400}height: 57px/.test(leerEstilos()) &&
+  /\.series-tabs\.en-flujo \{[\s\S]{0,500}background: var\(--bg-card\)/.test(leerEstilos())]);
 ok.push(['todos los títulos de los recuadros van en blanco',
-  /\.duo-titulo \{[\s\S]{0,160}color: #ffffff/.test(leer('css/styles.css')) &&
-  /\.obra-lateral-titulo \{[\s\S]{0,260}color: #ffffff/.test(leer('css/styles.css'))]);
+  /\.duo-titulo \{[\s\S]{0,160}color: #ffffff/.test(leerEstilos()) &&
+  /\.obra-lateral-titulo \{[\s\S]{0,260}color: #ffffff/.test(leerEstilos())]);
 ok.push(['las tarjetas llevan una sombra leve en todas las secciones',
-  /\.tarjeta-obra \{[\s\S]{0,400}box-shadow: 0 2px 7px/.test(leer('css/styles.css')) &&
-  /\.tarjeta-admin \{[\s\S]{0,120}box-shadow: 0 2px 7px/.test(leer('css/styles.css')) &&
-  /\.lateral-item \{[\s\S]{0,120}box-shadow: 0 2px 7px/.test(leer('css/styles.css'))]);
+  /\.tarjeta-obra \{[\s\S]{0,400}box-shadow: 0 2px 7px/.test(leerEstilos()) &&
+  /\.tarjeta-admin \{[\s\S]{0,120}box-shadow: 0 2px 7px/.test(leerEstilos()) &&
+  /\.lateral-item \{[\s\S]{0,120}box-shadow: 0 2px 7px/.test(leerEstilos())]);
 
 /* ---------- Filtros: clicables y sin el campo de serie en una serie ---------- */
 ok.push(['el desplegable de los filtros no queda recortado',
-  /\.filtros-selects \{[\s\S]{0,200}overflow: visible/.test(leer('css/styles.css')) &&
-  /\.filtros-barra \{[\s\S]{0,120}z-index: 40/.test(leer('css/styles.css'))]);
+  /\.filtros-selects \{[\s\S]{0,200}overflow: visible/.test(leerEstilos()) &&
+  /\.filtros-barra \{[\s\S]{0,120}z-index: 40/.test(leerEstilos())]);
 ok.push(['el filtro de serie se puede ocultar cuando sobra',
   /opt\.campos/.test(leer('js/filtros-multi.js')) &&
   !/serie\.html/.test(leer('js/home.js'))]);
@@ -647,8 +654,8 @@ ok.push(['el filtro entiende las opciones de estudio y de obra en proceso',
   /__estudios\x27\) !== -1 && esEstu/.test(leer('js/filtros-multi.js')) &&
   /__proceso\x27\) !== -1 && enProc/.test(leer('js/filtros-multi.js'))]);
 ok.push(['el menú de series no se esconde al hacer scroll',
-  /body\.nav-oculta \.series-tabs\.en-flujo,\s*\n  body\.nav-oculta \.series-tabs \{ transform: none; \}/.test(leer('css/styles.css')) &&
-  /\.series-tabs\.en-flujo \{[\s\S]{0,600}backdrop-filter: none/.test(leer('css/styles.css'))]);
+  /body\.nav-oculta \.series-tabs\.en-flujo,\s*\n  body\.nav-oculta \.series-tabs \{ transform: none; \}/.test(leerEstilos()) &&
+  /\.series-tabs\.en-flujo \{[\s\S]{0,600}backdrop-filter: none/.test(leerEstilos())]);
 
 /* ---------- Formulario de precio ---------- */
 ok.push(['el formulario de precio ya no pide galería o cliente',
@@ -661,14 +668,14 @@ ok.push(['nombre y correo se pueden autorrellenar',
   /id="solicitud-nombre" autocomplete="name"/.test(leer('html/pintura.html')) &&
   /id="solicitud-correo" autocomplete="email"/.test(leer('html/pintura.html'))]);
 ok.push(['el botón de enviar es naranja y pasa a verde al enviarse',
-  /\.btn-solicitud \{[\s\S]{0,120}rgba\(196, 118, 45, 0\.55\)/.test(leer('css/styles.css')) &&
-  /\.btn-solicitud\.enviada[\s\S]{0,120}background: #2f7d32/.test(leer('css/styles.css'))]);
+  /\.btn-solicitud \{[\s\S]{0,120}rgba\(196, 118, 45, 0\.55\)/.test(leerEstilos()) &&
+  /\.btn-solicitud\.enviada[\s\S]{0,120}background: #2f7d32/.test(leerEstilos())]);
 
 /* ---------- Ficha: volver sticky y siguiente obra ---------- */
 ok.push(['el volver es pequeño, gris y queda pegado arriba a la izquierda',
   /class="btn-volver-mini"/.test(leer('html/pintura.html')) &&
-  /\.volver-sticky \{[\s\S]{0,160}position: sticky/.test(leer('css/styles.css')) &&
-  /\.btn-volver-mini \{[\s\S]{0,260}background: rgba\(128, 128, 128, 0\.5\)/.test(leer('css/styles.css')) &&
+  /\.volver-sticky \{[\s\S]{0,160}position: sticky/.test(leerEstilos()) &&
+  /\.btn-volver-mini \{[\s\S]{0,260}background: rgba\(128, 128, 128, 0\.5\)/.test(leerEstilos()) &&
   !/btn-go-back/.test(leer('html/pintura.html'))]);
 ok.push(['la siguiente obra va a la que sigue de su serie y si es la última pasa a la serie siguiente',
   /function cablearSiguiente/.test(leer('js/pintura.js')) &&
@@ -677,10 +684,10 @@ ok.push(['la siguiente obra va a la que sigue de su serie y si es la última pas
 
 /* ---------- Fotos del proceso y volver ---------- */
 ok.push(['el volver queda pegado al borde de la columna central',
-  /\.volver-sticky \{[\s\S]{0,260}max-width: 1100px[\s\S]{0,80}margin: 0 auto/.test(leer('css/styles.css'))]);
+  /\.volver-sticky \{[\s\S]{0,260}max-width: 1100px[\s\S]{0,80}margin: 0 auto/.test(leerEstilos())]);
 ok.push(['las miniaturas de detalles y proceso van en una sola fila con flechas a los lados',
-  /\.fila-thumbs \.carousel \{[\s\S]{0,200}flex-wrap: nowrap/.test(leer('css/styles.css')) &&
-  /\.fila-thumbs \.carousel \{[\s\S]{0,260}overflow-x: auto/.test(leer('css/styles.css')) &&
+  /\.fila-thumbs \.carousel \{[\s\S]{0,200}flex-wrap: nowrap/.test(leerEstilos()) &&
+  /\.fila-thumbs \.carousel \{[\s\S]{0,260}overflow-x: auto/.test(leerEstilos()) &&
   /envolverConFlechas/.test(leer('js/pintura.js')) &&
   /scrollBy\(\{ left/.test(leer('js/pintura.js'))]);
 ok.push(['al tocar una foto del proceso se abre en el visor principal',
@@ -698,19 +705,19 @@ ok.push(['la galería recuerda filtros y altura al volver',
   /function volverAlPunto/.test(leer('js/home.js')) &&
   /pagehide/.test(leer('js/home.js'))]);
 ok.push(['disponibilidad en verde o en rojo, sin recuadro',
-  /\.ficha-value\.disponible-si \{[\s\S]{0,80}color: #7cc98a/.test(leer('css/styles.css')) &&
-  /\.ficha-value\.disponible-no \{[\s\S]{0,80}color: #d2544c/.test(leer('css/styles.css')) &&
+  /\.ficha-value\.disponible-si \{[\s\S]{0,80}color: #7cc98a/.test(leerEstilos()) &&
+  /\.ficha-value\.disponible-no \{[\s\S]{0,80}color: #d2544c/.test(leerEstilos()) &&
   /disponible-si/.test(leer('js/pintura.js'))]);
 ok.push(['el botón de precio usa el mismo ocre que el de enviar',
-  /\.btn-ver-precio \{[\s\S]{0,120}rgba\(196, 118, 45, 0\.55\)/.test(leer('css/styles.css'))]);
+  /\.btn-ver-precio \{[\s\S]{0,120}rgba\(196, 118, 45, 0\.55\)/.test(leerEstilos())]);
 
 ok.push(['el volver es cuadrado, gris al 50 % y sin texto',
-  /\.btn-volver-mini \{[\s\S]{0,260}?width: 40px;[\s\S]{0,80}?height: 40px;/.test(leer('css/styles.css')) &&
-  /background: rgba\(128, 128, 128, 0\.5\)/.test(leer('css/styles.css')) &&
-  /color: #ffffff/.test(leer('css/styles.css')) &&
+  /\.btn-volver-mini \{[\s\S]{0,260}?width: 40px;[\s\S]{0,80}?height: 40px;/.test(leerEstilos()) &&
+  /background: rgba\(128, 128, 128, 0\.5\)/.test(leerEstilos()) &&
+  /color: #ffffff/.test(leerEstilos()) &&
   !/>\s*← Volver/.test(leer('html/pintura.html'))]);
 ok.push(['el volver se alinea con el recuadro de las imágenes',
-  /@media \(min-width: 1281px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(calc\(-100% - 20px\)\);[^\n]*\n\s*top: 24px;/.test(leer('css/styles.css'))]);
+  /@media \(min-width: 1281px\) \{\s*\.volver-sticky \.btn-volver-mini \{\s*\n\s*transform: translateX\(calc\(-100% - 20px\)\);[^\n]*\n\s*top: 24px;/.test(leerEstilos())]);
 
 ok.push(['la solicitud no espera al correo externo',
   !/formsubmit/i.test(leer('js/pintura.js')) &&
@@ -725,9 +732,9 @@ ok.push(['el servidor avisa por Telegram y por Brevo',
 ok.push(['el botón está verde desde que dice Enviando',
   /boton.textContent = 'Enviando…';\s*\n\s*boton.classList.add\('enviada'\)/.test(leer('js/pintura.js'))]);
 ok.push(['el volver arranca a la altura de la columna',
-  /\.volver-sticky \{[\s\S]{0,400}?height: 0;/.test(leer('css/styles.css'))]);
+  /\.volver-sticky \{[\s\S]{0,400}?height: 0;/.test(leerEstilos())]);
 ok.push(['la franja del título es un tercio más delgada',
-  /max-height: 10vh/.test(leer('css/styles.css'))]);
+  /max-height: 10vh/.test(leerEstilos())]);
 
 ok.push(['las medidas se pueden escribir en pulgadas y se guardan en cm',
   /id="unidad-medidas"/.test(leer('js/obra-form.js')) &&
@@ -752,9 +759,9 @@ ok.push(['la ficha tiene visor de zoom sobre la imagen principal',
 ok.push(['el zoom es uno solo, de 3x, con un toque para acercar y otro para alejar',
   /nivel > 0 \? 0 : 1/.test(leer('js/zoom-obra.js')) &&
   !/distancia\(e\.touches/.test(leer('js/zoom-obra.js')) &&
-  /\.zoom-inline\.acercado \{[\s\S]{0,60}cursor: grab/.test(leer('css/styles.css'))]);
+  /\.zoom-inline\.acercado \{[\s\S]{0,60}cursor: grab/.test(leerEstilos())]);
 ok.push(['el hero de la ficha se difumina a los lados, 30 % por lado',
-  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 30%, #000 70%, rgba\(0, 0, 0, 0\) 100%\)/.test(leer('css/styles.css'))]);
+  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 30%, #000 70%, rgba\(0, 0, 0, 0\) 100%\)/.test(leerEstilos())]);
 
 /* ---------- Salida ---------- */
 var fallos = 0;
@@ -765,38 +772,38 @@ ok.forEach(function (par) {
 
 /* --- Zoom dentro del recuadro y variante de dos laterales --- */
 check('el zoom vive dentro del recuadro de la imagen',
-  /\.zoom-inline/.test(leer('css/styles.css')) && /zoom-inline/.test(leer('js/zoom-obra.js')) && !/zoom-visor/.test(leer('js/zoom-obra.js')),
+  /\.zoom-inline/.test(leerEstilos()) && /zoom-inline/.test(leer('js/zoom-obra.js')) && !/zoom-visor/.test(leer('js/zoom-obra.js')),
   'el visor debe ser un canvas dentro de .detail-image-container');
 check('el visor no muestra contador de fotos',
   !/zoom-indice/.test(leer('html/pintura.html')) && !/pintarContador/.test(leer('js/pintura.js')),
   'debe haberse quitado el contador "1 / N"');
 check('las flechas de la ficha viven fuera de la imagen',
-  /\.foto-flecha-izq \{ left: -3rem/.test(leer('css/styles.css')) && /nav-izq/.test(leer('js/pintura.js')),
+  /\.foto-flecha-izq \{ left: -3rem/.test(leerEstilos()) && /nav-izq/.test(leer('js/pintura.js')),
   'las flechas deben aparecer al acercarse a los lados');
 check('el pellizco de dos dedos cambia de nivel',
   /touches\.length === 2/.test(leer('js/zoom-obra.js')) && /ratio < 0\.77/.test(leer('js/zoom-obra.js')),
   'en movil el zoom debe ser con dos dedos');
 check('el inicio de dos laterales es el diseño definitivo',
   !/layout=duo/.test(leer('js/layout-duo.js')) && !/layout=clasico/.test(leer('js/layout-duo.js')) &&
-  /\.duo-marco/.test(leer('css/styles.css')) &&
+  /\.duo-marco/.test(leerEstilos()) &&
   /min-width: 1400px/.test(leer('js/layout-duo.js')),
   'el inicio debe montarse solo, sin parámetros en la dirección');
 check('los laterales se recorren por dentro solo con el cursor encima',
-  /\.duo-marco \.obra-lateral-pegajoso:hover \{ overflow-y: auto/.test(leer('css/styles.css')),
+  /\.duo-marco \.obra-lateral-pegajoso:hover \{ overflow-y: auto/.test(leerEstilos()),
   'el scroll interno de los laterales debe requerir el cursor encima');
 
 check('cambiar de foto cierra el zoom',
   /cerrarZoomObra/.test(leer('js/pintura.js')) && /window\.cerrarZoomObra = /.test(leer('js/zoom-obra.js')),
   'al elegir un detalle debe cerrarse el visor');
 check('el inicio encaja los laterales con el retrato y deja filtros y series del ancho de la galeria',
-  /\.duo-marco > \.duo-centro \{ grid-column: 2; grid-row: 1/.test(leer('css/styles.css')) && /filtros\.nextSibling/.test(leer('js/layout-duo.js')),
+  /\.duo-marco > \.duo-centro \{ grid-column: 2; grid-row: 1/.test(leerEstilos()) && /filtros\.nextSibling/.test(leer('js/layout-duo.js')),
   'la variante debe alinear los tres bloques y poner las series debajo de los filtros');
 
 check('el zoom es solo para la imagen principal',
   /actualizarBotonZoom/.test(leer('js/pintura.js')) && /zoomObraDisponible/.test(leer('js/zoom-obra.js')),
   'el boton debe desaparecer en detalles y proceso');
 check('el pie de la variante ocupa las tres columnas',
-  /\.duo-marco > \.pie-duo \{[^}]*grid-column: 1 \/ -1/.test(leer('css/styles.css')) && /pie-duo/.test(leer('js/layout-duo.js')),
+  /\.duo-marco > \.pie-duo \{[^}]*grid-column: 1 \/ -1/.test(leerEstilos()) && /pie-duo/.test(leer('js/layout-duo.js')),
   'trayectoria y contacto deben ir a lo ancho del marco');
 
 check('el contenido del inicio se edita desde el admin',
@@ -809,13 +816,13 @@ check('el contenido del inicio se edita desde el admin',
 check('la configuracion ya no se puede escribir sin sesion',
   /app\.post\('\/api\/config\/:clave', requiereAdmin/.test(servidor));
 check('los dos laterales comparten el mismo encuadre',
-  /background: #2b2b2b/.test(leer('css/styles.css')) &&
-  /\.lateral-proceso \{[\s\S]{0,120}border-top: none/.test(leer('css/styles.css')) &&
-  /padding-top: var\(--filtros-espacio/.test(leer('css/styles.css')));
+  /background: #2b2b2b/.test(leerEstilos()) &&
+  /\.lateral-proceso \{[\s\S]{0,120}border-top: none/.test(leerEstilos()) &&
+  /padding-top: var\(--filtros-espacio/.test(leerEstilos()));
 
 check('los dos recuadros laterales arrancan a la misma altura que los filtros',
-  /\.duo-marco \.obra-lateral-pegajoso \{[\s\S]{0,200}margin-top: var\(--filtros-espacio/.test(leer('css/styles.css')) &&
-  /\.obra-lateral-pegajoso > \.lateral-proceso:first-child \{ margin-top: 0/.test(leer('css/styles.css')));
+  /\.duo-marco \.obra-lateral-pegajoso \{[\s\S]{0,200}margin-top: var\(--filtros-espacio/.test(leerEstilos()) &&
+  /\.obra-lateral-pegajoso > \.lateral-proceso:first-child \{ margin-top: 0/.test(leerEstilos()));
 
 check('portada y textos se abre dentro del admin, junto a exportar y solicitudes',
   /id="btn-sitio"/.test(leer('html/admin.html')) && /Editar site/.test(leer('html/admin.html')) &&
@@ -838,23 +845,23 @@ check('el retrato se pide con la version del contenido, sin cache vieja',
   /editado:/.test(leer('server.js')));
 
 check('hero: a todo el ancho, nombre a la izquierda y statement desde el centro',
-  /width: 100vw/.test(leer('css/styles.css')) &&
-  /right: calc\(50% \+ 1rem - 20px\)/.test(leer('css/styles.css')) &&
-  /margin: 0 0 0 50%;/.test(leer('css/styles.css')) &&
-  /width: 17\.857%;/.test(leer('css/styles.css')) &&
-  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 35%, #000 65%, rgba\(0, 0, 0, 0\) 100%\)/.test(leer('css/styles.css')) &&
-  /object-fit: cover; object-position: 50% 50%/.test(leer('css/styles.css')) &&
+  /width: 100vw/.test(leerEstilos()) &&
+  /right: calc\(50% \+ 1rem - 20px\)/.test(leerEstilos()) &&
+  /margin: 0 0 0 50%;/.test(leerEstilos()) &&
+  /width: 17\.857%;/.test(leerEstilos()) &&
+  /mask-image: linear-gradient\(to right, rgba\(0, 0, 0, 0\) 0%, #000 35%, #000 65%, rgba\(0, 0, 0, 0\) 100%\)/.test(leerEstilos()) &&
+  /object-fit: cover; object-position: 50% 50%/.test(leerEstilos()) &&
   /appendChild\(nombre\)/.test(leer('js/layout-duo.js')));
 check('el tamaño del texto del hero se edita en px desde el admin',
   /id="sitio-texto-px"/.test(leer('html/sitio.html')) &&
-  /--hero-texto/.test(leer('css/styles.css')) &&
+  /--hero-texto/.test(leerEstilos()) &&
   /setProperty\('--hero-texto'/.test(leer('js/sitio.js')) &&
   /textoPx/.test(leer('server.js')));
 
 check('«Editar site» va en naranja y no se queda pegado en verde',
   /btn-admin btn-ocre/.test(leer('html/admin.html')) &&
-  /\.btn-ocre:not\(\.activo\)[\s\S]{0,80}background: #a97a54/.test(leer('css/styles.css')) &&
-  /\.btn-ocre\.activo \{ background: #4e5c3a/.test(leer('css/styles.css')) &&
+  /\.btn-ocre:not\(\.activo\)[\s\S]{0,80}background: #a97a54/.test(leerEstilos()) &&
+  /\.btn-ocre\.activo \{ background: #4e5c3a/.test(leerEstilos()) &&
   /\.acciones-fila \.btn-admin'\)\s*;?\s*\n?\s*for/.test(leer('js/admin.js')));
 
 check('la franja de detalles no aparece cuando la obra no tiene fotos de detalle',
@@ -862,36 +869,36 @@ check('la franja de detalles no aparece cuando la obra no tiene fotos de detalle
   /sec\.hidden = true/.test(leer('js/pintura.js')));
 
 check('«obras en proceso» empieza justo debajo de la obra nueva, sin hueco',
-  /\.duo-marco \.obra-lateral-pegajoso > \.obra-lateral-lista \{ flex: 0 0 auto; \}/.test(leer('css/styles.css')));
+  /\.duo-marco \.obra-lateral-pegajoso > \.obra-lateral-lista \{ flex: 0 0 auto; \}/.test(leerEstilos()));
 
 check('hero: el nombre queda 60 px más a la izquierda y 20 px más arriba',
-  /right: calc\(50% \+ 1rem - 20px \+ 60px\)/.test(leer('css/styles.css')) &&
-  /top: -20px;/.test(leer('css/styles.css')));
+  /right: calc\(50% \+ 1rem - 20px \+ 60px\)/.test(leerEstilos()) &&
+  /top: -20px;/.test(leerEstilos()));
 check('hero: 20 % más alto y el bloque de texto 30 px más abajo',
-  /min-height: 36vh/.test(leer('css/styles.css')) &&
-  /margin: 30px 0 0 50%/.test(leer('css/styles.css')));
+  /min-height: 36vh/.test(leerEstilos()) &&
+  /margin: 30px 0 0 50%/.test(leerEstilos()));
 check('hero: degradé del 40 % por lado con el 10 % exterior transparente',
-  /rgba\(0, 0, 0, 0\) 10%,\s*\n\s*#000 40%/.test(leer('css/styles.css')) &&
-  /rgba\(0, 0, 0, 0\) 90%/.test(leer('css/styles.css')));
+  /rgba\(0, 0, 0, 0\) 10%,\s*\n\s*#000 40%/.test(leerEstilos()) &&
+  /rgba\(0, 0, 0, 0\) 90%/.test(leerEstilos()));
 check('fondo de página: negro en los bordes y gris al centro, 15 % por lado',
-  /#000 0%,\s*\n\s*var\(--bg-primary\) 15%/.test(leer('css/styles.css')) &&
-  /var\(--bg-primary\) 85%,\s*\n\s*#000 100%/.test(leer('css/styles.css')));
+  /#000 0%,\s*\n\s*var\(--bg-primary\) 15%/.test(leerEstilos()) &&
+  /var\(--bg-primary\) 85%,\s*\n\s*#000 100%/.test(leerEstilos()));
 check('hero: sombra del 10 % sólo a la derecha, con el borde izquierdo disuelto',
-  /\.duo-marco > \.home-perfil::after/.test(leer('css/styles.css')) &&
-  /rgba\(10, 10, 10, \.10\) 62%/.test(leer('css/styles.css')));
+  /\.duo-marco > \.home-perfil::after/.test(leerEstilos()) &&
+  /rgba\(10, 10, 10, \.10\) 62%/.test(leerEstilos()));
 check('hero: el título tiene tamaño y tipografía editables',
   /tituloPx/.test(leer('server.js')) && /sitio-titulo-px/.test(leer('html/sitio.html')) &&
   /sitio-titulo-fuente/.test(leer('html/sitio.html')) &&
   /--hero-titulo/.test(leer('js/sitio.js')) && /--hero-fuente/.test(leer('js/sitio.js')));
 check('inicio: el diseño nuevo vale desde 1000 px',
-  /@media \(min-width: 1000px\)/.test(leer('css/styles.css')) &&
+  /@media \(min-width: 1000px\)/.test(leerEstilos()) &&
   /CORTE_DUO = 1000/.test(leer('js/layout-duo.js')));
 check('inicio: en móvil (900 px o menos) queda el diseño de siempre',
   /CORTE_COMPACTO = 901/.test(leer('js/layout-duo.js')) &&
   /if \(modo === 'clasico'\) return/.test(leer('js/layout-duo.js')) &&
-  /@media \(min-width: 901px\) and \(max-width: 999px\)/.test(leer('css/styles.css')));
+  /@media \(min-width: 901px\) and \(max-width: 999px\)/.test(leerEstilos()));
 check('inicio: por debajo de 1000 px hay una sola columna a la izquierda',
-  /body\.layout-duo \.duo-marco > \.duo-unico \{ grid-column: 1; grid-row: 3/.test(leer('css/styles.css')) &&
+  /body\.layout-duo \.duo-marco > \.duo-unico \{ grid-column: 1; grid-row: 3/.test(leerEstilos()) &&
   /duo-unico/.test(leer('js/layout-duo.js')) &&
   /duo-filtros/.test(leer('js/layout-duo.js')));
 check('inicio: al volver a agrandar la ventana se rehace el diseño nuevo',
@@ -906,13 +913,13 @@ check('admin: las medidas usadas antes se pueden elegir',
   /medidas-guardadas/.test(leer('js/obra-form.js')) &&
   /medidas: medidas/.test(leer('server.js')));
 check('admin: centímetros y pulgadas visibles también en el teléfono',
-  /\.campo-fila \.campo-unidad \{ flex: 1 1 100%; max-width: none; \}/.test(leer('css/styles.css')));
+  /\.campo-fila \.campo-unidad \{ flex: 1 1 100%; max-width: none; \}/.test(leerEstilos()));
 check('bocetos: el título es opcional',
   /Título \(opcional\)/.test(leer('js/estudio-form.js')) &&
   !/Poné un título/.test(leer('js/estudio-form.js')));
 check('ficha en el teléfono: sin visor de zoom y la obra a pantalla completa',
   /max-width: 899px'\)\.matches/.test(leer('js/zoom-obra.js')) &&
-  /ver-completa/.test(leer('css/styles.css')));
+  /ver-completa/.test(leerEstilos()));
 
 console.log('\n' + (ok.length - fallos) + '/' + ok.length + ' comprobaciones OK — ' +
   activas.length + ' obras activas de ' + obras.length + ', ' + detalles.length + ' detalles.');

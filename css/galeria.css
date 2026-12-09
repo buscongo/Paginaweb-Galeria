@@ -1,0 +1,792 @@
+/* Inicio: hero, franjas, flechas de carrusel, indicadores, tarjetas de obra y rejilla.
+   Parte 2 de 6. El orden de carga importa: se enlazan en este mismo orden
+   (base → galeria → admin → ficha → pagina → admin-avanzado) para que las
+   reglas se pisen igual que cuando todo estaba en un solo archivo. */
+
+/* ===== La obra a pantalla completa en el teléfono ===== */
+.ver-completa {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pinch-zoom;
+}
+.ver-completa__lienzo { display: block; user-select: none; -webkit-user-drag: none; }
+.ver-completa__cerrar {
+  position: absolute;
+  top: max(0.6rem, env(safe-area-inset-top));
+  right: max(0.6rem, env(safe-area-inset-right));
+  width: 44px; height: 44px;
+  border: none; border-radius: 50%;
+  background: rgba(20, 20, 20, .72);
+  color: #fff; font-size: 1.6rem; line-height: 1;
+  cursor: pointer;
+}
+html.con-ver-completa, html.con-ver-completa body { overflow: hidden; }
+
+/* ===== Inicio por debajo de 1000 px: hero al 50 %, filtros debajo y una
+   sola columna a la izquierda (nueva obra, proceso y estudios) ===== */
+@media (min-width: 901px) and (max-width: 999px) {
+  body.layout-duo .duo-marco {
+    display: grid;
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    column-gap: 0.7rem;
+    row-gap: 0.7rem;
+    max-width: none;
+    padding: 0 0.8rem;
+  }
+  /* hero: 50 % de la pantalla, foto a la izquierda y texto a la derecha,
+     sin degradé */
+  body.layout-duo .duo-marco > .home-perfil {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    margin: 0;
+    height: 50vh;
+    min-height: 50vh;
+    max-height: 60vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48%;
+    overflow: hidden;
+  }
+  body.layout-duo .duo-marco > .home-perfil .perfil-foto {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  body.layout-duo .duo-marco > .home-perfil .perfil-info {
+    position: relative;
+    inset: auto;
+    transform: none;
+    margin: 0;
+    width: auto;
+    min-height: 0;
+    padding: 0.9rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+  body.layout-duo .duo-marco > .home-perfil .perfil-nombre {
+    font-size: 1.15em;
+    margin-bottom: 0.35em;
+  }
+  body.layout-duo .duo-marco > .duo-filtros { grid-column: 1 / -1; grid-row: 2; }
+  body.layout-duo .duo-marco > .duo-unico { grid-column: 1; grid-row: 3; min-width: 0; }
+  body.layout-duo .duo-marco > .duo-centro { grid-column: 2; grid-row: 3; min-width: 0; }
+  /* la galería ocupa todo el ancho de su columna, sin la franja vacía del
+     lateral que reservaba el diseño clásico */
+  body.layout-duo .duo-centro .home-cuerpo,
+  body.layout-duo .duo-centro .home-cuerpo.sin-lateral {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+  body.layout-duo .duo-marco > .pie-duo { grid-column: 1 / -1; grid-row: 4; }
+  /* la columna izquierda con su propio scroll */
+  body.layout-duo .duo-unico .obra-lateral-pegajoso {
+    position: sticky;
+    top: 0.6rem;
+    max-height: calc(100vh - 1.2rem);
+    overflow-y: auto;
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .perfil-bloque p { max-width: none; line-height: 1.7; }
+}
+
+.perfil-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 56ch;
+}
+
+.perfil-anio {
+  display: inline-block;
+  min-width: 4.6rem;
+  margin-right: 0.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+}
+
+/* la fecha ocupa su propia columna: el texto nunca se mete debajo */
+.perfil-lista li {
+  display: grid;
+  grid-template-columns: 4.9rem 1fr;
+  column-gap: 0.45rem;
+  align-items: baseline;
+  padding: clamp(0.1rem, 0.3vh, 0.26rem) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: clamp(0.7rem, 1.72vh, 0.82rem);
+  line-height: 1.32;
+}
+
+.perfil-lista li .perfil-anio {
+  min-width: 0;
+  margin-right: 0;
+  white-space: nowrap;
+}
+
+.perfil-lista li .perfil-texto {
+  display: block;
+  min-width: 0;
+}
+
+/* En pantallas anchas el curriculum va en varias columnas: con tantos puntos
+   en una sola columna la lista ya no cabe en el alto de la pantalla. */
+@media (min-width: 901px) {
+  .perfil-lista {
+    columns: 2;
+    column-gap: 2rem;
+    max-width: none;
+  }
+  .perfil-lista li { break-inside: avoid; }
+}
+
+@media (min-width: 1200px) {
+  .perfil-lista { columns: 3; column-gap: 1.75rem; }
+}
+
+.perfil-lista li:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* Móvil: foto arriba y la información debajo */
+@media (max-width: 700px) {
+  .home-perfil {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .perfil-foto {
+    height: 50vh;
+    min-height: 260px;
+  }
+
+  .perfil-info {
+    padding: 1.75rem 1.25rem 2.5rem;
+    gap: 1.6rem;
+  }
+
+  .perfil-nombre {
+    font-size: clamp(0.73rem, 4.5vw, 1.1rem);  /* la mitad, para que el nombre siga entrando */
+  }
+
+  .perfil-bloque p,
+  .perfil-lista {
+    max-width: none;
+  }
+}
+
+/* ========================================
+   Navegación de series (mobile-first)
+   Mobile: hamburguesa + panel desplegable vertical
+   Desktop (>=700px): pestañas extendidas en fila
+   ======================================== */
+
+.series-toggle {
+  display: block;
+  flex: 0 0 auto;
+  width: 44px;              /* área táctil mínima recomendada */
+  height: 44px;
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 0;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Franja de pestañas encima del header — navegación por series */
+.series-tabs {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  background: rgba(26, 26, 26, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  z-index: 1000;
+  overflow: visible;
+}
+.series-tabs .tab {
+  display: none;            /* ocultas en mobile hasta abrir */
+  flex: 0 0 auto;
+  padding: 6px 16px;
+  font-family: 'GFS Didot', Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-primary);
+  opacity: 0.45;
+  text-transform: capitalize;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 0;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+/* Menú abierto (mobile): panel vertical debajo de la barra */
+.series-tabs.open {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  padding-bottom: 8px;
+  background: rgba(26, 26, 26, 0.99);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.series-tabs.open .tab {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+
+/* Desktop: pestañas extendidas en fila, sin hamburguesa */
+@media (min-width: 701px) {
+  .series-toggle { display: none; }
+  .series-tabs {
+    flex-direction: row;
+    align-items: center;
+    height: 44px;
+    /* alineada con la columna central de contenido (1100 px) */
+    padding-left: max(20px, calc((100vw - 1100px) / 2 + 20px));
+    padding-right: 20px;
+    overflow-x: auto;
+    box-shadow: none;
+  }
+  .series-tabs .tab { display: block; border-top: none; }
+  .series-tabs.open { height: 44px; padding-bottom: 0; }
+}
+
+.series-tabs .tab:hover { opacity: 1; }
+.series-tabs .tab.active {
+  opacity: 1;
+  color: #ffffff;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-bottom: none;
+}
+
+.hero-fondo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-color: transparent;   /* si no, los lados difuminados se ven negros */
+  filter: blur(5px);
+  transform: scale(1.08);
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  /* degradé vertical: gris oscuro denso arriba → 10 % abajo */
+  background: linear-gradient(to bottom, rgba(28, 28, 28, 0.8) 0%, rgba(28, 28, 28, 0.1) 100%);
+}
+
+.hero-contenido {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  text-align: center;
+  padding: 0 2rem;
+}
+
+.hero-contenido h1 {
+  font-family: 'GFS Didot', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: 1.3rem;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  margin: 0;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+@media (max-width: 700px) {
+  .hero-contenido h1 { font-size: 1.5rem; }
+}
+
+/* ===== Franja obra más reciente ===== */
+.franja-reciente-grid {
+  display: flex;
+  justify-content: center;
+}
+.franja-reciente-grid .tarjeta-obra {
+  max-width: 260px;
+}
+
+/* ===== Secciones (franjas estilo Apple) ===== */
+.franja {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.franja:last-child {
+  border-bottom: none;
+}
+
+.franja-titulo {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+  padding: 0 0.25rem;
+}
+
+.franja-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+/* Bandas horizontales: arrastre táctil nativo, sin barra visible */
+.fila-carousel {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 0.25rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* Edge/IE */
+}
+
+.fila-carousel::-webkit-scrollbar { display: none; height: 0; }
+
+.fila-carousel .tarjeta-obra {
+  flex: 0 0 200px;
+  scroll-snap-align: start;
+}
+
+/* ===== Flechas contextuales de carrusel (solo PC, aparecen en hover) ===== */
+.fila-wrap {
+  position: relative;
+}
+
+.fila-nav {
+  display: none;              /* ocultas por defecto: nunca se ven en mobile */
+}
+
+@media (min-width: 701px) and (hover: hover) {
+  .fila-nav {
+    display: flex;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 3px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, background 0.2s ease;
+  }
+  .fila-nav-izq { left: -8px; }
+  .fila-nav-der { right: -8px; }
+  .serie-fila:hover .fila-nav,
+  .fila-nav:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .fila-nav:hover { background: rgba(0, 0, 0, 0.8); }
+  .fila-nav.oculta { opacity: 0; pointer-events: none; }
+}
+
+/* Galería por serie */
+.serie-fila {
+  margin-bottom: 0.75rem;   /* mismo aire que entre el título y su fila */
+}
+
+.serie-fila:last-child {
+  margin-bottom: 0;
+}
+
+.serie-titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.75rem;
+  font-family: 'GFS Didot', Georgia, 'Times New Roman', serif;
+}
+
+/* La franja de filtros no aporta padding arriba: el espacio lo pone la barra */
+.franja-todas {
+  padding-top: 0;
+}
+
+/* La barra de filtros ocupa el ancho de la columna, alineada con las tarjetas */
+.franja-todas .filtros-barra {
+  max-width: none;
+}
+
+/* ===== Barra de filtros (mobile-first) =====
+   Mobile: selects en una fila desplazable + acciones (VER TODO / Limpiar) siempre visibles.
+   Desktop (>=700px): todo en una sola fila. */
+.filtros-barra {
+  position: relative;
+  z-index: 40;              /* el desplegable no debe quedar debajo de la galería */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  width: 100%;
+  max-width: 1100px;
+  /* la distancia arriba y abajo es igual a la altura de la barra (la fija home.js) */
+  margin: var(--filtros-espacio, 1.5rem) auto;
+  background: var(--bg-card);
+  border: none;
+}
+
+/* Filtros: fila desplazable sin barra visible (mobile) */
+.filtros-selects {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 1rem;
+  /* sin recorte: los desplegables de casillas tienen que verse completos */
+  overflow: visible;
+  min-width: 0;
+}
+.filtros-selects::-webkit-scrollbar { display: none; }
+
+/* En la página de exportación los filtros se envuelven y dejan ver sus paneles */
+.filtros-exportar .filtros-selects {
+  overflow: visible;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.filtros-exportar .filtro-campo { min-width: 9.5rem; }
+
+@media (max-width: 600px) {
+  .filtros-exportar .filtros-selects { overflow: visible; }
+  .filtros-exportar .filtro-campo { min-width: 100%; }
+}
+.filtros-selects select { flex: 0 0 auto; }   /* no se comprimen: la fila se desplaza */
+
+/* Cada filtro lleva su título encima */
+.filtro-campo {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 8.5rem;
+}
+
+.filtro-etiqueta {
+  padding-left: 0.15rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.filtro-campo select,
+.filtro-campo .filtro-buscar { max-width: 20rem; }
+
+/* Un solo filtro (páginas de serie) no debe estirarse a todo el ancho */
+.filtros-selects > select { max-width: 20rem; }
+
+/* Buscador por nombre: mismo lenguaje visual que los selects */
+.filtros-barra .filtro-buscar {
+  flex: 0 0 auto;
+  width: 9.5rem;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0.28rem 0.55rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
+  transition: box-shadow 0.2s ease;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.filtros-barra .filtro-buscar::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+  opacity: 1;
+}
+
+.filtros-barra .filtro-buscar:hover,
+.filtros-barra .filtro-buscar:focus {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+}
+
+.filtros-barra .filtro-buscar::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  height: 0.8rem;
+  width: 0.8rem;
+}
+
+@media (max-width: 700px) {
+  .filtros-barra .filtro-buscar { width: 7.5rem; }
+}
+
+/* Acciones: VER TODO + Limpiar, siempre junto a los filtros */
+.filtros-acciones {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 0.5rem;
+  align-items: center;
+}
+.filtros-acciones .btn-ver-todo { flex: 1; }
+.filtros-acciones .btn-cancelar { flex: 0 0 auto; }
+
+@media (min-width: 701px) {
+  .filtros-barra { flex-wrap: nowrap; padding: 0.4rem 1.25rem; }
+  .filtros-selects { flex: 0 1 auto; }
+  .filtros-acciones { flex: 0 0 auto; margin-left: auto; }
+  .filtros-acciones .btn-ver-todo { flex: 0 0 auto; }
+}
+
+.filtros-barra select,
+.filtros-barra button {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0.28rem 0.55rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);   /* sombra neutra, sin tono */
+  transition: box-shadow 0.2s ease, color 0.2s ease;
+  outline: none;
+}
+
+.filtros-barra select:hover,
+.filtros-barra button:hover {
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+  color: var(--text-primary);
+}
+
+/* Lista desplegable de los filtros: las opciones van en gris 80%;
+   el valor seleccionado (lo que se ve en el control) se queda en blanco */
+.filtros-barra select {
+  color: #ffffff;
+}
+
+.filtros-barra select option {
+  color: #cccccc;
+  background-color: var(--bg-card-art);
+}
+
+.filtros-barra select option:checked,
+.filtros-barra select option:checked:hover {
+  color: #ffffff;
+  background-color: var(--bg-secondary);
+}
+
+.filtros-barra button {
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.filtros-barra button:hover {
+  color: var(--text-primary);
+}
+
+/* ===== Indicador de disponibilidad (círculo esquina inferior derecha) ===== */
+.disponibilidad-indicator {
+  position: absolute;
+  bottom: 0.6rem;
+  right: 0.6rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 0;
+  z-index: 2;
+}
+
+/* Solo mostrar Rojo cuando NO disponible (disponible: false) */
+.disponibilidad-indicator.Rojo {
+  background: #4f4f4f;   /* gris oscuro: obra no disponible */
+}
+
+/* ===== Tarjetas de obra ===== */
+/* Tarjeta plana: sin degradado, sin sombra y sin efectos al pasar el mouse */
+.tarjeta-obra {
+  position: relative;
+  /* Degradado: el 25 % de arriba en un gris 30 % más claro (#707070) y baja hasta el tono base */
+  background: linear-gradient(180deg, #707070 0%, #707070 25%, #333333 100%);
+  border-radius: 0;
+  overflow: visible;
+  cursor: pointer;
+  /* leve elevación: la misma sombra en todas las tarjetas del sitio */
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4);
+  transition: box-shadow 0.2s ease;
+}
+
+.tarjeta-obra:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Esquina de la tarjeta cuando la obra se editó hace menos de un mes */
+.sello-actualizado {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  padding: 0.08rem 0.22rem;
+  background: rgba(29, 29, 29, 0.85);
+  color: #ffffff;
+  font-size: 0.32rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Imagen: oscurece al hover */
+.tarjeta-imagen {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  padding: 0;            /* sin marco: la foto llega al borde */
+  border-radius: 0;
+  background: none;
+}
+
+.tarjeta-imagen.sin-imagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  background: var(--bg-secondary);
+}
+
+.tarjeta-info {
+  padding: 0.8rem 1rem;
+}
+
+/* Escritorio: la tarjeta es solo la imagen; al pasar el mouse se levanta y
+   aparece el marco con los datos de la obra ya cargados. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .tarjeta-obra {
+    position: relative;
+    background: none;
+    transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.3s ease;
+    will-change: transform;
+  }
+
+  /* los datos se revelan encima de la propia imagen: sin hueco reservado */
+  .tarjeta-obra .tarjeta-info {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 1.6rem 0.85rem 0.75rem;
+    background: linear-gradient(180deg, rgba(51, 51, 51, 0) 0%, rgba(51, 51, 51, 0.88) 45%, #333333 100%);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s;
+  }
+
+  .tarjeta-obra:hover,
+  .tarjeta-obra:focus-within {
+    transform: scale(1.1);                 /* hacia el frente, en z */
+    z-index: 6;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    background: linear-gradient(180deg, #707070 0%, #707070 25%, #333333 100%);
+  }
+
+  .tarjeta-obra:hover .tarjeta-info,
+  .tarjeta-obra:focus-within .tarjeta-info {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  /* los carruseles recortan: se les da aire para que la tarjeta ampliada no se corte */
+  .fila-carousel {
+    padding: 1.1rem 1.1rem;
+    margin: -1.1rem -1.1rem;
+  }
+
+  /* el punto de «no disponible» aparece junto con los datos */
+  .tarjeta-obra .disponibilidad-indicator { opacity: 0; transition: opacity 0.24s ease; }
+  .tarjeta-obra:hover .disponibilidad-indicator,
+  .tarjeta-obra:focus-within .disponibilidad-indicator { opacity: 1; }
+}
+
+.tarjeta-info h3 {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #ffffff;
+  margin-bottom: 0.3rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tarjeta-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #fafafa;
+}
+
+.tarjeta-meta .serie-nombre {
+  font-weight: 500;
+  color: #ffffff;
+}
+
+/* ===== Grid de obras (página serie) ===== */
+.galeria-serie {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}

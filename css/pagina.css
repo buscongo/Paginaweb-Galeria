@@ -1,0 +1,772 @@
+/* Exportación, protección de imágenes, pie de página, ajustes de móvil y ventana de solicitud.
+   Parte 5 de 6. El orden de carga importa: se enlazan en este mismo orden
+   (base → galeria → admin → ficha → pagina → admin-avanzado) para que las
+   reglas se pisen igual que cuando todo estaba en un solo archivo. */
+
+/* ===== Página de exportación: selección de obras ===== */
+.exportar-ayuda {
+  margin: 0 auto 1.2rem;
+  max-width: 70ch;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.serie-sel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.serie-sel input,
+.chk-serie {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: #ffffff;
+  cursor: pointer;
+}
+
+.tarjeta-sel { position: relative; cursor: pointer; }
+
+.tarjeta-sel .sel-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+
+.tarjeta-sel:hover .sel-check,
+.tarjeta-sel:focus-visible .sel-check { opacity: 0.85; }
+
+.tarjeta-sel.marcada .sel-check {
+  opacity: 1;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #151515;
+}
+
+.tarjeta-sel.marcada { outline: 3px solid #ffffff; outline-offset: -3px; }
+
+/* Barra inferior con el contador y el botón Exportar */
+.exportar-barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 64px;
+  padding: 0 1.2rem;
+  background: #1a1a1a;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+body.con-barra-exportar { padding-bottom: 84px; }
+
+.btn-admin-mini {
+  padding: 0.7rem 1.7rem;
+  border: 0;
+  background: #ffffff;
+  color: #111111;
+  font-family: inherit;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Modal del nombre de la portada */
+.modal-nombre {
+  max-width: 520px;
+  max-height: calc(100vh - 3rem);
+  overflow-y: auto;
+  padding: 1.9rem 1.7rem 1.6rem;   /* el texto no toca los bordes */
+}
+
+.opciones-idioma {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modal-nombre h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+.modal-nombre-ayuda {
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+  opacity: 0.8;
+  line-height: 1.45;
+}
+
+.campo-nombre {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: #232323;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.modal-nombre-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.modal-nombre-estado {
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* Casilla del modal de exportación */
+.campo-check-export {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.campo-check-export input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #ffffff;
+  cursor: pointer;
+}
+
+/* ===== Protección de las obras en la ficha ===== */
+#imagen-grande,
+#zoom-imagen,
+.detalle-thumbs img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  pointer-events: auto;
+}
+
+/* Al imprimir la ficha no se va la obra en grande */
+@media print {
+  #imagen-grande,
+  #zoom-imagen,
+  .zoom-overlay,
+  .detalle-thumbs { display: none; }
+}
+
+.aviso-proteccion {
+  position: fixed;
+  left: 50%;
+  bottom: 1.4rem;
+  transform: translate(-50%, 1rem);
+  max-width: min(92vw, 34rem);
+  padding: 0.75rem 1.1rem;
+  background: #1d1d1d;
+  border: 1px solid var(--border);
+  color: #ffffff;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 4000;
+}
+
+.aviso-proteccion.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ===== Precio revelado en la ficha ===== */
+.precio-caja { margin: 1.1rem 0 0; }
+
+.btn-ver-precio {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.65rem 1.6rem;
+  background: rgba(196, 118, 45, 0.55);   /* el mismo ocre del botón de enviar */
+  border: 1px solid rgba(196, 118, 45, 0.55);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-ver-precio:hover {
+  background: rgba(196, 118, 45, 0.8);
+  border-color: rgba(196, 118, 45, 0.8);
+}
+.btn-ver-precio[hidden] { display: none; }
+.pintura-precio[hidden] { display: none; }
+
+/* ===== Pie de página con los datos de contacto ===== */
+.pie-pagina {
+  text-align: left;
+  width: 100%;
+  max-width: 1100px;
+  margin: 2.5rem auto 0;
+  padding: 1.5rem 1.25rem 1.7rem;
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.pie-titulo {
+  margin: 0 0 0.9rem;
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.pie-datos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.pie-etiqueta {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.pie-datos a {
+  color: #ffffff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.32);
+  padding-bottom: 1px;
+}
+
+.pie-datos a:hover {
+  border-bottom-color: #ffffff;
+}
+
+.pie-trayectoria {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* la divisoria ahora separa la trayectoria de los contactos */
+.pie-trayectoria + .pie-titulo {
+  margin: 1.8rem 0 0.9rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.pie-trayectoria .perfil-lista {
+  max-width: none;
+  columns: 1;
+}
+
+@media (min-width: 701px) {
+  .pie-trayectoria .perfil-lista { columns: 2; column-gap: 2rem; }
+  .pie-trayectoria .perfil-lista li { break-inside: avoid; }
+}
+
+@media (min-width: 1100px) {
+  .pie-trayectoria .perfil-lista { columns: 3; column-gap: 2rem; }
+}
+
+@media (min-width: 701px) {
+  .pie-datos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+}
+
+/* En la home el pie ocupa solo la columna central, alineado con las obras */
+@media (min-width: 901px) {
+  /* el pie cubre el ancho del sidebar y del contenido y queda al ras de las columnas */
+  .home-cuerpo > .pie-pagina {
+    grid-column: 1 / -1;
+    max-width: none;
+    margin: 0;
+  }
+  .home-cuerpo.sin-lateral { grid-template-columns: 1fr; }
+  .home-cuerpo.sin-lateral > .pie-pagina { grid-column: auto; }
+}
+
+/* ===== En móvil caben tres tarjetas a lo ancho ===== */
+@media (max-width: 900px) {
+  .serie-section { padding: 0.9rem 0.75rem; margin-bottom: 0.9rem; }
+  .serie-section .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+    margin-top: 0.6rem !important;
+  }
+  .series-title { font-size: 0.85rem; }
+}
+
+@media (max-width: 900px) {
+  .galeria-serie {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 1.5rem 0.75rem 2.5rem;
+  }
+
+  .fila-carousel .tarjeta-obra { flex: 0 0 calc((100% - 0.8rem) / 3); }
+
+  .tarjeta-imagen { height: 96px; }
+  .tarjeta-info { padding: 0.4rem 0.2rem 0.1rem; }
+  .tarjeta-info h3 { font-size: 0.6rem; margin-bottom: 0.12rem; line-height: 1.25; }
+  .tarjeta-meta .serie-nombre { font-size: 0.52rem; }
+  .disponibilidad-indicator { width: 7px; height: 7px; }
+}
+
+/* ===== Ventana de solicitud de precio (ficha de obra) ===== */
+.solicitud-titulo {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.solicitud-obra {
+  margin: 0 0 1.3rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+}
+
+.solicitud-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.solicitud-form .campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.solicitud-form .campo-grupo span {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.solicitud-form input {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #2a2a2a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.solicitud-form input::placeholder { color: rgba(255, 255, 255, 0.42); }
+
+.solicitud-form .btn-primario,
+.solicitud-form .btn-solicitud {
+  align-self: flex-start;
+  margin-top: 0.3rem;
+}
+
+/* Naranja apagado al 50 %: se pone verde al enviarse */
+.btn-solicitud {
+  background: rgba(196, 118, 45, 0.55);
+  border: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  padding: 0.6rem 1.1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-solicitud:hover { background: rgba(196, 118, 45, 0.8); }
+
+.btn-solicitud.enviada,
+.btn-solicitud.enviada:hover,
+.btn-solicitud.enviada:disabled {
+  background: #2f7d32;
+  cursor: default;
+}
+
+/* ===== En móvil los filtros son un menú desplegable ===== */
+.filtros-toggle { display: none; }
+
+@media (max-width: 900px) {
+  .filtros-barra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.7rem;
+  }
+
+  .filtros-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.62rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: #1d1d1d;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .filtros-toggle::after {
+    content: '⌄';
+    font-size: 0.9rem;
+    line-height: 1;
+    transition: transform 0.22s ease;
+  }
+
+  .filtros-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+
+  .filtros-selects {
+    display: none;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0.85rem;
+    overflow: visible;
+    padding-top: 0.2rem;
+  }
+
+  .filtros-selects.abierto { display: flex; }
+
+  .filtros-selects .filtro-campo { width: 100%; min-width: 0; }
+
+  .filtros-selects select,
+  .filtros-selects .filtro-buscar {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* en móvil no hay VER TODO y «Limpiar filtros» queda a la izquierda */
+  .filtros-acciones {
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .filtros-acciones .btn-ver-todo { display: none; }
+
+  /* en exportación «Seleccionar todo» sí hace falta */
+  .filtros-exportar .filtros-acciones .btn-ver-todo { display: inline-flex; }
+
+  .filtros-acciones .btn-cancelar {
+    flex: 0 0 auto;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .perfil-anio {
+    display: block;
+    min-width: 0;
+    margin: 0 0 0.05rem;
+  }
+}
+
+/* ===== Admin: selección múltiple de obras ===== */
+.chk-seleccion {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+  cursor: pointer;
+}
+
+.tarjeta-admin:hover .chk-seleccion { opacity: 0.85; }
+
+.chk-seleccion input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tarjeta-admin.marcada .chk-seleccion {
+  opacity: 1;
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.tarjeta-admin.marcada .chk-seleccion::after {
+  content: '✓';
+  color: #151515;
+  font-size: 15px;
+  line-height: 1;
+}
+
+
+
+.barra-seleccion {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  background: #1d1d1d;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.seleccion-cuenta {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* ===== Edición masiva ===== */
+.campo-masivo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.campo-masivo select,
+.campo-masivo input[type="number"],
+.campo-masivo textarea {
+  padding: 0.5rem 0.6rem;
+  background: #2a2a2a;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.campo-masivo select:disabled,
+.campo-masivo input:disabled,
+.campo-masivo textarea:disabled {
+  opacity: 0.4;
+}
+
+/* ===== Barra lateral: tarjetas con el diseño de la portada ===== */
+.obra-lateral-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.lateral-tarjeta {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.lateral-tarjeta .tarjeta-imagen {
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.lateral-tarjeta .tarjeta-info {
+  padding: 0.45rem 0.1rem 0.1rem;
+}
+
+.lateral-tarjeta .tarjeta-info h3 {
+  font-size: 0.78rem;
+}
+
+.lateral-tarjeta .tarjeta-meta .serie-nombre {
+  font-size: 0.62rem;
+}
+
+.aviso-admin {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  background: #1d1d1d;
+  border-left: 3px solid #ffffff;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.aviso-admin.visible { opacity: 1; }
+
+/* ===== Edición masiva: bloque por obra ===== */
+.obra-masiva {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  background: #262626;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.obra-masiva.con-cambio {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.obra-masiva-titulo {
+  margin: 0 0 0.7rem;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.obra-masiva .campo {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.obra-masiva .campo select,
+.obra-masiva .campo input,
+.obra-masiva .campo textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.28rem;
+  padding: 0.45rem 0.55rem;
+  background: #1d1d1d;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.obra-masiva-nota {
+  margin: 0;
+  min-height: 0.8rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+/* Aviso de posibles typos al nombrar el documento */
+.modal-nombre-aviso {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: #f0f0f0;
+}
+
+.aviso-usar {
+  margin-left: 0.3rem;
+  padding: 0.15rem 0.45rem;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+/* Admin: casilla en la cabecera de cada serie */
+.chk-serie-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  max-width: 100%;
+}
+
+.chk-serie-label input {
+  width: 0.95rem;
+  height: 0.95rem;
+  accent-color: #ffffff;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.chk-serie-texto {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+/* Enlace a la edición de fotos de cada obra */
+.obra-masiva-fotos {
+  margin-left: 0.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d0d0d0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.obra-masiva-fotos:hover { color: #ffffff; }
+
+/* Aviso bajo el botón de solicitud de precio */
+.solicitud-aviso {
+  margin: 0.2rem 0 0;
+  font-size: 0.58rem;
+  line-height: 1.5;
+  color: #d0d0d0;
+  min-height: 1rem;
+}
+
+.solicitud-aviso.error { color: #e8a08f; }
+
+.solicitud-form .campo-grupo textarea {
+  width: 100%;
+  min-height: 4.2rem;
+  resize: vertical;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #1d1d1d;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.62rem;
+  line-height: 1.5;
+}
+
+/* ==== Listado de solicitudes de precio (admin) ==== */
