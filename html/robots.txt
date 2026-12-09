@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# el panel no se indexa
+Disallow: /admin.html
+Disallow: /sitio.html
+Disallow: /subir.html
+Disallow: /editar.html
+Disallow: /exportar.html
+Disallow: /solicitudes.html
+
+Sitemap: https://www.andresramirezortiz.com/sitemap.xml
