@@ -324,7 +324,7 @@ function htmlInicio() {
    Las once páginas comparten el mismo bloque de metadatos y hojas de estilo;
    estaba copiado en cada archivo. Ahora cada HTML lleva
    <!-- head-comun --> y aquí se arma según la tabla de abajo. */
-var VERSION_SITIO = '20261209a';
+var VERSION_SITIO = '20261209b';
 
 var PAGINAS_SEO = {
   'index.html': {

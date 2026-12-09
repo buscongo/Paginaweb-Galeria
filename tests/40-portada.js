@@ -95,8 +95,10 @@ check('la vista previa ofrece el enlace a la ficha completa',
   /modal-ver-ficha/.test(leer('js/gallery.js')) && /verFichaCompleta/.test(leer('js/data.js')));
 
 /* ---------- Teléfono: cajas apiladas, filtros pegados y fondo liso ---------- */
-check('en el teléfono las dos cajas van una encima de otra y el fondo pierde el degradé',
-  /@media \(max-width: 900px\) \{\s*\.duo-movil \{ grid-template-columns: minmax\(0, 1fr\); \}\s*body \{ background-image: none; \}/.test(leerEstilos()));
+check('en el teléfono las dos cajas siguen lado a lado y el fondo pierde el degradé',
+  /@media \(max-width: 900px\) \{\s*body \{ background-image: none; \}/.test(leerEstilos()) &&
+  !/max-width: 900px\) \{\s*\.duo-movil \{ grid-template-columns: minmax\(0, 1fr\)/.test(leerEstilos()) &&
+  /\.duo-movil \{\s*display: grid;\s*grid-template-columns: 1fr 1fr/.test(leerEstilos()));
 
 check('las cajas van antes de la barra de filtros, que queda encima de la galería',
   /querySelector\('\.franja-todas'\)/.test(leer('js/home.js')) &&
