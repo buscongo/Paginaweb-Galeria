@@ -230,7 +230,10 @@ function duoMovil() {
   envoltorio.appendChild(caja(idiomaEn ? 'New artwork' : 'Nueva Obra', nuevas, 'nuevo.html'));
   envoltorio.appendChild(caja(idiomaEn ? 'Studies and sketches' : 'Estudios y bocetos', estudios, 'estudios.html'));
 
-  cont.parentNode.insertBefore(envoltorio, cont);
+  /* las cajas van arriba del todo y la barra de filtros queda justo debajo,
+     pegada a la galería */
+  var franja = document.querySelector('.franja-todas');
+  (franja || cont).parentNode.insertBefore(envoltorio, franja || cont);
 }
 
 /* Un click en la miniatura de la portada abre la vista previa; el título de la

@@ -324,7 +324,7 @@ function htmlInicio() {
    Las once páginas comparten el mismo bloque de metadatos y hojas de estilo;
    estaba copiado en cada archivo. Ahora cada HTML lleva
    <!-- head-comun --> y aquí se arma según la tabla de abajo. */
-var VERSION_SITIO = '20261208c';
+var VERSION_SITIO = '20261209a';
 
 var PAGINAS_SEO = {
   'index.html': {
@@ -393,7 +393,7 @@ app.use(function (req, res, siguiente) {
   fs.readFile(ruta, 'utf8', function (err, html) {
     if (err) return siguiente();
     if (html.indexOf('<!-- head-comun -->') < 0) return siguiente();
-    res.set('Cache-Control', 'no-cache');
+    res.set('Cache-Control', 'no-store');   /* al volver de una ficha no se repinta una copia vieja */
     res.type('html').send(html.replace(/\s*<!-- head-comun -->/, '\n' + cabezaComun(nombre)));
   });
 });
@@ -442,7 +442,7 @@ app.get('/favicon.ico', function (req, res) {
 });
 
 app.get(['/', '/index.html'], function (req, res) {
-  res.set('Cache-Control', 'no-cache');
+  res.set('Cache-Control', 'no-store');   /* al volver de una ficha no se repinta una copia vieja */
   res.type('html').send(htmlInicio());
 });
 

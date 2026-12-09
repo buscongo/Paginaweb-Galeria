@@ -54,6 +54,10 @@ async function pedir(ruta, opciones) {
 
     var inicio = await pedir('/');
     check('el inicio responde 200', inicio.estado === 200);
+
+    var cabeceraCache = (await fetch(BASE + '/')).headers.get('cache-control') || '';
+    check('el HTML no se guarda en caché (al volver no se repinta una copia vieja)',
+      /no-store/.test(cabeceraCache));
     check('el retrato del hero sale ya con la versión del contenido',
       /<img src="[^"]*retrato[^"]*\?v=\d+/.test(inicio.cuerpo));
     check('la cabecera común se inyecta en el HTML',
