@@ -1378,8 +1378,7 @@
 .lateral-tarjeta { cursor: pointer; }
 .modal-ver-ficha { display: inline-block; margin: 0.6rem 0 0.2rem; text-decoration: none; }
 
-/* ==== Teléfono: las dos cajas una encima de otra y el fondo liso ==== */
+/* ==== Teléfono: el fondo liso (las dos cajas siguen una al lado de la otra) ==== */
 @media (max-width: 900px) {
-  .duo-movil { grid-template-columns: minmax(0, 1fr); }
   body { background-image: none; }   /* sin el degradé a negro de los bordes */
 }
