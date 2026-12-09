@@ -264,6 +264,188 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '200mb' }));
 
 // Archivos estáticos: html/, css/, js/
+/* ==== Inicio con el retrato ya versionado ====
+   El HTML traía la foto escrita a mano y sitio.js la cambiaba después de
+   pedir /api/sitio: el navegador descargaba y pintaba la original y un
+   instante después la elegida. Aquí la etiqueta sale del servidor con la
+   versión del contenido ya puesta, así se pide una sola vez. */
+var CACHE_MEDIDAS = {};
+
+function medidasJPEG(archivo) {
+  if (CACHE_MEDIDAS[archivo]) return CACHE_MEDIDAS[archivo];
+  try {
+    var b = fs.readFileSync(archivo);
+    if (b[0] !== 0xFF || b[1] !== 0xD8) return null;
+    var i = 2;
+    while (i < b.length - 9) {
+      if (b[i] !== 0xFF) { i++; continue; }
+      var marca = b[i + 1];
+      var largo = b.readUInt16BE(i + 2);
+      if (marca >= 0xC0 && marca <= 0xCF && marca !== 0xC4 && marca !== 0xC8 && marca !== 0xCC) {
+        var alto = b.readUInt16BE(i + 5);
+        var ancho = b.readUInt16BE(i + 7);
+        if (ancho > 0 && alto > 0) {
+          CACHE_MEDIDAS[archivo] = { ancho: ancho, alto: alto };
+          return CACHE_MEDIDAS[archivo];
+        }
+        return null;
+      }
+      i += 2 + largo;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function htmlInicio() {
+  var ruta = path.join(__dirname, 'html', 'index.html');
+  var html = fs.readFileSync(ruta, 'utf8');
+  var sitio = cargarSitio();
+  var hero = sitio.hero || {};
+  var src = (hero.imagen || 'img/retrato_hero_medium.jpg') + '?v=' + (sitio.version || 1);
+
+  var med = null;
+  try {
+    med = medidasJPEG(path.join(IMG_DIR, path.basename(hero.imagen || '')))
+       || medidasJPEG(path.join(__dirname, hero.imagen || ''));
+  } catch (e) {}
+
+  html = html.replace(/\s*<!-- head-comun -->/, '\n' + cabezaComun('index.html'));
+
+  html = html.replace(/<img\b[^>]*retrato_hero[^>]*>/, function (etiqueta) {
+    var alt = (etiqueta.match(/alt="([^"]*)"/) || [null, 'Andrés Ramírez Ortiz'])[1];
+    return '<img src="' + src + '"' +
+      (med ? ' width="' + med.ancho + '" height="' + med.alto + '"' : '') +
+      ' alt="' + alt + '" fetchpriority="high" decoding="async">';
+  });
+  return html;
+}
+
+/* ==== Cabecera común ====
+   Las once páginas comparten el mismo bloque de metadatos y hojas de estilo;
+   estaba copiado en cada archivo. Ahora cada HTML lleva
+   <!-- head-comun --> y aquí se arma según la tabla de abajo. */
+var VERSION_SITIO = '20261208c';
+
+var PAGINAS_SEO = {
+  'index.html': {
+    titulo: 'Andrés Ramírez Ortiz — pintura',
+    desc: 'Pintura de Andrés Ramírez Ortiz: obras sobre el paisaje, las nubes y la figura humana. Galería completa, obra nueva, proceso y estudios.'
+  },
+  'pintura.html': {
+    titulo: 'Obra — Andrés Ramírez Ortiz',
+    desc: 'Ficha de la obra: medidas, técnica, disponibilidad, detalles en alta resolución y fotos del proceso.'
+  },
+  'nuevo.html': {
+    titulo: 'Obra nueva — Andrés Ramírez Ortiz',
+    desc: 'Las últimas obras subidas al taller de Andrés Ramírez Ortiz.'
+  },
+  'proceso.html': {
+    titulo: 'En proceso — Andrés Ramírez Ortiz',
+    desc: 'Obras en proceso: lo que está sobre el caballete ahora mismo.'
+  },
+  'estudios.html': {
+    titulo: 'Estudios y bocetos — Andrés Ramírez Ortiz',
+    desc: 'Estudios, bocetos y apuntes de trabajo de Andrés Ramírez Ortiz.'
+  },
+  'admin.html': { titulo: 'Admin — Andrés Ramírez Ortiz', desc: 'Panel de administración.', privada: true },
+  'editar.html': { titulo: 'Editar obra — Andrés Ramírez Ortiz', desc: 'Edición de obra.', privada: true },
+  'subir.html': { titulo: 'Subir obra — Andrés Ramírez Ortiz', desc: 'Alta de obra.', privada: true },
+  'sitio.html': { titulo: 'Editar site — Andrés Ramírez Ortiz', desc: 'Edición del contenido del sitio.', privada: true },
+  'solicitudes.html': { titulo: 'Solicitudes — Andrés Ramírez Ortiz', desc: 'Solicitudes recibidas.', privada: true },
+  'exportar.html': { titulo: 'Exportar PDF — Andrés Ramírez Ortiz', desc: 'Exportación de catálogo.', privada: true }
+};
+
+var HOJAS = ['base', 'galeria', 'admin', 'ficha', 'pagina', 'admin-avanzado'];
+
+function cabezaComun(archivo) {
+  var datos = PAGINAS_SEO[archivo] || {
+    titulo: 'Andrés Ramírez Ortiz', desc: 'Pintura de Andrés Ramírez Ortiz.'
+  };
+  var i18n = archivo === 'index.html' ? ' data-i18n="titulo"' : '';
+  var lineas = [
+    '  <title' + i18n + '>' + datos.titulo + '</title>',
+    '  <meta name="description" content="' + datos.desc + '">',
+    '  <meta property="og:type" content="website">',
+    '  <meta property="og:site_name" content="Andrés Ramírez Ortiz">',
+    '  <meta property="og:title" content="' + datos.titulo + '">',
+    '  <meta property="og:description" content="' + datos.desc + '">',
+    '  <meta property="og:image" content="https://www.andresramirezortiz.com/img/retrato_hero_medium.jpg">',
+    '  <meta property="og:url" content="https://www.andresramirezortiz.com/' + (archivo === 'index.html' ? '' : archivo) + '">',
+    '  <meta name="twitter:card" content="summary_large_image">',
+    datos.privada ? '  <meta name="robots" content="noindex, nofollow">'
+                  : '  <meta name="robots" content="index, follow">',
+    '  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">',
+    '  <link rel="preconnect" href="https://fonts.googleapis.com">',
+    '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+    '  <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap" rel="stylesheet">'
+  ];
+  HOJAS.forEach(function (hoja) {
+    lineas.push('  <link rel="stylesheet" href="../css/' + hoja + '.css?v=' + VERSION_SITIO + '">');
+  });
+  return lineas.join('\n');
+}
+
+/* Las páginas pasan por aquí: se les cambia el marcador por la cabecera. */
+app.use(function (req, res, siguiente) {
+  var nombre = path.basename(req.path || '');
+  if (req.method !== 'GET' || !/\.html?$/.test(nombre) || !PAGINAS_SEO[nombre]) return siguiente();
+  var ruta = path.join(__dirname, 'html', nombre);
+  fs.readFile(ruta, 'utf8', function (err, html) {
+    if (err) return siguiente();
+    if (html.indexOf('<!-- head-comun -->') < 0) return siguiente();
+    res.set('Cache-Control', 'no-cache');
+    res.type('html').send(html.replace(/\s*<!-- head-comun -->/, '\n' + cabezaComun(nombre)));
+  });
+});
+
+/* ==== Mapa del sitio ====
+   Se arma con las obras activas para que Google tenga una URL por ficha. */
+var URL_SITIO = process.env.SITIO_URL || 'https://www.andresramirezortiz.com';
+
+app.get('/sitemap.xml', function (req, res) {
+  var db = cargarDB();
+  var obras = (db.obras || []).filter(function (o) { return !o.archivado; });
+  var paginas = [
+    ['/', 1.0, 'daily'],
+    ['/nuevo.html', 0.7, 'weekly'],
+    ['/proceso.html', 0.7, 'weekly'],
+    ['/estudios.html', 0.7, 'weekly']
+  ];
+  var hoy = new Date().toISOString().slice(0, 10);
+  var xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+
+  paginas.forEach(function (p) {
+    xml += '  <url><loc>' + URL_SITIO + p[0] + '</loc>' +
+      '<lastmod>' + hoy + '</lastmod>' +
+      '<changefreq>' + p[2] + '</changefreq>' +
+      '<priority>' + p[1].toFixed(1) + '</priority></url>\n';
+  });
+
+  obras.forEach(function (o) {
+    var fecha = String(o.fechaRegistro || '').slice(0, 10) || hoy;
+    xml += '  <url><loc>' + URL_SITIO + '/pintura.html?id=' +
+      encodeURIComponent(o.id) + '</loc>' +
+      '<lastmod>' + fecha + '</lastmod>' +
+      '<changefreq>monthly</changefreq><priority>0.8</priority></url>\n';
+  });
+
+  xml += '</urlset>\n';
+  res.set('Content-Type', 'application/xml; charset=utf-8');
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+});
+
+app.get('/favicon.ico', function (req, res) {
+  res.set('Cache-Control', 'public, max-age=604800');
+  res.type('image/svg+xml').sendFile(path.join(__dirname, 'img', 'favicon.svg'));
+});
+
+app.get(['/', '/index.html'], function (req, res) {
+  res.set('Cache-Control', 'no-cache');
+  res.type('html').send(htmlInicio());
+});
+
 app.use(express.static('html'));
 app.use('/css', express.static('css', { maxAge: '7d', immutable: false }));
 app.use('/js', express.static('js', { maxAge: 0, etag: true }));
@@ -992,7 +1174,14 @@ app.post('/api/sitio', requiereAdmin, function (req, res) {
 
 /* ==== API: CONFIG ==== */
 
+/* Solo se puede leer lo que la página necesita para pintarse; el resto queda
+   detrás de la sesión de administración. */
+var CONFIG_PUBLICA = ['idioma', 'sitio', 'portada'];
+
 app.get('/api/config/:clave', function (req, res) {
+  if (CONFIG_PUBLICA.indexOf(req.params.clave) < 0) {
+    return res.status(404).json({ error: 'Sin configurar' });
+  }
   var db = cargarDB();
   res.json({ valor: db.config[req.params.clave] || null });
 });

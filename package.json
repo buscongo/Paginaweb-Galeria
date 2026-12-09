@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/sintaxis.js && node tests/verificar.js",
+    "test": "node tests/sintaxis.js && node tests/verificar.js && node tests/servidor.js",
     "sintaxis": "node tests/sintaxis.js"
   },
   "dependencies": {
