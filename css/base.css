@@ -1,0 +1,157 @@
+/* Variables de color, tipografía, cuerpo de la página, cabecera y botones.
+   Parte 1 de 6. El orden de carga importa: se enlazan en este mismo orden
+   (base → galeria → admin → ficha → pagina → admin-avanzado) para que las
+   reglas se pisen igual que cuando todo estaba en un solo archivo. */
+
+/* ========================================
+   styles.css — Galería de Arte
+   Brief: fondo ciruela #161616 · tarjetas #1c1c1c · secciones oscuras en gris neutro
+   Energía/vida · serif elegante · masonry grid · 3D hover
+   ======================================== */
+
+/* Reset y configuración base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-primary: #343434;        /* fondo de página: gris 20 % */
+  --bg-secondary: #101010;      /* superficies hundidas: inputs, placeholders */
+  --bg-card: #1c1c1c;           /* paneles, modales, barra de filtros */
+  --bg-card-art: #1c1c1c;       /* tarjetas de obra */
+  --text-primary: #ffffff;
+  --text-secondary: #f5f5f5;
+  --accent: #1d1d1d;            /* secciones oscuras: gris neutro */
+  --accent-orange: #2d2d2d;
+  --border: rgba(255, 255, 255, 0.25);
+  --border-hover: rgba(255, 255, 255, 0.45);
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'GFS Didot', Georgia, 'Times New Roman', serif;
+  background-color: var(--bg-primary);
+  /* el fondo de la página: negro en los dos bordes y el gris al centro; el
+     degradé ocupa el 15 % del ancho a cada lado */
+  background-image: linear-gradient(to right,
+    #000 0%,
+    var(--bg-primary) 15%,
+    var(--bg-primary) 85%,
+    #000 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-size: 100% 100%;
+  color: #ffffff;              /* texto sobre el gris de la página */
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Typography: títulos modernos y bold */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'GFS Didot', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+}
+
+h1 { font-size: 2.5rem; line-height: 1.1; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.25rem; }
+
+/* ===== Layout general ===== */
+.max-width-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* ===== Header hero — proporción 9x6, altura limitada al 15% ===== */
+.hero-header {
+  position: relative;
+  width: 100%;
+  /* el mismo difuminado del inicio: se disuelve 30 % a cada lado y el centro queda a full */
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 30%, #000 70%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #000 30%, #000 70%, rgba(0, 0, 0, 0) 100%);
+  aspect-ratio: 9 / 6;
+  max-height: 10vh;      /* un tercio menos que antes (era 15vh) */
+  margin-top: 44px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ========================================
+   Home: retrato + statement / trayectoria
+   (reemplaza el header con el nombre)
+   ======================================== */
+
+.home-perfil {
+  display: grid;
+  grid-template-columns: 66.667% 33.333%;   /* foto dos tercios, texto un tercio */
+  min-height: 66.667vh;   /* el bloque ocupa dos tercios de la pantalla */
+  max-width: calc(72rem - 2.5rem);      /* misma columna central que la galería, sin su padding */
+  margin: 0 auto;
+  background: #232323;          /* gris más oscuro que el fondo de la página */
+  color: #ffffff;
+  border-bottom: 1px solid var(--border);
+}
+
+.perfil-foto {
+  position: relative;
+  overflow: hidden;
+  background: #1a1a1a;
+}
+
+.perfil-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 35% 45%;      /* el retrato nuevo tiene al artista a la izquierda */
+  display: block;
+}
+
+.perfil-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;   /* si no cabe, alinea arriba en vez de recortar */
+  gap: clamp(0.5rem, 1.3vh, 1.2rem);
+  padding: clamp(0.9rem, 2.4vh, 2.2rem) clamp(1.1rem, 2.8vw, 3rem);
+}
+
+.perfil-nombre {
+  margin: 0;
+  font-size: clamp(0.7rem, 2.6vh, 1.56rem);   /* la mitad del tamaño anterior */
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.02;
+  text-transform: uppercase;
+  opacity: 0.85;
+  overflow-wrap: break-word;
+}
+
+.perfil-bloque h2 {
+  margin: 0 0 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.perfil-bloque p {
+  margin: 0 0 0.55em;
+  max-width: 22rem;            /* ~un tercio del ancho de la sección */
+  font-size: clamp(0.72rem, 1.95vh, 0.88rem);
+  line-height: 1.95;
+  letter-spacing: 0.012em;
+}
+
+.perfil-bloque p:last-child { margin-bottom: 0; }
+
+/* En móvil el texto usa todo el ancho disponible */
