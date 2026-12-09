@@ -1377,3 +1377,9 @@
 .duo-item:focus-visible { outline: 2px solid #c8a063; outline-offset: 2px; }
 .lateral-tarjeta { cursor: pointer; }
 .modal-ver-ficha { display: inline-block; margin: 0.6rem 0 0.2rem; text-decoration: none; }
+
+/* ==== Teléfono: las dos cajas una encima de otra y el fondo liso ==== */
+@media (max-width: 900px) {
+  .duo-movil { grid-template-columns: minmax(0, 1fr); }
+  body { background-image: none; }   /* sin el degradé a negro de los bordes */
+}

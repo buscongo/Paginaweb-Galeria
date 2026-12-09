@@ -93,3 +93,11 @@ check('las miniaturas de la portada abren la vista previa y el título va a su p
 
 check('la vista previa ofrece el enlace a la ficha completa',
   /modal-ver-ficha/.test(leer('js/gallery.js')) && /verFichaCompleta/.test(leer('js/data.js')));
+
+/* ---------- Teléfono: cajas apiladas, filtros pegados y fondo liso ---------- */
+check('en el teléfono las dos cajas van una encima de otra y el fondo pierde el degradé',
+  /@media \(max-width: 900px\) \{\s*\.duo-movil \{ grid-template-columns: minmax\(0, 1fr\); \}\s*body \{ background-image: none; \}/.test(leerEstilos()));
+
+check('las cajas van antes de la barra de filtros, que queda encima de la galería',
+  /querySelector\('\.franja-todas'\)/.test(leer('js/home.js')) &&
+  /insertBefore\(envoltorio, franja \|\| cont\)/.test(leer('js/home.js')));
