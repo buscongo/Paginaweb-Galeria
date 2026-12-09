@@ -621,9 +621,12 @@
 
 .btn-exportar-final { width: 100%; }
 
-/* ==== Portada móvil: Nueva Obra y Estudios lado a lado ==== */
-@media (max-width: 900px) {
+/* ==== Portada con las dos cajas y la galería debajo (hasta 1199) ==== */
+@media (max-width: 1199px) {
   body.home .obra-lateral { display: none; }
+  /* una sola columna: las dos cajas y la galería apiladas, sin el hueco del lateral */
+  body.home .home-cuerpo,
+  body.home .home-cuerpo.sin-lateral { grid-template-columns: minmax(0, 1fr); }
 
   /* Un mismo aire delgado entre filtros, dúo, galería y trayectoria */
   body.home { --aire-movil: 0.45rem; }
@@ -1363,3 +1366,14 @@
 .sitio-acciones { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .sitio-estado { font-size: 0.85rem; }
 .sitio-estado.error { color: #d2544c; }
+
+/* ==== Portada: el título de la caja lleva a la sección y la miniatura abre la
+   vista previa (la caja ya no es un enlace) ==== */
+.duo-caja { text-decoration: none; color: inherit; }
+.duo-titulo { text-decoration: none; color: inherit; }
+.duo-titulo:hover { text-decoration: underline; }
+.duo-item { border: 0; padding: 0; background: none; color: inherit; cursor: pointer;
+  font: inherit; display: block; }
+.duo-item:focus-visible { outline: 2px solid #c8a063; outline-offset: 2px; }
+.lateral-tarjeta { cursor: pointer; }
+.modal-ver-ficha { display: inline-block; margin: 0.6rem 0 0.2rem; text-decoration: none; }

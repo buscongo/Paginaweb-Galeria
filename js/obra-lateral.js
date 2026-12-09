@@ -54,6 +54,23 @@ function textoTamano(obra) {
   return ancho + ' × ' + alto + ' cm';
 }
 
+/* Una sola tarjeta para las tres listas del lateral. Lleva data-id para que
+   el click abra el modal con los datos de la obra; el enlace queda para poder
+   abrir la ficha en otra pestaña. */
+function tarjetaLateral(o, etiqueta, href) {
+  var img = (o.imagenMedium || o.imagen)
+    ? '<img class="tarjeta-imagen" src="' + escaparHTML(o.imagenMedium || o.imagen) + '" alt="' +
+      escaparHTML(o.titulo || 'Obra') + '" loading="lazy" decoding="async">'
+    : '<div class="tarjeta-imagen sin-imagen">' + t('sinImagen') + '</div>';
+  var punto = o.disponible ? '' : '<span class="disponibilidad-indicator Rojo"></span>';
+  return '<a class="tarjeta-obra lateral-tarjeta" data-id="' + escaparHTML(o.id) + '" href="' + href + '">' +
+    img +
+    '<div class="tarjeta-info"><h3>' + escaparHTML(o.titulo || 'Sin título') + '</h3>' +
+    '<div class="tarjeta-meta"><span class="serie-nombre">' + escaparHTML(etiqueta) + '</span></div></div>' +
+    punto +
+  '</a>';
+}
+
 function pintarLateral(lista) {
   /* En móvil la barra se convierte en la primera sección y muestra solo lo último subido */
   var esMovil = window.matchMedia('(max-width: 900px)').matches;
@@ -81,17 +98,7 @@ function pintarLateral(lista) {
     var o = item.obra;
     var serie = buscarSerie(o.serieId);
     var nombreSerie = serie ? t('prefijoSerie') + capitalizar(serie.tema) : t('sinSerie');
-    var img = o.imagen
-      ? '<img class="tarjeta-imagen" src="' + escaparHTML(thumbDeObra(o)) + '" alt="' + escaparHTML(o.titulo || 'Obra') + '" loading="lazy" decoding="async">'
-      : '<div class="tarjeta-imagen sin-imagen">' + t('sinImagen') + '</div>';
-    var punto = o.disponible ? '' : '<span class="disponibilidad-indicator Rojo"></span>';
-
-    return '<a class="tarjeta-obra lateral-tarjeta" href="pintura.html?id=' + encodeURIComponent(o.id) + '">' +
-      img +
-      '<div class="tarjeta-info"><h3>' + escaparHTML(o.titulo || 'Sin título') + '</h3>' +
-      '<div class="tarjeta-meta"><span class="serie-nombre">' + escaparHTML(nombreSerie) + '</span></div></div>' +
-      punto +
-    '</a>';
+    return tarjetaLateral(o, nombreSerie, 'pintura.html?id=' + encodeURIComponent(o.id));
   }).join('');
 
   actualizarVisibilidadLateral();
@@ -152,15 +159,7 @@ function pintarProceso(obras) {
   if (!enProceso.length) { bloque.hidden = true; lista.innerHTML = ''; return; }
 
   lista.innerHTML = enProceso.map(function (o) {
-    var img = (o.imagenMedium || o.imagen)
-      ? '<img class="tarjeta-imagen" src="' + escaparHTML(o.imagenMedium || o.imagen) + '" alt="' +
-        escaparHTML(o.titulo || 'Obra') + '" loading="lazy" decoding="async">'
-      : '<div class="tarjeta-imagen sin-imagen">' + t('sinImagen') + '</div>';
-    return '<a class="tarjeta-obra lateral-tarjeta" href="pintura.html?id=' + encodeURIComponent(o.id) + '">' +
-      img +
-      '<div class="tarjeta-info"><h3>' + escaparHTML(o.titulo || 'Sin título') + '</h3>' +
-      '<div class="tarjeta-meta"><span class="serie-nombre">En proceso</span></div></div>' +
-    '</a>';
+    return tarjetaLateral(o, 'En proceso', 'pintura.html?id=' + encodeURIComponent(o.id));
   }).join('');
 
   bloque.hidden = false;
@@ -180,16 +179,7 @@ function pintarEstudios(obras) {
   if (!estudios.length) { bloque.hidden = true; lista.innerHTML = ''; return; }
 
   lista.innerHTML = estudios.map(function (o) {
-    var img = (o.imagenMedium || o.imagen)
-      ? '<img class="tarjeta-imagen" src="' + escaparHTML(o.imagenMedium || o.imagen) + '" alt="' +
-        escaparHTML(o.titulo || 'Estudio') + '" loading="lazy" decoding="async">'
-      : '<div class="tarjeta-imagen sin-imagen">' + t('sinImagen') + '</div>';
-    return '<a class="tarjeta-obra lateral-tarjeta" href="estudios.html">' +
-      img +
-      '<div class="tarjeta-info"><h3>' + escaparHTML(o.titulo || 'Sin título') + '</h3>' +
-      '<div class="tarjeta-meta"><span class="serie-nombre">' +
-        (o.tipo === 'boceto' ? 'Boceto' : 'Estudio') + '</span></div></div>' +
-    '</a>';
+    return tarjetaLateral(o, (o.tipo === 'boceto' ? 'Boceto' : 'Estudio'), 'estudios.html');
   }).join('');
 
   bloque.hidden = false;
@@ -226,5 +216,28 @@ async function iniciarObraLateral() {
   window.addEventListener('resize', ubicarBloqueProceso);
   vigilarScrollNav();
 }
+
+/* Un click en la tarjeta abre la vista previa; el título de la sección sigue
+   llevando a su página. */
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('.lateral-tarjeta');
+  if (!t) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;   /* abrir en otra pestaña */
+  if (typeof mostrarModalObra !== 'function') return;
+  var id = t.getAttribute('data-id');
+  var obra = (typeof todasLasObras !== 'undefined' ? todasLasObras : []).filter(function (o) { return o.id === id; })[0]
+          || (typeof cacheObras !== 'undefined' ? cacheObras : []).filter(function (o) { return o.id === id; })[0];
+  if (!obra && typeof obtenerObras === 'function') {
+    e.preventDefault();
+    obtenerObras().then(function (lista) {
+      var x = lista.filter(function (o) { return o.id === id; })[0];
+      if (x) mostrarModalObra(x);
+    });
+    return;
+  }
+  if (!obra) return;
+  e.preventDefault();
+  mostrarModalObra(obra);
+});
 
 document.addEventListener('DOMContentLoaded', iniciarObraLateral);

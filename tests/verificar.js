@@ -890,13 +890,13 @@ check('hero: el título tiene tamaño y tipografía editables',
   /tituloPx/.test(leer('server.js')) && /sitio-titulo-px/.test(leer('html/sitio.html')) &&
   /sitio-titulo-fuente/.test(leer('html/sitio.html')) &&
   /--hero-titulo/.test(leer('js/sitio.js')) && /--hero-fuente/.test(leer('js/sitio.js')));
-check('inicio: el diseño nuevo vale desde 1000 px',
-  /@media \(min-width: 1000px\)/.test(leerEstilos()) &&
-  /CORTE_DUO = 1000/.test(leer('js/layout-duo.js')));
-check('inicio: en móvil (900 px o menos) queda el diseño de siempre',
-  /CORTE_COMPACTO = 901/.test(leer('js/layout-duo.js')) &&
-  /if \(modo === 'clasico'\) return/.test(leer('js/layout-duo.js')) &&
-  /@media \(min-width: 901px\) and \(max-width: 999px\)/.test(leerEstilos()));
+check('inicio: el diseño de tres columnas vale desde 1200 px',
+  /@media \(min-width: 1200px\)/.test(leerEstilos()) &&
+  /CORTE_DUO = 1200/.test(leer('js/layout-duo.js')));
+check('inicio: hasta 1199 px se mantiene la portada con las dos cajas',
+  /@media \(max-width: 1199px\)/.test(leerEstilos()) &&
+  /CORTE = 1199/.test(leer('js/home.js')) &&
+  /if \(!duo\) return/.test(leer('js/layout-duo.js')));
 check('inicio: por debajo de 1000 px hay una sola columna a la izquierda',
   /body\.layout-duo \.duo-marco > \.duo-unico \{ grid-column: 1; grid-row: 3/.test(leerEstilos()) &&
   /duo-unico/.test(leer('js/layout-duo.js')) &&

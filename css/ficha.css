@@ -726,7 +726,7 @@
    debajo ocupando solo la columna central. */
 .lateral-der { display: none; }
 
-@media (min-width: 1000px) {
+@media (min-width: 1200px) {
   .duo-marco {
     display: grid;
     grid-template-columns: 260px minmax(0, 1fr) 260px;
