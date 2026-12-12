@@ -98,6 +98,9 @@ async function pedir(ruta, opciones) {
     var admin = await pedir('/admin.html');
     check('el panel se sirve marcado como noindex', admin.estado === 200 && /noindex/.test(admin.cuerpo));
 
+    var respaldo = await pedir('/api/respaldo');
+    check('el respaldo completo exige sesión', respaldo.estado === 401);
+
     var guardar = await pedir('/api/sitio', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ hero: { nombre: 'Sin sesión' } })

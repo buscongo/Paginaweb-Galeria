@@ -324,7 +324,7 @@ function htmlInicio() {
    Las once páginas comparten el mismo bloque de metadatos y hojas de estilo;
    estaba copiado en cada archivo. Ahora cada HTML lleva
    <!-- head-comun --> y aquí se arma según la tabla de abajo. */
-var VERSION_SITIO = '20261209c';
+var VERSION_SITIO = '20261209d';
 
 var PAGINAS_SEO = {
   'index.html': {
@@ -400,6 +400,143 @@ app.use(function (req, res, siguiente) {
     res.set('Cache-Control', 'no-store');   /* al volver de una ficha no se repinta una copia vieja */
     res.type('html').send(html.replace(/\s*<!-- head-comun -->/, '\n' + cabezaComun(nombre)));
   });
+});
+
+/* ==== Respaldo completo (solo administrador) ====
+   Un ZIP con la base y todas las imágenes: las del disco primero y, si falta
+   alguna, la del repositorio. Sin compresión, que las fotos ya vienen
+   comprimidas y así no hay que cargar nada en memoria. */
+
+var TABLA_CRC = (function () {
+  var tabla = new Int32Array(256);
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    tabla[n] = c;
+  }
+  return tabla;
+})();
+
+function crc32(buf) {
+  var c = -1;
+  for (var i = 0; i < buf.length; i++) c = TABLA_CRC[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ -1) >>> 0;
+}
+
+function archivosDeRespaldo() {
+  var db = cargarDB();
+  var vistos = {};
+  var lista = [{ nombre: 'db.json', ruta: DB_PATH }];
+
+  function agregar(rel) {
+    if (!rel || vistos[rel]) return;
+    var nombre = path.basename(rel);
+    var ruta = path.join(DATA_DIR, rel);
+    if (!fs.existsSync(ruta)) ruta = path.join(__dirname, rel);
+    if (!fs.existsSync(ruta)) return;
+    vistos[rel] = true;
+    lista.push({ nombre: nombre, ruta: ruta });
+  }
+
+  (db.obras || []).forEach(function (o) {
+    ['imagen', 'imagenMedium', 'imagenHD'].forEach(function (k) { agregar(o[k]); });
+    (o.detalles || []).forEach(function (d) {
+      if (!d) return;
+      if (typeof d === 'string') return agregar(d);
+      ['thumb', 'medium', 'hd', 'view', 'full'].forEach(function (k) { agregar(d[k]); });
+    });
+    (o.fotosProceso || []).forEach(function (f) {
+      if (typeof f === 'string') agregar(f);
+      else if (f) ['thumb', 'medium', 'hd'].forEach(function (k) { agregar(f[k]); });
+    });
+  });
+
+  /* lo que esté en el disco y no figure en la base también se respalda */
+  [path.join(DATA_DIR, 'img'), path.join(__dirname, 'img')].forEach(function (carpeta) {
+    if (!fs.existsSync(carpeta)) return;
+    fs.readdirSync(carpeta).forEach(function (f) {
+      if (/\.(jpe?g|png|webp)$/i.test(f)) agregar('img/' + f);
+    });
+  });
+
+  return lista;
+}
+
+app.get('/api/respaldo', requiereAdmin, function (req, res) {
+  var archivos = archivosDeRespaldo();
+  var fecha = new Date().toISOString().slice(0, 10);
+  res.set('Content-Type', 'application/zip');
+  res.set('Content-Disposition', 'attachment; filename="galeria-respaldo-' + fecha + '.zip"');
+  res.set('Cache-Control', 'no-store');
+
+  var central = [];
+  var desplazamiento = 0;
+
+  function cabeceraLocal(nombre, crc, tam, fecha) {
+    var b = Buffer.alloc(30 + nombre.length);
+    b.writeUInt32LE(0x04034b50, 0);
+    b.writeUInt16LE(20, 4);
+    b.writeUInt16LE(0x0800, 6);      /* nombres en UTF-8 */
+    b.writeUInt16LE(0, 8);           /* sin compresión */
+    b.writeUInt16LE(0, 10);
+    b.writeUInt16LE(0, 12);
+    b.writeUInt32LE(crc, 14);
+    b.writeUInt32LE(tam, 18);
+    b.writeUInt32LE(tam, 22);
+    b.writeUInt16LE(nombre.length, 26);
+    b.writeUInt16LE(0, 28);
+    nombre.copy(b, 30);
+    return b;
+  }
+
+  var i = 0;
+  function siguiente() {
+    if (i >= archivos.length) return cerrar();
+    var a = archivos[i++];
+    var datos;
+    try { datos = fs.readFileSync(a.ruta); } catch (e) { return siguiente(); }
+    var nombre = Buffer.from(a.nombre, 'utf8');
+    var crc = crc32(datos);
+    var local = cabeceraLocal(nombre, crc, datos.length);
+    central.push({ nombre: nombre, crc: crc, tam: datos.length, offset: desplazamiento });
+    desplazamiento += local.length + datos.length;
+    res.write(local);
+    res.write(datos);
+    setImmediate(siguiente);
+  }
+
+  function cerrar() {
+    var inicio = desplazamiento;
+    var tamCentral = 0;
+    central.forEach(function (c) {
+      var b = Buffer.alloc(46 + c.nombre.length);
+      b.writeUInt32LE(0x02014b50, 0);
+      b.writeUInt16LE(20, 4);
+      b.writeUInt16LE(20, 6);
+      b.writeUInt16LE(0x0800, 8);
+      b.writeUInt16LE(0, 10);
+      b.writeUInt16LE(0, 12);
+      b.writeUInt16LE(0, 14);
+      b.writeUInt32LE(c.crc, 16);
+      b.writeUInt32LE(c.tam, 20);
+      b.writeUInt32LE(c.tam, 24);
+      b.writeUInt16LE(c.nombre.length, 28);
+      b.writeUInt32LE(c.offset, 42);
+      c.nombre.copy(b, 46);
+      tamCentral += b.length;
+      res.write(b);
+    });
+    var fin = Buffer.alloc(22);
+    fin.writeUInt32LE(0x06054b50, 0);
+    fin.writeUInt16LE(central.length, 8);
+    fin.writeUInt16LE(central.length, 10);
+    fin.writeUInt32LE(tamCentral, 12);
+    fin.writeUInt32LE(inicio, 16);
+    res.write(fin);
+    res.end();
+  }
+
+  siguiente();
 });
 
 /* ==== Mapa del sitio ====
