@@ -85,11 +85,11 @@ check('el formulario permite marcar la obra como terminada o en proceso y subir 
   /fotosProceso/.test(leer('js/obra-form.js')) &&
   /fotosProceso/.test(leer('server.js')));
 
-check('el sidebar muestra la obra nueva y hasta tres obras en proceso',
-  /id="bloque-proceso"/.test(leer('html/index.html')) &&
-  /function pintarProceso/.test(leer('js/obra-lateral.js')) &&
-  /slice\(0, 3\)/.test(leer('js/obra-lateral.js')) &&
-  /ubicarBloqueProceso/.test(leer('js/obra-lateral.js')));
+check('las obras en proceso ya no se publican: no salen en la lista ni en el mapa del sitio',
+  /function esObraEnProceso/.test(leer('server.js')) &&
+  /if \(!admin && esObraEnProceso\(o\)\) return false/.test(leer('server.js')) &&
+  /!o\.archivado && !esObraEnProceso\(o\)/.test(leer('server.js')) &&
+  !/id="bloque-proceso"/.test(leer('html/index.html')));
 
 check('el PDF móvil lleva índice de dos columnas de ocho, con nombre y página, y conserva los colores al imprimir',
   /function hojaIndiceMovil/.test(leer('js/exportar.js')) &&
@@ -316,7 +316,7 @@ check('la exportación ofrece dos formatos: PC 1920×1080 y móvil 1080×1920',
   /size: 1920px 1080px/.test(leer('js/exportar.js')));
 check('el precio no sale en la respuesta pública',
   /delete copia\.precio/.test(leer('server.js')) &&
-  /autenticado\(req\) \? obras : obras\.map\(obraPublica\)/.test(leer('server.js')));
+  /admin \? obras : obras\.map\(obraPublica\)/.test(leer('server.js')));
 check('la ficha abre la ventana de solicitud con los tres campos obligatorios',
   /id="solicitud-overlay"/.test(leer('html/pintura.html')) &&
   /Solicito el precio|Solicitud de precio: /.test(leer('js/pintura.js')) &&

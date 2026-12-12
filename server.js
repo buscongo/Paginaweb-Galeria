@@ -324,7 +324,7 @@ function htmlInicio() {
    Las once páginas comparten el mismo bloque de metadatos y hojas de estilo;
    estaba copiado en cada archivo. Ahora cada HTML lleva
    <!-- head-comun --> y aquí se arma según la tabla de abajo. */
-var VERSION_SITIO = '20261209b';
+var VERSION_SITIO = '20261209c';
 
 var PAGINAS_SEO = {
   'index.html': {
@@ -389,6 +389,10 @@ function cabezaComun(archivo) {
 app.use(function (req, res, siguiente) {
   var nombre = path.basename(req.path || '');
   if (req.method !== 'GET' || !/\.html?$/.test(nombre) || !PAGINAS_SEO[nombre]) return siguiente();
+
+  /* «Obras en proceso» ya no es una sección pública: el enlace viejo vuelve
+     al inicio (el administrador sí la puede abrir). */
+  if (nombre === 'proceso.html' && !autenticado(req)) return res.redirect(302, '/');
   var ruta = path.join(__dirname, 'html', nombre);
   fs.readFile(ruta, 'utf8', function (err, html) {
     if (err) return siguiente();
@@ -404,7 +408,9 @@ var URL_SITIO = process.env.SITIO_URL || 'https://www.andresramirezortiz.com';
 
 app.get('/sitemap.xml', function (req, res) {
   var db = cargarDB();
-  var obras = (db.obras || []).filter(function (o) { return !o.archivado; });
+  var obras = (db.obras || []).filter(function (o) {
+    return !o.archivado && !esObraEnProceso(o);
+  });
   var paginas = [
     ['/', 1.0, 'daily'],
     ['/nuevo.html', 0.7, 'weekly'],
@@ -452,6 +458,11 @@ app.use('/js', express.static('js', { maxAge: 0, etag: true }));
 /* ---- Versión pública de una obra ----
    El archivo HD (1920 px) es el que se usa para vender: no se publica.
    El visitante recibe el medium (1200 px) también en las fotos de detalle. */
+/* Una obra «en proceso» no se publica: solo la ve el administrador. */
+function esObraEnProceso(obra) {
+  return !!obra && obra.estado === 'proceso';
+}
+
 function obraPublica(obra) {
   var copia = JSON.parse(JSON.stringify(obra));
   delete copia.imagenHD;
@@ -834,10 +845,15 @@ app.post('/api/imagenes', requiereAdmin, function (req, res) {
 
 app.get('/api/obras', function (req, res) {
   var db = cargarDB();
+  var admin = autenticado(req);
   var archivadas = req.query.archivadas === 'true';
-  var obras = db.obras.filter(function (o) { return !!o.archivado === archivadas; });
+  var obras = db.obras.filter(function (o) {
+    if (!!o.archivado !== archivadas) return false;
+    if (!admin && esObraEnProceso(o)) return false;   /* en proceso: privado */
+    return true;
+  });
   obras.sort(function (a, b) { return b.fechaRegistro.localeCompare(a.fechaRegistro); });
-  res.json(autenticado(req) ? obras : obras.map(obraPublica));
+  res.json(admin ? obras : obras.map(obraPublica));
 });
 
 /* ==== ZOOM PÚBLICO DE LA IMAGEN PRINCIPAL ====
@@ -868,7 +884,7 @@ function tokenZoomValido(id, t, exp) {
 function obraConHD(id) {
   var db = cargarDB();
   var o = (db.obras || []).filter(function (x) { return String(x.id) === String(id); })[0];
-  if (!o) return null;
+  if (!o || esObraEnProceso(o)) return null;   /* en proceso: fuera del sitio público */
   var v = variantesObra(o);
   if (!v || !v.hd) return null;
   return v.hd;
@@ -907,9 +923,12 @@ app.get('/api/zoom/:id', function (req, res) {
 
 app.get('/api/obras/:id', function (req, res) {
   var db = cargarDB();
+  var admin = autenticado(req);
   var obra = db.obras.find(function (o) { return o.id === req.params.id; });
-  if (!obra) return res.status(404).json({ error: 'Obra no encontrada' });
-  res.json(autenticado(req) ? obra : obraPublica(obra));
+  if (!obra || (!admin && esObraEnProceso(obra))) {
+    return res.status(404).json({ error: 'Obra no encontrada' });
+  }
+  res.json(admin ? obra : obraPublica(obra));
 });
 
 app.post('/api/obras', requiereAdmin, function (req, res) {

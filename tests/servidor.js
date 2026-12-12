@@ -86,6 +86,15 @@ async function pedir(ruta, opciones) {
     var suelto = await pedir('/no-existe.js');
     check('un archivo que no existe da 404, no la portada', suelto.estado === 404);
 
+    var proceso = await fetch(BASE + '/proceso.html', { redirect: 'manual' });
+    check('la sección de proceso ya no es pública: manda al inicio',
+      proceso.status === 302 && (proceso.headers.get('location') || '') === '/');
+
+    var listaPublica = await pedir('/api/obras');
+    check('la lista pública no trae ninguna obra en proceso',
+      Array.isArray(listaPublica.cuerpo) &&
+      listaPublica.cuerpo.every(function (o) { return o.estado !== 'proceso'; }));
+
     var admin = await pedir('/admin.html');
     check('el panel se sirve marcado como noindex', admin.estado === 200 && /noindex/.test(admin.cuerpo));
 

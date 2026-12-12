@@ -187,9 +187,15 @@ function pintarEstudios(obras) {
 
 /* En móvil el bloque viaja al final del contenido, antes del pie */
 function ubicarBloqueProceso() {
-  var bloque = document.getElementById('bloque-proceso');
-  if (!bloque) return;
+  var bloque = document.getElementById('bloque-proceso');   /* ya no existe en la portada */
   var movil = window.matchMedia('(max-width: 900px)').matches;
+  if (!bloque) {
+    var soloEstudios = document.getElementById('bloque-estudios');
+    var pie = document.querySelector('.pie-pagina');
+    if (movil && soloEstudios && pie && pie.parentNode) pie.parentNode.insertBefore(soloEstudios, pie);
+    actualizarVisibilidadLateral();
+    return;
+  }
   var pie = document.querySelector('.pie-pagina');
   var lista = document.getElementById('obra-lateral-lista');
 

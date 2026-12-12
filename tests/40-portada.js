@@ -4,10 +4,11 @@ ok.push(['el marco del lateral va 10% más oscuro y sin contorno',
   /\.duo-caja \{[\s\S]{0,80}background: #303030/.test(leerEstilos()) &&
   /\.obra-lateral-pegajoso \{[\s\S]{0,300}background: #2b2b2b/.test(leerEstilos()) &&
   /\.obra-lateral-pegajoso \{[\s\S]{0,400}border: none/.test(leerEstilos())]);
-ok.push(['los títulos del lateral llevan a su sección',
+ok.push(['los títulos del lateral llevan a su sección (la de proceso ya no existe)',
   /obra-lateral-titulo" href="nuevo.html"/.test(leer('html/index.html')) &&
   /obra-lateral-titulo" href="estudios.html"/.test(leer('html/index.html')) &&
-  /obra-lateral-titulo" href="proceso.html"/.test(leer('html/index.html'))]);
+  !/proceso\.html/.test(leer('html/index.html')) &&
+  /nombre === 'proceso\.html' && !autenticado\(req\)\) return res\.redirect/.test(leer('server.js'))]);
 ok.push(['la galería se reacomoda al cruzar el corte de ancho',
   /matchMedia\('\(max-width: ' \+ CORTE/.test(leer('js/home.js')) &&
   /renderizarObras\(cacheObras\)/.test(leer('js/home.js'))]);
