@@ -63,6 +63,20 @@ async function pedir(ruta, opciones) {
     check('la cabecera común se inyecta en el HTML',
       /<meta property="og:title"/.test(inicio.cuerpo) && /css\/base\.css\?v=/.test(inicio.cuerpo));
 
+    var estado = await pedir('/api/estado');
+    check('el estado informa las imágenes del disco y del repositorio',
+      estado.estado === 200 && typeof estado.cuerpo.imagenesEnDisco === 'number' &&
+      typeof estado.cuerpo.imagenesEnRepo === 'number');
+
+    check('las imágenes del repositorio se copian al disco al arrancar',
+      estado.cuerpo.imagenesEnDisco >= estado.cuerpo.imagenesEnRepo &&
+      estado.cuerpo.imagenesEnRepo > 0);
+
+    var suelta = await pedir('/img/' + (await pedir('/api/obras')).cuerpo
+      .map(function (o) { return (o.imagen || '').split('/').pop(); })
+      .filter(Boolean)[0]);
+    check('una imagen se sirve desde el disco', suelta.estado === 200);
+
     var obras = await pedir('/api/obras');
     check('/api/obras devuelve una lista', obras.estado === 200 && Array.isArray(obras.cuerpo));
     check('/api/obras no expone la ruta del HD',

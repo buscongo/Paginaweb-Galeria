@@ -324,7 +324,7 @@ function htmlInicio() {
    Las once páginas comparten el mismo bloque de metadatos y hojas de estilo;
    estaba copiado en cada archivo. Ahora cada HTML lleva
    <!-- head-comun --> y aquí se arma según la tabla de abajo. */
-var VERSION_SITIO = '20261209d';
+var VERSION_SITIO = '20261212a';
 
 var PAGINAS_SEO = {
   'index.html': {
@@ -399,6 +399,61 @@ app.use(function (req, res, siguiente) {
     if (html.indexOf('<!-- head-comun -->') < 0) return siguiente();
     res.set('Cache-Control', 'no-store');   /* al volver de una ficha no se repinta una copia vieja */
     res.type('html').send(html.replace(/\s*<!-- head-comun -->/, '\n' + cabezaComun(nombre)));
+  });
+});
+
+/* ==== Las imágenes del repositorio pasan al disco ====
+   El disco es la fuente única: aquí se copian una sola vez las imágenes que
+   vinieron con el proyecto y que todavía no estén en DATA_DIR/img. Es
+   idempotente: si ya está, no hace nada; si el archivo está a medias, lo
+   reemplaza. */
+function sincronizarImagenes() {
+  var origen = path.join(__dirname, 'img');
+  var destino = path.join(DATA_DIR, 'img');
+  var copiadas = 0, iguales = 0, errores = 0;
+  try {
+    if (!fs.existsSync(origen)) return { copiadas: 0, iguales: 0, errores: 0 };
+    if (!fs.existsSync(destino)) fs.mkdirSync(destino, { recursive: true });
+
+    fs.readdirSync(origen).forEach(function (nombre) {
+      var desde = path.join(origen, nombre);
+      var hasta = path.join(destino, nombre);
+      var info;
+      try { info = fs.statSync(desde); } catch (e) { return; }
+      if (!info.isFile()) return;
+
+      var yaEsta = false;
+      try { yaEsta = fs.statSync(hasta).size === info.size; } catch (e) {}
+      if (yaEsta) { iguales++; return; }
+
+      try {
+        fs.copyFileSync(desde, hasta);
+        copiadas++;
+      } catch (e) {
+        errores++;
+      }
+    });
+  } catch (e) {
+    console.error('Sincronización de imágenes falló:', e.message);
+  }
+  if (copiadas || errores) {
+    console.log('Imágenes al disco: ' + copiadas + ' copiadas, ' + iguales + ' ya estaban, ' + errores + ' errores');
+  }
+  return { copiadas: copiadas, iguales: iguales, errores: errores };
+}
+
+/* Estado mínimo y público: solo cantidades, sin nombres ni rutas. */
+app.get('/api/estado', function (req, res) {
+  var db = cargarDB();
+  var enDisco = 0, enRepo = 0;
+  try { enDisco = fs.readdirSync(path.join(DATA_DIR, 'img')).length; } catch (e) {}
+  try { enRepo = fs.readdirSync(path.join(__dirname, 'img')).length; } catch (e) {}
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    obras: (db.obras || []).length,
+    enProceso: (db.obras || []).filter(esObraEnProceso).length,
+    imagenesEnDisco: enDisco,
+    imagenesEnRepo: enRepo
   });
 });
 
@@ -1368,6 +1423,8 @@ app.use(function (req, res) {
 });
 
 /* ---- Iniciar ---- */
+sincronizarImagenes();
+
 app.listen(PORT, function () {
   sembrarDatos();
   var baseDatos = cargarDB();
