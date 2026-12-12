@@ -510,3 +510,16 @@ footer .footer-email {
   font-size: 0.85rem;
   font-weight: 500;
 }
+
+/* ==== Aviso del respaldo: cuántas obras nuevas hay desde la última descarga ==== */
+.aviso-respaldo {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--gris-texto, #9a9a9a);
+  letter-spacing: .02em;
+}
+.aviso-respaldo-urgente {
+  color: #d8a24a;
+  font-weight: 600;
+}

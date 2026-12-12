@@ -324,7 +324,7 @@ function htmlInicio() {
    Las once páginas comparten el mismo bloque de metadatos y hojas de estilo;
    estaba copiado en cada archivo. Ahora cada HTML lleva
    <!-- head-comun --> y aquí se arma según la tabla de abajo. */
-var VERSION_SITIO = '20261212a';
+var VERSION_SITIO = '20261212b';
 
 var PAGINAS_SEO = {
   'index.html': {
@@ -453,7 +453,9 @@ app.get('/api/estado', function (req, res) {
     obras: (db.obras || []).length,
     enProceso: (db.obras || []).filter(esObraEnProceso).length,
     imagenesEnDisco: enDisco,
-    imagenesEnRepo: enRepo
+    imagenesEnRepo: enRepo,
+    obrasDesdeRespaldo: ((db.config || {}).respaldo || {}).obras || 0,
+    obrasParaRespaldo: OBRAS_PARA_RESPALDO
   });
 });
 
@@ -520,6 +522,12 @@ function archivosDeRespaldo() {
 app.get('/api/respaldo', requiereAdmin, function (req, res) {
   var archivos = archivosDeRespaldo();
   var fecha = new Date().toISOString().slice(0, 10);
+
+  /* Descargar el respaldo pone el contador a cero: ya está al día. */
+  var base = cargarDB();
+  base.config = base.config || {};
+  base.config.respaldo = { obras: 0, avisado: false, ultimo: fecha };
+  guardarDB(base);
   res.set('Content-Type', 'application/zip');
   res.set('Content-Disposition', 'attachment; filename="galeria-respaldo-' + fecha + '.zip"');
   res.set('Cache-Control', 'no-store');
@@ -824,6 +832,9 @@ app.delete('/api/solicitudes/:id', requiereAdmin, function (req, res) {
    Si no están, no pasa nada: la solicitud igual queda guardada. */
 
 var CORREO_DESTINO = process.env.CORREO_DESTINO || 'buscongo@gmail.com';
+
+/* Cuántas obras nuevas hacen falta para recordar el respaldo. */
+var OBRAS_PARA_RESPALDO = 10;
 
 function conTiempo(promesa, ms) {
   return Promise.race([
@@ -1130,8 +1141,22 @@ app.post('/api/obras', requiereAdmin, function (req, res) {
   if (!obra.fechaRegistro) obra.fechaRegistro = ahora.toISOString().slice(0, 10);
   obra.fechaModificacion = ahora.toISOString();   /* la barra lateral se apoya en esto */
   db.obras.push(obra);
+
+  /* Cada obra nueva suma al contador del respaldo. Al llegar a diez avisa por
+     Telegram una sola vez; el contador vuelve a cero cuando se descarga el
+     respaldo desde el panel. */
+  db.config = db.config || {};
+  var cuenta = db.config.respaldo = db.config.respaldo || { obras: 0, avisado: false };
+  cuenta.obras = (cuenta.obras || 0) + 1;
   guardarDB(db);
   res.json({ id: obra.id });
+
+  if (cuenta.obras >= OBRAS_PARA_RESPALDO && !cuenta.avisado) {
+    cuenta.avisado = true;
+    guardarDB(db);
+    avisarTelegram('<b>Respaldo pendiente</b>\nYa son ' + cuenta.obras +
+      ' las obras nuevas desde la última descarga.\nPanel → Descargar respaldo.');
+  }
 });
 
 app.put('/api/obras/:id', requiereAdmin, function (req, res) {

@@ -68,6 +68,10 @@ async function pedir(ruta, opciones) {
       estado.estado === 200 && typeof estado.cuerpo.imagenesEnDisco === 'number' &&
       typeof estado.cuerpo.imagenesEnRepo === 'number');
 
+    check('el estado informa el aviso del respaldo',
+      typeof estado.cuerpo.obrasDesdeRespaldo === 'number' &&
+      estado.cuerpo.obrasParaRespaldo === 10);
+
     check('las imágenes del repositorio se copian al disco al arrancar',
       estado.cuerpo.imagenesEnDisco >= estado.cuerpo.imagenesEnRepo &&
       estado.cuerpo.imagenesEnRepo > 0);
@@ -76,6 +80,13 @@ async function pedir(ruta, opciones) {
       .map(function (o) { return (o.imagen || '').split('/').pop(); })
       .filter(Boolean)[0]);
     check('una imagen se sirve desde el disco', suelta.estado === 200);
+
+    var fuente = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+    check('cada obra nueva suma al contador del respaldo',
+      /cuenta\.obras = \(cuenta\.obras \|\| 0\) \+ 1/.test(fuente) &&
+      /OBRAS_PARA_RESPALDO/.test(fuente));
+    check('descargar el respaldo pone el contador a cero',
+      /base\.config\.respaldo = \{ obras: 0, avisado: false/.test(fuente));
 
     var obras = await pedir('/api/obras');
     check('/api/obras devuelve una lista', obras.estado === 200 && Array.isArray(obras.cuerpo));

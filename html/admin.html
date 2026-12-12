@@ -28,6 +28,7 @@
         <span class="sep-doble" aria-hidden="true"></span>
         <button type="button" id="btn-exportar" class="btn-admin" aria-expanded="false" aria-controls="panel-exportar">Exportar PDF</button>
         <a id="btn-respaldo" class="btn-admin" href="/api/respaldo" download>Descargar respaldo</a>
+        <span id="aviso-respaldo" class="aviso-respaldo"></span>
         <span class="sep-doble" aria-hidden="true"></span>
         <button type="button" id="btn-solicitudes" class="btn-admin btn-solicitudes" aria-expanded="false" aria-controls="panel-solicitudes">Solicitudes</button>
       </div>
@@ -72,12 +73,29 @@
       <iframe id="marco-solicitudes" title="Solicitudes" loading="lazy"></iframe>
     </section>
   </main>
-  <script src="../js/util.js?v=20261212a"></script>
+  <script src="../js/util.js?v=20261212b"></script>
 
-  <script src="../js/data.js?v=20261212a"></script>
-  <script src="../js/admin-gate.js?v=20261212a"></script>
-  <script src="../js/filtros-multi.js?v=20261212a"></script>
-  <script src="../js/admin.js?v=20261212a"></script>
-  <script src="../js/mantener-mediums.js?v=20261212a"></script>
+  <script src="../js/data.js?v=20261212b"></script>
+  <script src="../js/admin-gate.js?v=20261212b"></script>
+  <script src="../js/filtros-multi.js?v=20261212b"></script>
+  <script src="../js/admin.js?v=20261212b"></script>
+  <script src="../js/mantener-mediums.js?v=20261212b"></script>
+<script>
+/* Cuántas obras nuevas lleva el respaldo: se apoya en /api/estado. */
+(function () {
+  var caja = document.getElementById('aviso-respaldo');
+  if (!caja) return;
+  fetch('/api/estado', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var n = d.obrasDesdeRespaldo || 0;
+      var tope = d.obrasParaRespaldo || 10;
+      if (!n) { caja.textContent = ''; return; }
+      caja.textContent = n + ' de ' + tope + ' obras nuevas desde el último respaldo';
+      if (n >= tope) caja.classList.add('aviso-respaldo-urgente');
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>
