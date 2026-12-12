@@ -9,3 +9,7 @@ nul
 # notas y herramientas del desarrollo, fuera del sitio publicado
 docs/MEMORY.md
 docs/USER.md
+
+# las imágenes viven en el disco de Render y en el respaldo privado,
+# no en el control de versiones
+img/
