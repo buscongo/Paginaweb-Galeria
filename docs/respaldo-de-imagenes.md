@@ -53,7 +53,15 @@ Medido contra producción, con el token público del visor para comprobar los HD
 - Entregable: un ZIP descargable con el catálogo y las imágenes completas; sirve para la
   copia en la PC y para subirla al repo privado de GitHub.
 
-### 3. Consolidar en Render (requiere autorización)
+### 3. Consolidar en Render — HECHO (2026-12-12)
+
+- Al arrancar, el servidor copia a `DATA_DIR/img` las imágenes del repositorio
+  que falten (idempotente: compara tamaño y no reescribe).
+- Producción: **793 archivos en disco** (303 del repositorio + 490 subidos) y
+  `/api/estado` lo publica en cantidades.
+- Cada imagen responde 200.
+
+### 3b. Consolidar en Render (paso original)
 
 - Copiar al disco los 146 archivos que hoy solo están en el repositorio, para que el
   disco sea la fuente única.
@@ -79,6 +87,6 @@ Medido contra producción, con el token público del visor para comprobar los HD
 - [x] Paso 1: inventario completo (incluye HD) con totales — 280 rutas + 65 HD, 0 rotas
 - [x] Paso 2: `GET /api/respaldo` + botón «Descargar respaldo» en el panel (probado: 304 archivos, 53,8 MB)
 - [ ] Respaldar el ZIP en la PC y subirlo al repo privado de GitHub
-- [ ] Autorización para el paso 3 (copiar al disco)
+- [x] Paso 3: consolidado — 793 imágenes en el disco de Render
 - [ ] Autorización para el paso 4 (sacar `img/` de git)
 - [ ] Decidir si se hace el paso 6 (adelgazar historial)
