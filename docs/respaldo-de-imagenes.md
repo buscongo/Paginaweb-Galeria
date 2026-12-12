@@ -1,6 +1,6 @@
 # Respaldo unificado de imágenes — plan pendiente
 
-Estado: **autorizados solo los pasos 1 y 2** (inventario y botón «Descargar respaldo»).
+Estado: **pasos 1 y 2 hechos** (inventario y botón «Descargar respaldo»).
 Git y el disco de Render **no se tocan** hasta nueva autorización.
 
 Meta de Andrés: tener **todo completo en Render** y **dos respaldos**: uno en GitHub
@@ -24,6 +24,18 @@ privado y otro en su PC.
 | `DATA_DIR/db.json` (base viva, 65 obras) | disco de Render | arranca con la semilla del repo (52 obras) |
 | `DATA_DIR/img/` (subidas) | disco de Render | 134+ rutas con imagen rota |
 | `img/` del repositorio (146 archivos) | git | sigue funcionando (respaldo de origen) |
+
+## Resultado del inventario (2026-12-09)
+
+Medido contra producción, con el token público del visor para comprobar los HD:
+
+| Categoría | Rutas | En el repositorio | Solo en el disco | Rotas |
+|---|---|---|---|---|
+| Portada, medium y detalles | 280 | 146 | 134 | 0 |
+| HD privados (1 por obra) | 65 | — | — | 0 |
+
+- **Nada falta ni está roto:** las 345 rutas responden 200.
+- 62 obras públicas (3 quedaron ocultas por estar en proceso) y 65 con HD servible.
 
 ## Pasos
 
@@ -64,8 +76,8 @@ privado y otro en su PC.
 
 ## Checklist para retomar
 
-- [ ] Paso 1: inventario completo (incluye HD) con totales
-- [ ] Paso 2: `GET /api/respaldo` + botón en el panel + prueba de descarga
+- [x] Paso 1: inventario completo (incluye HD) con totales — 280 rutas + 65 HD, 0 rotas
+- [x] Paso 2: `GET /api/respaldo` + botón «Descargar respaldo» en el panel (probado: 304 archivos, 53,8 MB)
 - [ ] Respaldar el ZIP en la PC y subirlo al repo privado de GitHub
 - [ ] Autorización para el paso 3 (copiar al disco)
 - [ ] Autorización para el paso 4 (sacar `img/` de git)
